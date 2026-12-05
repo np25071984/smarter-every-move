@@ -1,0 +1,75 @@
+# Implementation
+
+How the site is built: what someone changing the code needs to know and can't see in one file.
+
+## 1. Modules
+
+```mermaid
+flowchart LR
+  main[src/main.ts] --> router[src/app/router.ts: the address picks the screen]
+  router --> ui
+  subgraph ui[src/ui: screens, the board, Pip]
+    screens[home, lessons, practice, puzzles] --> board[board.ts: SVG board] --> selection[selection.ts: taps to a move]
+    screens --> panda[panda.ts: Pip and the bubble]
+  end
+  screens --> storage[src/app/storage.ts: localStorage]
+  subgraph core[pure core]
+    rules[src/rules] 
+    ai[src/ai] --> rules
+    lessons[src/lessons] --> rules
+    puzzles[src/puzzles] --> rules
+    progress[src/progress]
+    i18n[src/i18n]
+  end
+  ui --> core
+  storage --> progress
+```
+
+- The core imports nothing from `src/ui` or `src/app` and touches no page, storage, clock or timer; randomness comes from the generator passed in (`DEVELOPMENT.md`, "Core purity").
+- Every number that tunes the AI is a named constant in `src/ai/levels.ts`. Numbers that only pace the screen, such as how long a step of a move takes, stay beside their code.
+
+## 2. The board
+
+- A square is `row * 8 + col`, row 0 at the top. Only squares where `row + col` is odd are played on. The child's side, dark, starts at the bottom and moves towards row 0.
+- Squares are named as in chess: files a–h left to right, ranks 1–8 bottom to top, so a1 is dark's bottom-left square. A move is written `c3-d4`, or `c3xe5xc7` for a capture, with every landing square (`moveName`, `findMove`).
+- Lessons and puzzles write positions as diagrams: eight strings of eight characters, top row first, `.` empty, `d`/`D` a dark man/king, `l`/`L` a light man/king. `fromDiagram` refuses a piece on a light square and a man on its own crowning row, so a wrong diagram fails its test.
+- `Position.quiet` counts plies with no capture and no man moved, for the draw (`DRAW_QUIET_PLIES`).
+- `legalMoves` returns complete moves only: a capture holds every landing square and every captured square. A captured piece stays on the board until the move ends, so it can't be jumped twice, and the moving piece's starting square counts as empty, so a king can pass back over it.
+
+## 3. The AI
+
+- `scoreMoves` scores every legal move with negamax and alpha-beta to the level's depth. Past the depth only captures are searched, up to `CAPTURE_EXTENSION` plies, so a move that hangs a piece is seen even at depth 0. Each root move gets an exact score from a full window, since `pickMove` compares them all.
+- `pickMove` draws a move with weight e^((score − best) / temperature). The rng is an argument, so a test replays a game from its seed; the page seeds it from the clock.
+- `evaluate` counts material and a little shape: men advanced and men on their own back row. A side that can't move scores `-WIN + ply`, so a nearer win scores higher.
+- A move of Wise Owl takes up to about 35 ms on a laptop, so the AI runs on the page's thread. A level deeper than 4 may need a Web Worker.
+
+## 4. Lessons and puzzles
+
+- A lesson step without a board shows the last one set before it, else the first after it (`boardAt`), so a step that only talks shows the task that follows. A task's board is set back to its diagram on every retry.
+- `goalReached` decides a lesson task from the position before, the move and the position after.
+- A puzzle stores its solution as move names, alternating the child's moves and the forced replies. `judgeMove` takes the child's step number and their move: the solution's move continues the line; on the last move, a move that reaches the goal is right too. A `material` goal counts pieces won minus lost, a king as one, and needs the other side to have no capture at the end.
+- The puzzle tests check that every reply in a solution is the only legal move, and that the goal is reached at the end and not before.
+- `scripts/findPuzzles.ts` finds candidates: random sparse positions with no capture for either side, whose best move at depth 6 scores at least most of a man above the next, followed while every reply is forced (`DEVELOPMENT.md`, "Puzzles").
+
+## 5. The board on screen
+
+```mermaid
+stateDiagram-v2
+  [*] --> Idle
+  Idle --> Selected: tap own piece with a move
+  Idle --> Idle: tap anything else, with the reason as an oops
+  Selected --> Selected: tap another own piece, before any jump
+  Selected --> Partway: tap a landing square of a longer capture
+  Partway --> Partway: tap the next landing square
+  Selected --> [*]: tap the end of a move, or where only one capture ends
+  Partway --> [*]: tap the last landing square
+```
+
+- `tapSquare` is the whole state machine, pure and tested; `BoardView` draws the selection, the dots for the next squares, and calls `onMove` with a complete legal move.
+- Squares are drawn once. Pieces are redrawn by `show`, and `animate` moves the piece's group with a CSS transform transition, landing square by landing square, then fades the captured pieces. In an SVG, CSS pixels in a transform are viewBox units, so `translate(3.5px, 4.5px)` is the centre of column 3, row 4.
+- The marks layer sits under the pieces and takes no pointer events, so taps reach the squares and pieces.
+- A screen's `dispose` runs when the address changes. The practice screen keeps a `version` that a restart or take-back raises, so a move still animating for an old position is dropped.
+
+## 6. Texts
+
+- Every text the child sees is a key in `src/i18n/en.ts`, read through `t(key, params)`, which fills `{name}` placeholders. Lessons and the interface hold keys, never text, so a language is a copy of the file with the same keys.

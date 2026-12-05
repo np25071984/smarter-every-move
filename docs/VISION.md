@@ -1,0 +1,109 @@
+# Vision: Checkers with Pip
+
+## 1. Executive Summary
+
+Checkers with Pip (working title) is a **free, open-source website that teaches children to play checkers.** Pip, a panda, explains the game from the first move, checks each idea with a small task on the board, and then plays along through practice games and puzzles. It runs in any browser, with nothing to install and no account.
+
+Its wedge:
+1. **Learning by doing.** Every rule is taught by making a move on the board, and Pip checks the move (§4.2).
+2. **Opponents a child can beat.** The practice opponents make believable mistakes, so a win is earned and within reach (§4.3).
+3. **Safe by construction.** No accounts, no ads and no tracking: nothing a child does leaves the browser (§4.5).
+
+Checkers is the first game. The site may host other games later (§7).
+
+### 1.1 What it is not
+* **Not a strong checkers engine.** The AI exists to be beaten by children who are learning.
+* **Not an online platform, at first.** No accounts, score boards, chat or games between players (§7).
+* **Not a copy.** Lessons, puzzles, art and text are the project's own; nothing is taken from another site, book or game.
+
+---
+
+## 2. Mission & Principles
+
+### 2.1 Mission
+Give every child a patient teacher for checkers, for free.
+
+### 2.2 Principles
+1. **Short and kind.** Pip speaks in one or two short sentences a 6-year-old can read, never scolds, and answers a wrong move with a hint.
+2. **Show on the board.** An idea Pip can show with pieces is shown, not described.
+3. **No personal data.** The site collects nothing about the child and sends nothing anywhere. A feature that needs to store data about a child off the device waits for §7.
+4. **Simple first.** A feature ships only when the site doesn't work without it.
+
+---
+
+## 3. Audience
+
+### 3.1 Children aged 6–10
+Children who can read short sentences, on a tablet, phone or computer, alone or next to a parent.
+
+### 3.2 Parents and teachers
+Adults looking for a free, ad-free way to teach the game, who may open the site for a child or a class.
+
+---
+
+## 4. The Site
+
+### 4.1 The rules
+English checkers (draughts), the variant with the simplest rules:
+* An 8×8 board. Each side has 12 men on the dark squares of the three rows nearest it. Dark moves first; the child plays dark.
+* A man moves one square diagonally forward, to an empty square.
+* A man captures by jumping over an enemy piece diagonally forward to the empty square behind it. The captured piece leaves the board.
+* **Capturing is compulsory.** With more than one capture, the player picks any one. A capture jumps on while it can, and may change direction.
+* A man that reaches the far row becomes a king. A man crowned during a capture stops there.
+* A king moves and captures one square diagonally in any direction.
+* A player who can't move, having no pieces or all of them blocked, loses.
+* A game is drawn after forty moves each with no capture and no man moved.
+
+### 4.2 Lessons
+A lesson is a short sequence of steps. In each step Pip says one thing and the board shows it. Some steps are tasks: the child makes a move, and Pip checks it against the step's goal: any move, reaching a square, capturing a number of pieces, crowning a man, or winning. A move that misses the goal gets a hint and the board is set back to try again. A lesson is done when its last step is.
+
+The lessons teach, in order: the board, moving, capturing, compulsory capture, capturing again, kings, and how to win. Each is open from the start; the list marks those done and the next one.
+
+### 4.3 Practice
+The child plays a whole game against one of three of Pip's friends, each a level of the AI:
+* **Sleepy Sloth** looks at its own move only, and often picks a worse one.
+* **Curious Fox** looks a few moves ahead and sometimes picks a worse move.
+* **Wise Owl** looks further ahead and seldom picks a worse move.
+
+Every level sees what each move gives away at once, so its mistakes look like a person's, not like random moves. Its worse moves are chosen more often the closer they are to its best (§6). The child can take back moves. A win is counted for that friend, and Pip suggests the next one.
+
+### 4.4 Puzzles
+A puzzle is a position with a goal: win the game, or win more pieces than lost, in a set number of the child's moves. Pip answers each right move with the reply the position forces. A wrong move is shown, then taken back to try again. On the last move, any move that reaches the goal counts. Every puzzle has one first move that works; the list marks those solved.
+
+### 4.5 Progress
+The site remembers the lessons done, the puzzles solved and the wins against each friend, in the browser's storage on that device. Nothing is sent anywhere. Clearing the browser's data clears it.
+
+### 4.6 Pip
+Pip is a panda drawn for the project. Pip greets the child, gives every instruction and hint, cheers a right move and tilts its head at a wrong one.
+
+### 4.7 Language
+English. Every text the child sees lives in one file, so another language is a translated copy of it.
+
+---
+
+## 5. Milestones
+
+### 5.1 M1: Learn and play
+The rules, seven lessons, three practice levels, puzzles and progress in the browser (§4).
+
+### 5.2 M2: Polish
+More lessons on simple tactics, more puzzles, sounds, a second language, and play tested with children and adjusted to what they find hard.
+
+### 5.3 M3: Accounts and online play (not committed)
+Decided after M2 (§7).
+
+---
+
+## 6. Technical Direction
+* **A static website:** TypeScript, built with Vite, with the board drawn as SVG. No server: any static host serves it.
+* **A pure core.** The rules, the AI, the lessons, the puzzles and the progress are functions of values, with no page, storage or clock in them, and are tested without a browser.
+* **A weighted AI.** The AI scores every legal move with a short search, then draws one with a weight that falls with its distance from the best score. A level is its search depth and how steeply the weight falls.
+* **Puzzles found by search.** A script searches random positions for puzzles whose first move is the only one that works and whose replies are forced, and the catalog keeps the ones chosen by hand.
+
+---
+
+## 7. Open Questions & Future Ideas (not committed)
+* **Other games.** The site may later teach other games, such as chess. Nothing is built for them now.
+* **Accounts, score boards and online play.** Each needs data about children stored off their device, which brings parental consent and child-privacy law (COPPA, GDPR, the UK Age Appropriate Design Code). Accounts would belong to a parent, with the child as a profile under it; online play would have no free chat.
+* **Voice.** Pip reading its lines aloud would open the site to children who don't read yet.
+* **The name.** "Checkers with Pip" is a working title, and the repository folder's name is not final. Search for existing products and trademarks before release.

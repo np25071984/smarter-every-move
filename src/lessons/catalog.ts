@@ -1,0 +1,133 @@
+import { START_DIAGRAM } from '../rules/board'
+import type { Lesson } from './lessons'
+
+// The lessons in the order a child takes them. Every task's board is checked by catalog.test.ts.
+export const LESSONS: readonly Lesson[] = [
+  {
+    id: 'board',
+    title: 'lesson.board.title',
+    steps: [
+      { text: 'lesson.board.1', board: START_DIAGRAM },
+      { text: 'lesson.board.2' },
+      { text: 'lesson.board.3' },
+      { text: 'lesson.board.4', task: { goal: { kind: 'any' }, hint: 'lesson.board.4.hint' } },
+    ],
+  },
+  {
+    id: 'moving',
+    title: 'lesson.moving.title',
+    steps: [
+      {
+        text: 'lesson.moving.1',
+        board: ['........', '........', '........', '........', '........', '..d.....', '........', '........'],
+        highlight: ['b4', 'd4'],
+      },
+      { text: 'lesson.moving.2' },
+      { text: 'lesson.moving.3', highlight: ['d4'], task: { goal: { kind: 'reach', square: 'd4' }, hint: 'lesson.moving.3.hint' } },
+      {
+        text: 'lesson.moving.4',
+        board: ['........', '........', '........', 'l.......', '.l......', '..d.....', '........', '........'],
+        task: { goal: { kind: 'any' }, hint: 'lesson.moving.4.hint' },
+      },
+    ],
+  },
+  {
+    id: 'capture',
+    title: 'lesson.capture.title',
+    steps: [
+      {
+        text: 'lesson.capture.1',
+        board: ['........', '........', '........', '........', '...l....', '..d.....', '........', '........'],
+      },
+      { text: 'lesson.capture.2', highlight: ['e5'], task: { goal: { kind: 'capture', count: 1 }, hint: 'lesson.capture.2.hint' } },
+      {
+        text: 'lesson.capture.3',
+        board: ['........', '........', '........', '....l...', '...l....', '..d.....', '........', '........'],
+        highlight: ['e5'],
+      },
+      {
+        text: 'lesson.capture.4',
+        board: ['........', '........', '........', '..l.....', '...l.l..', '....d...', '........', '........'],
+        task: { goal: { kind: 'capture', count: 1 }, hint: 'lesson.capture.4.hint' },
+      },
+    ],
+  },
+  {
+    id: 'must',
+    title: 'lesson.must.title',
+    steps: [
+      { text: 'lesson.must.1' },
+      {
+        text: 'lesson.must.2',
+        board: ['........', '........', '........', '........', '.....l..', 'd.....d.', '........', '........'],
+        task: { goal: { kind: 'capture', count: 1 }, hint: 'lesson.must.2.hint' },
+      },
+      { text: 'lesson.must.3' },
+      {
+        text: 'lesson.must.4',
+        board: ['........', '........', '........', '........', '.l.l....', '..d.....', '........', '........'],
+        task: { goal: { kind: 'capture', count: 1 }, hint: 'lesson.must.4.hint' },
+      },
+    ],
+  },
+  {
+    id: 'double',
+    title: 'lesson.double.title',
+    steps: [
+      { text: 'lesson.double.1' },
+      {
+        text: 'lesson.double.2',
+        board: ['........', '........', '...l....', '........', '...l....', '..d.....', '........', '........'],
+        task: { goal: { kind: 'capture', count: 2 }, hint: 'lesson.double.2.hint' },
+      },
+      {
+        text: 'lesson.double.3',
+        board: ['........', '........', '.....l..', '........', '...l....', '........', '.l......', 'd.......'],
+        task: { goal: { kind: 'capture', count: 3 }, hint: 'lesson.double.3.hint' },
+      },
+    ],
+  },
+  {
+    id: 'king',
+    title: 'lesson.king.title',
+    steps: [
+      { text: 'lesson.king.1' },
+      {
+        text: 'lesson.king.2',
+        board: ['........', '..d.....', '........', '........', '........', '........', '........', '........'],
+        task: { goal: { kind: 'crown' }, hint: 'lesson.king.2.hint' },
+      },
+      {
+        text: 'lesson.king.3',
+        board: ['........', '........', '........', '........', '...D....', '........', '........', '........'],
+        highlight: ['c3', 'e3', 'c5', 'e5'],
+      },
+      {
+        text: 'lesson.king.4',
+        board: ['........', '........', '...D....', '..l.....', '........', '........', '........', '........'],
+        task: { goal: { kind: 'capture', count: 1 }, hint: 'lesson.king.4.hint' },
+      },
+    ],
+  },
+  {
+    id: 'win',
+    title: 'lesson.win.title',
+    steps: [
+      { text: 'lesson.win.1' },
+      {
+        text: 'lesson.win.2',
+        board: ['........', '........', '........', '........', '.....l..', '....d...', '........', '........'],
+        task: { goal: { kind: 'win' }, hint: 'lesson.win.2.hint' },
+      },
+      { text: 'lesson.win.3' },
+      {
+        text: 'lesson.win.4',
+        board: ['........', '........', '........', '........', '........', 'l.D.....', '........', '..d.....'],
+        task: { goal: { kind: 'win' }, hint: 'lesson.win.4.hint' },
+      },
+      { text: 'lesson.win.5' },
+    ],
+  },
+]
+
+export const lessonById = (id: string): Lesson | undefined => LESSONS.find((l) => l.id === id)

@@ -1,0 +1,116 @@
+// The board on screen: an SVG of squares and pieces that takes taps and plays moves (docs/IMPLEMENTATION.md §5).
+
+import { colOf, isPlayable, parseSquare, rowOf, type Position, type Square } from '../rules/board'
+import { legalMoves, type Move } from '../rules/moves'
+import { svg, wait } from './dom'
+import { NO_SELECTION, nextSquares, tapSquare, type Oops, type Selection } from './selection'
+
+/** Milliseconds a piece takes for each step or jump. */
+const STEP_MS = 220
+
+export interface BoardOptions {
+  /** Called with a complete legal move the child made. */
+  onMove: (move: Move) => void
+  /** Called when a tap can't select anything, with the reason to show. */
+  onOops?: (oops: Oops) => void
+}
+
+export class BoardView {
+  readonly element: SVGSVGElement
+  private pos: Position | null = null
+  private legal: Move[] = []
+  private selection: Selection = NO_SELECTION
+  private interactive = false
+  private highlight: Square[] = []
+  private lastMove: Move | null = null
+  private readonly marks: SVGGElement
+  private readonly pieces: SVGGElement
+
+  constructor(private readonly options: BoardOptions) {
+    this.element = svg('svg', { viewBox: '0 0 8 8', class: 'board', role: 'grid' })
+    const squares = svg('g')
+    for (let sq = 0; sq < 64; sq++) {
+      const rect = svg('rect', { x: colOf(sq), y: rowOf(sq), width: 1, height: 1, class: isPlayable(sq) ? 'dark' : 'light' })
+      if (isPlayable(sq)) rect.addEventListener('pointerdown', () => this.tap(sq))
+      squares.append(rect)
+    }
+    this.marks = svg('g', { class: 'marks' })
+    this.pieces = svg('g', { class: 'pieces' })
+    this.element.append(squares, this.marks, this.pieces)
+  }
+
+  /** Shows a position. `interactive` lets the side to move be played by taps. */
+  show(pos: Position, opts: { interactive?: boolean; highlight?: readonly string[]; lastMove?: Move | null } = {}): void {
+    this.pos = pos
+    this.legal = legalMoves(pos)
+    this.interactive = opts.interactive ?? false
+    this.highlight = (opts.highlight ?? []).map(parseSquare)
+    this.lastMove = opts.lastMove ?? null
+    this.selection = NO_SELECTION
+    this.drawPieces()
+    this.drawMarks()
+  }
+
+  setInteractive(on: boolean): void {
+    this.interactive = on
+    this.selection = NO_SELECTION
+    this.drawMarks()
+  }
+
+  /** Moves the piece along its path, then fades the captured pieces. Call `show` with the new position after. */
+  async animate(move: Move): Promise<void> {
+    this.selection = NO_SELECTION
+    this.highlight = []
+    this.lastMove = null
+    this.drawMarks()
+    const piece = this.pieces.querySelector<SVGGElement>(`[data-square="${move.from}"]`)
+    if (!piece) return
+    this.pieces.append(piece)
+    for (const sq of move.path) {
+      piece.style.transform = place(sq)
+      await wait(STEP_MS)
+    }
+    for (const sq of move.captures) this.pieces.querySelector(`[data-square="${sq}"]`)?.classList.add('captured')
+    await wait(STEP_MS)
+  }
+
+  private tap(sq: Square): void {
+    if (!this.interactive || !this.pos) return
+    const result = tapSquare(this.pos, this.legal, this.selection, sq)
+    this.selection = result.selection
+    this.drawMarks()
+    if (result.oops) this.options.onOops?.(result.oops)
+    if (result.move) this.options.onMove(result.move)
+  }
+
+  private drawPieces(): void {
+    this.pieces.replaceChildren()
+    this.pos?.board.forEach((p, sq) => {
+      if (!p) return
+      const g = svg('g', { class: `piece ${p.side}${p.king ? ' king' : ''}`, 'data-square': sq })
+      g.style.transform = place(sq)
+      g.append(svg('circle', { r: 0.4, class: 'rim' }), svg('circle', { r: 0.31, class: 'face' }))
+      if (p.king) g.append(svg('path', { class: 'crown', d: 'M-0.2 0.1 L-0.22 -0.12 L-0.1 0 L0 -0.16 L0.1 0 L0.22 -0.12 L0.2 0.1 Z' }))
+      g.addEventListener('pointerdown', () => this.tap(sq))
+      this.pieces.append(g)
+    })
+  }
+
+  private drawMarks(): void {
+    this.marks.replaceChildren()
+    const square = (sq: Square, cls: string) => this.marks.append(svg('rect', { x: colOf(sq), y: rowOf(sq), width: 1, height: 1, class: cls }))
+    if (this.lastMove) for (const sq of [this.lastMove.from, ...this.lastMove.path]) square(sq, 'last')
+    for (const sq of this.highlight) square(sq, 'shine')
+    const sel = this.selection
+    if (sel.from === null || !this.interactive) return
+    square(sel.from, 'selected')
+    for (const sq of sel.path) square(sq, 'selected')
+    for (const sq of nextSquares(this.legal, sel)) {
+      const dot = svg('circle', { cx: colOf(sq) + 0.5, cy: rowOf(sq) + 0.5, r: 0.14, class: 'target' })
+      this.marks.append(dot)
+    }
+  }
+}
+
+/** The CSS transform that puts a piece on a square; in an SVG, CSS pixels are viewBox units. */
+const place = (sq: Square): string => `translate(${colOf(sq) + 0.5}px, ${rowOf(sq) + 0.5}px)`

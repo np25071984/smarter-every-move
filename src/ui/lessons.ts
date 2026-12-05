@@ -1,0 +1,106 @@
+// The lesson list and the lesson player (docs/VISION.md §4.2).
+
+import { loadProgress, updateProgress } from '../app/storage'
+import { t } from '../i18n/text'
+import { LESSONS, lessonById } from '../lessons/catalog'
+import { boardAt, goalReached, type Lesson } from '../lessons/lessons'
+import { completeLesson, firstNotDone } from '../progress/progress'
+import { fromDiagram } from '../rules/board'
+import { applyMove, type Move } from '../rules/moves'
+import { BoardView } from './board'
+import { h } from './dom'
+import { button, link, page, praise, type Screen } from './layout'
+import { createPip } from './panda'
+
+export function lessonListScreen(): Screen {
+  const done = loadProgress().lessons
+  const next = firstNotDone(
+    LESSONS.map((l) => l.id),
+    done,
+  )
+  const items = LESSONS.map((lesson, i) =>
+    h(
+      'a',
+      { class: `tile${done.includes(lesson.id) ? ' done' : ''}${lesson.id === next ? ' next' : ''}`, href: `#/lesson/${lesson.id}` },
+      h('span', { class: 'num' }, String(i + 1)),
+      h('b', {}, t(lesson.title)),
+      done.includes(lesson.id) ? h('span', { class: 'tick' }, '✓ ', t('lessons.done')) : null,
+    ),
+  )
+  return { element: page(t('lessons.title'), '#/', null, h('div', { class: 'tiles' }, ...items)) }
+}
+
+export function lessonScreen(id: string): Screen {
+  const lesson = lessonById(id)
+  if (!lesson) return lessonListScreen()
+  return new LessonPlayer(lesson).screen
+}
+
+class LessonPlayer {
+  readonly screen: Screen
+  private step = 0
+  private busy = false
+  private readonly pip = createPip()
+  private readonly board = new BoardView({ onMove: (m) => void this.moved(m), onOops: (o) => this.pip.say(t(o), 'hmm', this.taskButtons()) })
+  private readonly note = h('span', { class: 'note' })
+
+  constructor(private readonly lesson: Lesson) {
+    const element = page(t(lesson.title), '#/lessons', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element))
+    element.querySelector('.top .note')!.replaceWith(this.note)
+    this.screen = { element }
+    this.showStep()
+  }
+
+  private get current() {
+    return this.lesson.steps[this.step]!
+  }
+
+  private showStep(): void {
+    const step = this.current
+    this.busy = false
+    this.note.textContent = t('lesson.step', { n: this.step + 1, total: this.lesson.steps.length })
+    this.board.show(fromDiagram(boardAt(this.lesson, this.step), 'dark'), { interactive: !!step.task, highlight: step.highlight })
+    if (step.task) this.pip.say(t(step.text), 'happy', this.taskButtons())
+    else this.pip.say(t(step.text), 'happy', [this.nextButton()])
+  }
+
+  /** While a task waits, a button sets the board back, in case the child is lost. */
+  private taskButtons(): HTMLElement[] {
+    return [button('lesson.again', () => this.showStep(), 'quiet')]
+  }
+
+  private nextButton(): HTMLElement {
+    const last = this.step === this.lesson.steps.length - 1
+    const b = button(last ? 'lesson.finish' : 'lesson.next', () => (last ? this.finish() : this.advance()), 'primary')
+    queueMicrotask(() => b.focus())
+    return b
+  }
+
+  private advance(): void {
+    this.step++
+    this.showStep()
+  }
+
+  private async moved(move: Move): Promise<void> {
+    const task = this.current.task
+    if (!task || this.busy) return
+    this.busy = true
+    this.board.setInteractive(false)
+    const before = fromDiagram(boardAt(this.lesson, this.step), 'dark')
+    const after = applyMove(before, move)
+    await this.board.animate(move)
+    this.board.show(after, { lastMove: move })
+    if (goalReached(task.goal, before, move, after)) this.pip.say(praise(), 'cheer', [this.nextButton()])
+    else this.pip.say(t(task.hint), 'hmm', [button('lesson.again', () => this.showStep(), 'primary')])
+  }
+
+  private finish(): void {
+    const progress = updateProgress((p) => completeLesson(p, this.lesson.id))
+    const next = firstNotDone(
+      LESSONS.map((l) => l.id),
+      progress.lessons,
+    )
+    const buttons = [next ? link('lesson.nextLesson', `#/lesson/${next}`, 'primary') : link('home.practice', '#/play', 'primary'), link('lesson.toList', '#/lessons')]
+    this.pip.say(t('lesson.complete', { title: t(this.lesson.title) }), 'cheer', buttons)
+  }
+}

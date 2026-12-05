@@ -1,0 +1,32 @@
+// The practice opponents (docs/VISION.md §4.3). Every number that sets how well the AI plays lives here.
+
+export type LevelId = 'sloth' | 'fox' | 'owl'
+
+export interface Level {
+  id: LevelId
+  /** Plies searched beyond the move being weighed; captures are always followed to the end. */
+  depth: number
+  /**
+   * How freely it picks a worse move: a move one man worse than the best is chosen
+   * e^(-100 / temperature) times as often. 0 always plays the best move.
+   */
+  temperature: number
+}
+
+export const LEVELS: readonly Level[] = [
+  { id: 'sloth', depth: 0, temperature: 90 },
+  { id: 'fox', depth: 2, temperature: 35 },
+  { id: 'owl', depth: 4, temperature: 8 },
+]
+
+export const levelById = (id: LevelId): Level => LEVELS.find((l) => l.id === id) ?? LEVELS[0]!
+
+/** Evaluation weights, in hundredths of a man. */
+export const MAN_VALUE = 100
+export const KING_VALUE = 150
+/** Per row a man has advanced, so men march towards being crowned. */
+export const ADVANCE_VALUE = 3
+/** Per man left on its own back row, which keeps the other side from crowning. */
+export const BACK_ROW_VALUE = 6
+/** Captures past the search depth are followed at most this many plies further. */
+export const CAPTURE_EXTENSION = 8

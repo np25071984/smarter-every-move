@@ -64,6 +64,9 @@ const puzzleCard = (puzzle: { href: string; solvedToday: boolean; solved: number
 const checkersIcon = (): SVGSVGElement =>
   svg('svg', { viewBox: '-1 -1 2 2', class: 'card-piece' }, svg('circle', { r: 0.9, class: 'rim' }), svg('circle', { r: 0.68, class: 'face' }))
 
+/** What makes the site safe for kids, as the parents' section lists it. */
+const SAFETY = ['home.parents.data', 'home.parents.ads', 'home.parents.hooks', 'home.parents.gentle', 'home.parents.friendly', 'home.parents.patient'] as const
+
 export function homeScreen(): Screen {
   const pip = pagePip()
   greet(pip, 'home.greeting', 'home')
@@ -80,7 +83,15 @@ export function homeScreen(): Screen {
         card('#/checkers', checkersIcon(), t('home.checkers'), t('home.checkers.about')),
         card('#/chess', h('span', { class: 'chess-icon' }, '♞︎'), t('home.chess'), t('home.chess.about')),
       ),
-      h('section', { class: 'parents' }, h('h2', {}, t('home.parents.title')), h('p', {}, t('home.parents.about')), h('ul', {}, h('li', {}, t('home.parents.free')), h('li', {}, t('home.parents.private')), h('li', {}, t('home.parents.local')))),
+      h(
+        'section',
+        { class: 'parents' },
+        h('h2', {}, t('home.parents.title')),
+        h('p', {}, t('home.parents.about')),
+        h('p', {}, t('home.parents.together')),
+        h('p', { class: 'safe' }, t('home.parents.safe')),
+        h('ul', {}, ...SAFETY.map((key) => h('li', {}, t(key)))),
+      ),
     ),
   }
 }

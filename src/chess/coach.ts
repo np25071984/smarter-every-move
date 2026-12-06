@@ -127,14 +127,14 @@ export function suggestMove(pos: Position): ChessSuggestion | null {
 
 /**
  * What `capture` wins its side: the piece taken (behind `to` for en passant) and any promotion, less the
- * capturing piece, as it moved, if it can be taken back.
+ * piece then standing on `to`, the promoted one after a promotion, if it can be taken back.
  */
 function wonByCapture(pos: Position, capture: Move): number {
   const capturer = PIECE_VALUES[pos.board[capture.from]!.kind]
   const promotion = capture.promotion ? PIECE_VALUES[capture.promotion] - capturer : 0
   const taken = PIECE_VALUES[pos.board[capture.capture!]!.kind] + promotion
   const back = legalMoves(applyMove(pos, capture)).some((m) => m.capture === capture.to)
-  return taken - (back ? capturer : 0)
+  return taken - (back ? (capture.promotion ? PIECE_VALUES[capture.promotion] : capturer) : 0)
 }
 
 /** Whether the opponent can checkmate at once after `move`. */

@@ -51,15 +51,15 @@ describe('Pip’s chess warning', () => {
     expect(warnMove(guarded, findMove(guarded, 'c1-e3'))?.lost).toBe(parseSquare('e3'))
     const block = fromFen('4r1k1/8/8/8/8/8/8/3BK3 w - - 0')
     expect(warnMove(block, findMove(block, 'd1-e2'))).toBeNull()
-    // The queen blocking on e2 is taken by the pawn on d3; the knight taking back wins only a pawn for her.
+    // The queen blocking on e2 is taken by the rook, and the knight takes back: a rook for a queen.
     const queen = fromFen('4r1k1/8/8/8/8/2Np4/8/3QK3 w - - 0')
     expect(warnMove(queen, findMove(queen, 'd1-e2'))?.lost).toBe(parseSquare('e2'))
     // The knight blocking on e2 is taken by the bishop and the queen takes back: an even trade.
     const knight = fromFen('4r1k1/8/8/7b/8/2N5/8/3QK3 w - - 0')
     expect(warnMove(knight, findMove(knight, 'c3-e2'))).toBeNull()
-    // Blocking with a double step that black takes en passant is weighed without a piece on the landing square.
-    const passant = fromFen('7k/8/8/8/r2p3K/8/2P5/8 w - - 0')
-    expect(() => warnMove(passant, findMove(passant, 'c2-c4'))).not.toThrow()
+    // The bishop on e2 checks; blocking with c2-c4 lets the pawn on d4 take it en passant, landing on the empty c3.
+    const passant = fromFen('7k/8/K7/8/3p4/8/2P1b3/8 w - - 0')
+    expect(warnMove(passant, findMove(passant, 'c2-c4'))?.lost).toBe(parseSquare('c4'))
   })
 
   it('keeps Help away from a move that lets a pawn through, though no capture shows it', () => {

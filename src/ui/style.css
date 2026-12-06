@@ -132,3 +132,17 @@ h1 { margin: 0; font-size: 1.5rem; }
 .board.chess .piece.white .glyph { fill: var(--piece-light); stroke: #6b5636; stroke-width: 0.045px; }
 .board.chess .piece.black .glyph { fill: var(--piece-dark); stroke: #11111a; stroke-width: 0.03px; }
 @media (prefers-reduced-motion: reduce) { .board .piece { transition: none; } .board .shine { animation: none; } }
+/* Who is playing, and the new player form */
+.player { position: relative; display: flex; }
+.player > .card { flex: 1; font: inherit; color: inherit; border: none; cursor: pointer; }
+.player .remove { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: none; border-radius: 50%; background: transparent; color: var(--muted); font-size: 1rem; cursor: pointer; }
+.player .ask { cursor: default; }
+.player .ask .actions { display: flex; gap: 10px; margin-top: 6px; }
+.new-player { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.new-player h2 { margin: 8px 0 0; font-size: 1.2rem; }
+.animals { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.animal { font-size: 2.2rem; line-height: 1; padding: 8px; border: 3px solid transparent; border-radius: 16px; background: var(--card); box-shadow: 0 3px 0 #d9e5cf; cursor: pointer; }
+.animal[aria-pressed="true"] { border-color: var(--leaf); }
+.new-player .name { font: inherit; font-size: 1.4rem; width: min(100%, 320px); padding: 10px 14px; border: 3px solid #d9e5cf; border-radius: 14px; text-align: center; }
+.new-player .name:focus { outline: none; border-color: var(--leaf); }
+.switch.player { text-decoration: none; }

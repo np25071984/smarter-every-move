@@ -14,6 +14,8 @@ describe('the address', () => {
     expect(parseRoute('#/chess/puzzle/c03')).toEqual({ screen: 'chessPuzzle', id: 'c03' })
     expect(parseRoute('#/chess/lesson/rook')).toEqual({ screen: 'chessLesson', id: 'rook' })
     expect(parseRoute('#/chess/whatever')).toEqual({ screen: 'chess' })
+    expect(parseRoute('#/who')).toEqual({ screen: 'who' })
+    expect(parseRoute('#/who/new')).toEqual({ screen: 'whoNew' })
     expect(parseRoute('#/nowhere')).toEqual({ screen: 'home' })
   })
 

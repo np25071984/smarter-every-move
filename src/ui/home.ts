@@ -10,10 +10,13 @@ import { page, type Screen } from './layout'
 import { createPip, type Pip } from './panda'
 import { todaysChessPuzzle } from './chessPuzzles'
 import { todaysPuzzle } from './puzzles'
-import { soundSwitches } from './switches'
+import { topSwitches } from './switches'
 
 /** Screens whose greeting Pip has said aloud since the page loaded; coming back shows it without saying it again. */
 const greeted = new Set<string>()
+
+/** A different child is playing: each screen greets them aloud again. */
+export const forgetGreetings = (): void => greeted.clear()
 
 export function greet(pip: Pip, line: LineKey, where: string): void {
   if (greeted.has(where)) pip.show(line)
@@ -59,7 +62,7 @@ export function homeScreen(): Screen {
     element: h(
       'div',
       { class: 'screen home' },
-      h('div', { class: 'home-top' }, soundSwitches()),
+      h('div', { class: 'home-top' }, topSwitches()),
       h('h1', { class: 'logo' }, t('app.title')),
       pip.element,
       h(

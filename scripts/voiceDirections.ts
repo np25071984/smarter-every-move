@@ -10,6 +10,7 @@ export const MODEL = 'gemini-3.8-flash-tts'
 
 const BY_PREFIX: [prefix: string, style: string][] = [
   ['home.', 'warm and cheerful'],
+  ['profiles.', 'warm and cheerful'],
   ['praise.', 'excited and proud'],
   ['oops.', 'kind and patient'],
   ['practice.thinking.', 'playful, a little mysterious'],

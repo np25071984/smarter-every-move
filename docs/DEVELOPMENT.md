@@ -12,7 +12,7 @@ npm test           # tests only
 npm run build      # production build into dist/, servable from any static host and folder
 ```
 
-The address picks the screen: `#/` picks the game; `#/checkers`, `#/checkers/lessons`, `#/checkers/lesson/capture`, `#/checkers/play/owl`, `#/checkers/puzzle/p03`; `#/chess`, `#/chess/lessons`, `#/chess/lesson/rook`, `#/chess/play/sloth`, `#/chess/puzzle/c03`. Progress is kept in `localStorage` under `beatiful-mind.progress`, and the sound switches under `beatiful-mind.settings`; delete them to start over.
+The address picks the screen: `#/` picks the game; `#/checkers`, `#/checkers/lessons`, `#/checkers/lesson/capture`, `#/checkers/play/owl`, `#/checkers/puzzle/p03`; `#/chess`, `#/chess/lessons`, `#/chess/lesson/rook`, `#/chess/play/sloth`, `#/chess/puzzle/c03`; `#/who` asks who is playing and `#/who/new` adds a player. `localStorage` keeps the profiles under `beatiful-mind.profiles`, the progress kept without profiles under `beatiful-mind.progress`, and the sound switches under `beatiful-mind.settings`; delete them to start over. Who is playing this visit is in `sessionStorage` under `beatiful-mind.playing`.
 
 ## Source layout
 
@@ -21,7 +21,7 @@ The address picks the screen: `#/` picks the game; `#/checkers`, `#/checkers/les
 - `src/ai/`: the AI's search and move choice (`search.ts`), its levels and weights (`levels.ts`), and the seeded generator.
 - `src/lessons/`: the lesson and goal types (`lessons.ts`) and the lessons (`catalog.ts`).
 - `src/puzzles/`: the puzzle types and judging (`puzzles.ts`) and the puzzles (`catalog.ts`).
-- `src/progress/`: what the child has done and the sound switches, as values, and reading them back from storage text.
+- `src/progress/`: what each child has done, the profiles and the sound switches, as values, and reading them back from storage text.
 - `src/i18n/`: every text the child sees (`en.ts`): screen labels and Pip's lines.
 - `src/voice/en/`: Pip's generated lines, one `.m4a` per line, and `voice.json`, what each was generated from.
 - `src/ui/`: the screens, the SVG board, Pip, its voice, the board's sounds and the styles.

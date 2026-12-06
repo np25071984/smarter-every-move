@@ -28,6 +28,7 @@ flowchart LR
 
 - The site is static: TypeScript built with Vite, the board drawn as SVG, and no server, so any static host serves it.
 - The core imports nothing from `src/ui` or `src/app` and touches no page, storage, clock or timer; randomness comes from the generator passed in (`DEVELOPMENT.md`, "Core purity").
+- Screens read and write progress only through `loadProgress` and `updateProgress` in `src/app/storage.ts`, which go to the playing child's profile, or to the progress kept without profiles. The router asks who is playing before any other screen while `mustAskWhoIsPlaying` holds, so no screen runs without a child picked.
 - Every number that tunes the AI is a named constant in `src/ai/levels.ts`, or `src/chess/levels.ts` for chess. Numbers that only pace the screen, such as how long a step of a move takes, stay beside their code.
 
 ## 2. The board

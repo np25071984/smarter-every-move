@@ -32,7 +32,7 @@ A puzzle is a position with a goal: win the game, or win more pieces than lost, 
 ## 5. Progress
 The site remembers the lessons done, the puzzles solved and the wins against each friend, in the browser's storage on that device. Nothing is sent anywhere. Clearing the browser's data clears it.
 
-Several children can share one browser, each with a profile of their own: an animal picture and a name. Opening the site asks who is playing, and a child who can't read yet taps their picture. Each profile keeps its own progress; the sound switches belong to the device. Any child can add a profile, and deleting one, with its progress, asks to confirm first. Pip never says a name, since every line is a fixed recording.
+Several children can share one browser, each with a profile of their own: a name and an animal picture that no other child here has, while any is left. Without profiles the site keeps one child's progress, and the first profile added takes it over. With two or more, the first screen of each visit asks who is playing, and a child who can't read yet taps their picture; a reload in the same tab doesn't ask again. The playing child's animal sits in the top bar of every screen, and tapping it asks again. Each profile keeps its own progress; the sound switches belong to the device. Any child can add a profile, and deleting one, with its progress, asks to confirm first. Pip never says a name, since every line is a fixed recording.
 
 ## 6. Pip
 Pip is a panda drawn for the project. Pip greets the child, gives every instruction and hint, cheers a right move and tilts its head at a wrong one. Pip says each home page's greeting aloud once per visit; back on that page, it stays in Pip's bubble unspoken.

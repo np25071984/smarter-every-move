@@ -23,6 +23,8 @@ describe('tapping the chess board', () => {
 
   it('explains a tap that picks up nothing', () => {
     expect(tapChess(pos, legal, null, sq('e7')).oops).toBe('chess.oops.notYours')
+    const black = fromFen('rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b - - 0')
+    expect(tapChess(black, legalMoves(black), null, sq('e4')).oops).toBe('chess.oops.notYours.black')
     expect(tapChess(pos, legal, null, sq('a1')).oops).toBe('oops.noMoves')
     expect(tapChess(pos, legal, null, sq('e4'))).toEqual({ selected: null })
     // In check from the rook on e8, the knight on b1 can't help.

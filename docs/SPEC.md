@@ -47,7 +47,7 @@ The board answers every step, capture and crowning with a short sound, and a rig
 
 ## 9. Chess
 The site teaches chess as a second game, with Pip and the same kinds of lessons, practice and puzzles as checkers. The home page lets the child pick the game, with a few lines below for a parent on what the site is, and each game has a home of its own. The rules are the standard rules of chess:
-* An 8×8 board with a light square at each player's right. Each side has a king, a queen, two rooks, two bishops, two knights and eight pawns. White moves first; the child plays white.
+* An 8×8 board with a light square at each player's right. Each side has a king, a queen, two rooks, two bishops, two knights and eight pawns. White moves first. The child plays white in lessons and puzzles.
 * Castling, en passant, and promotion of a pawn on the last rank to a queen, rook, bishop or knight.
 * Capturing is never compulsory, unlike checkers (§1).
 * A king may never be left in check. A player in check with no move loses: checkmate.
@@ -57,4 +57,4 @@ The chess lessons teach, in order: the board, the rook, the bishop, the queen, t
 
 Chess puzzles work as the checkers ones do (§4), with a puzzle of the day on the chess home. A puzzle asks for checkmate, or for winning a piece, in one or two of the child's moves; a piece is won when it can't be taken back at once, and a new queen from a pawn wins none. Each of Pip's replies is black's only legal move.
 
-The child plays chess against the same three friends as checkers, each a level of the chess AI, set like their checkers levels (§3): against Sleepy Sloth, Pip warns before a move that gives a piece away and offers Help, which names a good move and why, such as a checkmate, a check, a new queen or a piece brought out; Curious Fox is played alone; Wise Owl looks furthest ahead. A king in check glows on the board, and a pawn reaching the last rank asks what it should become. The child can take back moves, except against Wise Owl, and pick their next move while the opponent's move plays.
+The child plays chess against the same three friends as checkers, each a level of the chess AI, set like their checkers levels (§3): against Sleepy Sloth, Pip warns before a move that gives a piece away and offers Help, which names a good move and why, such as a checkmate, a check, a new queen or a piece brought out; Curious Fox is played alone; Wise Owl looks furthest ahead. A king in check glows on the board, and a pawn reaching the last rank asks what it should become. The child can take back moves, except against Wise Owl, and pick their next move while the opponent's move plays. As in checkers, each game deals white or black at random, with the child's pieces at the bottom; with black, the opponent moves first.

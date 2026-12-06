@@ -20,7 +20,7 @@ import { playSound } from './sounds'
 /** How long the AI seems to think, so the child sees its move coming. */
 const THINK_MS = 300
 /** How long the opponent waits before opening a game, so the child sees the board first. */
-const FIRST_MOVE_MS = 1200
+export const FIRST_MOVE_MS = 1200
 /** How long the child's turn lasts before the Help button starts to glow. */
 const HELP_GLOW_MS = 10_000
 

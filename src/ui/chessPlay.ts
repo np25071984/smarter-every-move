@@ -2,8 +2,8 @@
 
 import type { LevelId } from '../ai/levels'
 import { seededRng, type Rng } from '../ai/rng'
-import { startPosition, type Position } from '../chess/board'
-import { addPosition, currentPosition, gameOutcome, startChessGame, takeBack, type ChessGame } from '../chess/game'
+import { startPosition, type Position, type Side } from '../chess/board'
+import { addPosition, currentPosition, gameOutcome, opponentOpened, pickSide, startChessGame, takeBack, type ChessGame } from '../chess/game'
 import { chessLevelById, CHESS_LEVELS } from '../chess/levels'
 import { applyMove, inCheck, type DrawReason, type Move } from '../chess/moves'
 import { suggestMove, warnMove, type ChessHelpReason } from '../chess/coach'
@@ -19,7 +19,7 @@ import { promotionChoices } from './chessPromotion'
 import { h } from './dom'
 import { button, page, type Screen } from './layout'
 import { pagePip } from './panda'
-import { ICONS, levelName, WON_LINE } from './practice'
+import { FIRST_MOVE_MS, ICONS, levelName, WON_LINE } from './practice'
 import { playSound } from './sounds'
 
 /** How long the opponent seems to think before its move starts. */
@@ -54,6 +54,8 @@ export function chessPlayScreen(id: string): Screen | null {
 class ChessPlay {
   readonly screen: Screen
   private game: ChessGame = startChessGame(startPosition())
+  /** The child's side, picked at random for each game; white moves first. */
+  private side: Side = 'white'
   private timer: number | undefined
   private glowTimer: number | undefined
   /** Whether Help glows: the child has been on this turn for a while. */
@@ -96,20 +98,20 @@ class ChessPlay {
 
   private buttons(): HTMLElement[] {
     const undo = button('practice.undo', () => this.undo(), 'quiet')
-    undo.disabled = this.game.turns.length === 0 || this.pos.turn !== 'white' || this.over
+    undo.disabled = this.game.turns.length === 0 || this.pos.turn !== this.side || this.over
     // Wise Owl plays for real: no take-backs.
     const buttons = [...(chessLevelById(this.level).takeBack ? [undo] : []), button('practice.newGame', () => this.newGame(), 'quiet')]
-    if (chessLevelById(this.level).coach && this.pos.turn === 'white' && !this.over) {
+    if (chessLevelById(this.level).coach && this.pos.turn === this.side && !this.over) {
       buttons.unshift(button('practice.help', () => this.help(), `help${this.helpGlows ? ' glow' : ''}`))
     }
     return buttons
   }
 
   /** Starts the child's turn: Pip says so, or warns of check, and Help glows if the child takes a while. */
-  private yourTurn(): void {
+  private yourTurn(line: LineKey = 'practice.yourTurn'): void {
     this.moving = false
     this.helpGlows = false
-    this.pip.say(inCheck(this.pos) ? 'chess.check' : 'practice.yourTurn', inCheck(this.pos) ? 'hmm' : 'happy', this.buttons())
+    this.pip.say(inCheck(this.pos) ? 'chess.check' : line, inCheck(this.pos) ? 'hmm' : 'happy', this.buttons())
     window.clearTimeout(this.glowTimer)
     if (!chessLevelById(this.level).coach) return
     this.glowTimer = window.setTimeout(() => {
@@ -131,14 +133,21 @@ class ChessPlay {
   }
 
   private newGame(): void {
-    this.reset(startChessGame(startPosition()))
+    this.side = pickSide(this.rng())
+    this.board.setFlipped(this.side === 'black')
+    if (this.side === 'white') return this.reset(startChessGame(startPosition()), 'chess.youFirst')
+    // Black: the opponent opens. Help and Take back stay off until the child's turn.
+    this.reset(startChessGame(startPosition()), null)
+    this.pip.say(`practice.thinking.${this.level}`, 'hmm', this.buttons())
+    this.timer = window.setTimeout(() => void this.reply(), FIRST_MOVE_MS)
   }
 
   private undo(): void {
     this.reset(takeBack(this.game))
   }
 
-  private reset(game: ChessGame): void {
+  /** Starts from `game`, with Pip's line for the child's turn, or `null` when it is the opponent's. */
+  private reset(game: ChessGame, line: LineKey | null = 'practice.yourTurn'): void {
     this.version++
     window.clearTimeout(this.timer)
     this.game = game
@@ -147,8 +156,9 @@ class ChessPlay {
     this.moving = false
     this.queued = null
     this.lastReply = null
-    this.board.show(this.pos, { interactive: true })
-    this.yourTurn()
+    window.clearTimeout(this.glowTimer)
+    this.board.show(this.pos, { interactive: line !== null })
+    if (line) this.yourTurn(line)
   }
 
   private boardMove(moves: Move[]): void {
@@ -178,7 +188,7 @@ class ChessPlay {
   }
 
   private async childMoved(move: Move): Promise<void> {
-    if (this.over || this.pos.turn !== 'white' || this.moving) return
+    if (this.over || this.pos.turn !== this.side || this.moving) return
     this.moving = true
     window.clearTimeout(this.glowTimer)
     const version = this.version
@@ -232,7 +242,8 @@ class ChessPlay {
     if (this.ended()) return
     this.moving = false
     if (queued) return this.childChose(queued)
-    this.yourTurn()
+    // After the opponent's opening move, Pip says why the child didn't start.
+    this.yourTurn(opponentOpened(this.game) ? 'chess.blackFirst' : 'practice.yourTurn')
   }
 
   /** Shows the result once the game is over; true if it is. */
@@ -245,7 +256,7 @@ class ChessPlay {
     const again = button('practice.newGame', () => this.newGame(), 'primary')
     const other = h('a', { class: 'btn', href: '#/chess/play' }, t('practice.otherOpponent'))
     if (result.kind === 'draw') this.pip.say(DRAW_LINE[result.why], 'hmm', [again, other])
-    else if (result.winner === 'white') {
+    else if (result.winner === this.side) {
       updateProgress((p) => changeGame(p, 'chess', (g) => recordWin(g, this.level)))
       const next = nextLevel(this.level)
       playSound('win')

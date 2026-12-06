@@ -11,4 +11,13 @@ describe('the edge labels', () => {
     expect(on('a8')).toEqual(['8'])
     expect(on('e4')).toEqual([])
   })
+
+  it('follow the board turned round for black: files along rank 8, ranks up the h-file', () => {
+    const labels = edgeLabels(true)
+    const on = (name: string) => labels.filter((l) => l.sq === parseSquare(name)).map((l) => l.text)
+    expect(on('h8').sort()).toEqual(['8', 'h'])
+    expect(on('a8')).toEqual(['a'])
+    expect(on('h1')).toEqual(['1'])
+    expect(on('a1')).toEqual([])
+  })
 })

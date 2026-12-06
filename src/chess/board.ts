@@ -41,10 +41,13 @@ export const isLightSquare = (sq: Square): boolean => (rowOf(sq) + colOf(sq)) % 
 
 export const squareName = (sq: Square): string => 'abcdefgh'[colOf(sq)]! + String(8 - rowOf(sq))
 
-/** The coordinates written on the board's edge squares: each file's letter on rank 1, each rank's number on the a-file. */
-export function edgeLabels(): { sq: Square; text: string; edge: 'file' | 'rank' }[] {
-  const files = [0, 1, 2, 3, 4, 5, 6, 7].map((col) => ({ sq: squareAt(7, col), text: 'abcdefgh'[col]!, edge: 'file' as const }))
-  const ranks = [0, 1, 2, 3, 4, 5, 6, 7].map((row) => ({ sq: squareAt(row, 0), text: String(8 - row), edge: 'rank' as const }))
+/**
+ * The coordinates written on the edge squares nearest the child: each file's letter along the near edge, each rank's
+ * number up the left one. That is rank 1 and the a-file, or, on a board turned round for black, rank 8 and the h-file.
+ */
+export function edgeLabels(flipped = false): { sq: Square; text: string; edge: 'file' | 'rank' }[] {
+  const files = [0, 1, 2, 3, 4, 5, 6, 7].map((col) => ({ sq: squareAt(flipped ? 0 : 7, col), text: 'abcdefgh'[col]!, edge: 'file' as const }))
+  const ranks = [0, 1, 2, 3, 4, 5, 6, 7].map((row) => ({ sq: squareAt(row, flipped ? 7 : 0), text: String(8 - row), edge: 'rank' as const }))
   return [...files, ...ranks]
 }
 

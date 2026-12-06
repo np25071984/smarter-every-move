@@ -34,6 +34,9 @@ export class ChessBoardView {
   private danger: Square[] = []
   private threat: Square[] = []
   private lastMove: Move | null = null
+  /** True when the board is turned round, so black's side is at the bottom. */
+  private flipped = false
+  private readonly layer: SVGGElement
   private readonly coords: SVGGElement
   private readonly marks: SVGGElement
   private readonly pieces: SVGGElement
@@ -49,18 +52,32 @@ export class ChessBoardView {
     this.coords = svg('g', { class: 'coords' })
     this.marks = svg('g', { class: 'marks' })
     this.pieces = svg('g', { class: 'pieces' })
-    // Above the pieces, so a piece on an edge square can't hide its label.
-    this.element.append(squares, this.marks, this.pieces, this.coords)
-    if (options.coordinates) this.drawCoordinates()
+    this.layer = svg('g')
+    this.layer.append(squares, this.marks, this.pieces)
+    // Above the pieces, so a piece on an edge square can't hide its label; outside the layer, so the labels never turn.
+    this.element.append(this.layer, this.coords)
+    this.drawCoordinates()
   }
 
-  /** Writes the squares' names in the corners of the edge squares. */
+  /** Turns the board round, for a child playing black; the pieces and the labels stay upright. Call before `show`. */
+  setFlipped(flipped: boolean): void {
+    this.flipped = flipped
+    if (flipped) this.layer.setAttribute('transform', 'rotate(180 4 4)')
+    else this.layer.removeAttribute('transform')
+    this.drawCoordinates()
+  }
+
+  /** Writes the squares' names in the corners of the edge squares nearest the child. */
   private drawCoordinates(): void {
-    for (const { sq, text, edge } of edgeLabels()) {
+    this.coords.replaceChildren()
+    if (!this.options.coordinates) return
+    // Where a square is drawn on screen, after the layer's turn.
+    const screen = (n: number) => (this.flipped ? 7 - n : n)
+    for (const { sq, text, edge } of edgeLabels(this.flipped)) {
       const file = edge === 'file'
       const attrs = {
-        x: colOf(sq) + (file ? 0.94 : 0.06),
-        y: rowOf(sq) + (file ? 0.94 : 0.06),
+        x: screen(colOf(sq)) + (file ? 0.94 : 0.06),
+        y: screen(rowOf(sq)) + (file ? 0.94 : 0.06),
         'text-anchor': file ? 'end' : 'start',
         'dominant-baseline': file ? 'auto' : 'hanging',
         class: `coord ${isLightSquare(sq) ? 'on-light' : 'on-dark'}`,
@@ -123,7 +140,7 @@ export class ChessBoardView {
       // Its tap handler names the square it left; taps go to the squares under it instead.
       piece.style.pointerEvents = 'none'
       this.pieces.append(piece)
-      piece.style.transform = place(to)
+      piece.style.transform = this.place(to)
     }
     if (move.capture !== null) at(move.capture)?.classList.add('captured')
     slide(at(move.from), move.to)
@@ -152,7 +169,7 @@ export class ChessBoardView {
     this.pos?.board.forEach((p, sq) => {
       if (!p) return
       const g = svg('g', { class: `piece ${p.side}`, 'data-square': sq })
-      g.style.transform = place(sq)
+      g.style.transform = this.place(sq)
       g.append(svg('text', { class: 'glyph', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, document.createTextNode(glyph(p.kind))))
       g.addEventListener('pointerdown', () => this.tap(sq))
       this.pieces.append(g)
@@ -177,7 +194,9 @@ export class ChessBoardView {
       this.marks.append(svg('circle', { cx: colOf(sq) + 0.5, cy: rowOf(sq) + 0.5, r: taking ? 0.42 : 0.14, class: taking ? 'target taking' : 'target' }))
     }
   }
-}
 
-/** The CSS transform that puts a piece on a square; in an SVG, CSS pixels are viewBox units. */
-const place = (sq: Square): string => `translate(${colOf(sq) + 0.5}px, ${rowOf(sq) + 0.5}px)`
+  /** The CSS transform that puts a piece on a square; in an SVG, CSS pixels are viewBox units. On a turned board the piece turns back, so it stays upright. */
+  private place(sq: Square): string {
+    return `translate(${colOf(sq) + 0.5}px, ${rowOf(sq) + 0.5}px)${this.flipped ? ' rotate(180deg)' : ''}`
+  }
+}

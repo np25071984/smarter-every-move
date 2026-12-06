@@ -30,8 +30,8 @@ export interface Before {
   scored: Scored
   /** What passing keeps (`standing`); null in check. */
   base: number | null
-  /** The opponent's captures and promotions, were it its turn, scored; in check, after the best way out. */
-  earlier: Scored
+  /** The opponent's captures and promotions, were it its turn, scored; null in check, where its turn would take the king. */
+  earlier: Scored | null
   /** The opponent's score, were it its turn, standing still. */
   still: number
 }
@@ -48,18 +48,13 @@ const passed = (pos: Position): Position => ({ ...pos, turn: opponent(pos.turn),
  * may after any move in `shallow`'s scores, so the two compare: a piece already lost costs this as much
  * as any move. Null when in check, where passing makes no sense.
  */
-export function standing(pos: Position): number | null {
-  if (inCheck(pos)) return null
-  const { earlier, still } = threats(passed(pos))
-  return -Math.max(still, ...earlier.map((s) => s.score))
-}
+export const standing = (pos: Position): number | null => weigh(pos).base
 
-/** In check, what the opponent threatens is measured after the best way out, since passing would leave the king to be taken. */
 export function weigh(pos: Position): Before {
   const scored = shallow(pos)
-  if (!inCheck(pos)) return { scored, base: standing(pos), ...threats(passed(pos)) }
-  const best = [...scored].sort((a, b) => b.score - a.score)[0]
-  return { scored, base: null, ...(best ? threats(applyMove(pos, best.move)) : { earlier: [], still: 0 }) }
+  if (inCheck(pos)) return { scored, base: null, earlier: null, still: evaluate(passed(pos), opponent(pos.turn)) }
+  const { earlier, still } = threats(passed(pos))
+  return { scored, base: -Math.max(still, ...earlier.map((s) => s.score)), earlier, still }
 }
 
 /**
@@ -76,14 +71,16 @@ function givesAway(move: Move, before: Before): boolean {
 /**
  * Warns before a move that gives something away (`givesAway`), naming the capture the move made worth the
  * most more: a new one counts from standing still, one whose guard the move took from what it was worth
- * before. No capture risen in worth means the loss is something no mark can show, such as a pawn let
- * through to queen, so no warning; Help still keeps away from such a move (`suggestMove`).
+ * before. In check there is no before to measure from, so only a capture of the piece just moved is named.
+ * No capture to name means the loss is something no mark can show, such as a pawn let through to queen,
+ * so no warning; Help still keeps away from such a move (`suggestMove`).
  */
 export function warnMove(pos: Position, move: Move, before: Before = weigh(pos)): Warning | null {
   if (!givesAway(move, before)) return null
-  const worthBefore = (m: Move) => before.earlier.find((s) => sameMove(s.move, m))?.score ?? before.still
+  const earlier = before.earlier
+  const worthBefore = (m: Move) => earlier?.find((s) => sameMove(s.move, m))?.score ?? before.still
   const best = shallow(applyMove(pos, move))
-    .filter((s) => s.move.capture !== null)
+    .filter((s) => s.move.capture !== null && (earlier !== null || s.move.capture === move.to))
     .map((s) => ({ move: s.move, rise: s.score - Math.max(worthBefore(s.move), before.still) }))
     .sort((a, b) => b.rise - a.rise)[0]
   return best && best.rise > 0 ? { reply: best.move, lost: best.move.capture! } : null

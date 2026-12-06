@@ -46,6 +46,11 @@ describe('Pip’s chess warning', () => {
     const checked = fromFen('4r1k1/8/8/8/8/8/8/Q3K3 w - - 0')
     expect(warnMove(checked, findMove(checked, 'a1-e5'))?.lost).toBe(parseSquare('e5'))
     expect(suggestMove(checked)).not.toBeNull()
+    // The knight on b5 hangs to the bishop already; stepping the king out of check names no capture of it.
+    const hanging = fromFen('4r1k1/8/8/1N6/8/3b4/8/4K3 w - - 0')
+    for (const move of legalMoves(hanging).filter((m) => m.from === parseSquare('e1'))) {
+      expect(warnMove(hanging, move)?.lost, moveName(move)).not.toBe(parseSquare('b5'))
+    }
   })
 
   it('keeps Help away from a move that lets a pawn through, though no capture shows it', () => {

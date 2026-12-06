@@ -90,6 +90,7 @@ export function homeScreen(): Screen {
         h('p', {}, t('home.parents.about')),
         h('p', {}, t('home.parents.firstSteps')),
         h('p', {}, t('home.parents.together')),
+        h('p', {}, t('home.parents.players')),
         h('p', { class: 'safe' }, t('home.parents.safe')),
         h('ul', {}, ...SAFETY.map((key) => h('li', {}, t(key)))),
       ),

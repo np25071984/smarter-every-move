@@ -9,6 +9,7 @@ export const labels = {
   'home.parents.about': 'Smarter Every Move gives children aged 6–10 their first steps in checkers and chess, from the very first move. Pip the panda explains each rule with a short lesson and checks every move. Then come puzzles and practice games against three opponents: against the easiest, Pip is a tutor; against the others, just the referee.',
   'home.parents.firstSteps': 'It’s for first steps, with no ratings or openings to learn: once a child knows the rules, a grown-up or a club is the best next opponent.',
   'home.parents.together': 'It never replaces playing together: it’s extra practice for when you’re busy with grown-up things. It’s free and open source.',
+  'home.parents.players': 'If several children play on one device, each can add their own player, with no sign-up or password.',
   'home.parents.safe': 'It’s kid-safe, which means:',
   'home.parents.data': 'No data collected or sold: progress stays in this browser',
   'home.parents.online': 'No ads, no chat and no games with strangers online',

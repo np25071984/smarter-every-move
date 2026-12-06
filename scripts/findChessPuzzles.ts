@@ -40,12 +40,12 @@ function randomPosition(rng: Rng): Position | null {
   return pos
 }
 
-/** White's moves that reach `goal` from `pos`, measured against `start`. */
-const reaching = (goal: ChessPuzzleGoal, start: Position, pos: Position): Move[] => legalMoves(pos).filter((m) => chessGoalMet(goal, start, applyMove(pos, m)))
+/** White's moves that reach `goal` after `before`, the line played so far from `start`, which ends at `pos`. */
+const reaching = (goal: ChessPuzzleGoal, start: Position, before: Move[], pos: Position): Move[] => legalMoves(pos).filter((m) => chessGoalMet(goal, start, [...before, m]))
 
 /** A one-move puzzle: exactly one move reaches the goal. */
 function inOne(pos: Position, goal: ChessPuzzleGoal): Move[] | null {
-  const moves = reaching(goal, pos, pos)
+  const moves = reaching(goal, pos, [], pos)
   return moves.length === 1 ? moves : null
 }
 
@@ -58,7 +58,7 @@ function inTwo(pos: Position, goal: ChessPuzzleGoal): Move[] | null {
     const replies = legalMoves(after)
     if (replies.length !== 1) continue
     const next = applyMove(after, replies[0]!)
-    const finish = reaching(goal, pos, next)
+    const finish = reaching(goal, pos, [key, replies[0]!], next)
     if (finish.length > 0) lines.push([key, replies[0]!, finish[0]!])
   }
   if (lines.length !== 1 || otherSolutions(goal, pos, lines[0]![0]!).length > 0) return null
@@ -68,11 +68,11 @@ function inTwo(pos: Position, goal: ChessPuzzleGoal): Move[] | null {
 function findPuzzle(pos: Position): { goal: ChessPuzzleGoal; moves: Move[] } | null {
   if (outcome(pos).kind !== 'playing') return null
   // A goal in reach in one move makes any longer puzzle, or a puzzle of the other goal, a different one.
-  const mate1 = reaching('mate', pos, pos)
+  const mate1 = reaching('mate', pos, [], pos)
   if (mate1.length > 0) return mate1.length === 1 ? { goal: 'mate', moves: mate1 } : null
   const material1 = inOne(pos, 'material')
   if (material1) return { goal: 'material', moves: material1 }
-  if (reaching('material', pos, pos).length > 0) return null
+  if (reaching('material', pos, [], pos).length > 0) return null
   const mate2 = inTwo(pos, 'mate')
   if (mate2) return { goal: 'mate', moves: mate2 }
   const material2 = inTwo(pos, 'material')

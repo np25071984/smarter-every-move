@@ -1,6 +1,6 @@
 // Chess puzzles: a position, a goal and the line that reaches it (docs/VISION.md §4.9).
 
-import { fromFen, type Kind, type Position, type Side } from './board'
+import { fromFen, type Position } from './board'
 import { PIECE_VALUES } from './levels'
 import { applyMove, findMove, legalMoves, outcome, sameMove, type Move } from './moves'
 import { CHESS_PUZZLES } from './puzzleCatalog'
@@ -23,10 +23,11 @@ export interface ChessPuzzle {
 }
 
 /**
- * How much a `material` puzzle must win, in hundredths of a pawn: two pawns, so a knight won keeps room for
- * the position bonuses `evaluate` adds to what black wins back.
+ * How much a `material` puzzle must win, in hundredths of a pawn: a knight or bishop, less room for the
+ * position bonuses `evaluate` adds to what black wins back. Not two pawns, or a knight taking a rook and
+ * taken back would count.
  */
-export const PUZZLE_GAIN = 200
+export const PUZZLE_GAIN = 250
 
 export { CHESS_PUZZLES }
 
@@ -46,31 +47,29 @@ export function chessSolutionLine(puzzle: ChessPuzzle): { positions: Position[];
   return { positions, moves }
 }
 
-const KINDS = Object.keys(PIECE_VALUES) as Kind[]
-const count = (pos: Position, side: Side, kind: Kind): number => pos.board.filter((p) => p?.side === side && p.kind === kind).length
-
-/** What a side lost between two positions, by `PIECE_VALUES`. A pawn promoted is not lost, and its new piece not gained. */
-function lost(start: Position, end: Position, side: Side): number {
-  let value = 0
-  let promoted = 0
-  for (const kind of KINDS) {
-    const change = count(start, side, kind) - count(end, side, kind)
-    if (change > 0) value += change * PIECE_VALUES[kind]
-    else if (kind !== 'pawn') promoted -= change
-  }
-  const pawnsGone = Math.max(0, count(start, side, 'pawn') - count(end, side, 'pawn'))
-  return value - Math.min(promoted, pawnsGone) * PIECE_VALUES.pawn
+/** The positions a line of moves passes through from `start`, `start` first. */
+function walk(start: Position, line: readonly Move[]): Position[] {
+  const positions = [start]
+  for (const move of line) positions.push(applyMove(positions[positions.length - 1]!, move))
+  return positions
 }
 
-/** What white captured between two positions less what it lost; a promotion gains nothing. */
-export const captured = (start: Position, end: Position): number => lost(start, end, 'black') - lost(start, end, 'white')
+/** What white captured along `line` less what it lost, by `PIECE_VALUES`; a promotion gains nothing. */
+export function captured(start: Position, line: readonly Move[]): number {
+  const positions = walk(start, line)
+  return line.reduce((sum, move, i) => {
+    const piece = move.capture === null ? null : positions[i]!.board[move.capture]
+    return piece ? sum + (piece.side === 'white' ? -1 : 1) * PIECE_VALUES[piece.kind] : sum
+  }, 0)
+}
 
-/** Whether `end`, with black to move after the child's move, reaches the goal set at `start`. */
-export function chessGoalMet(goal: ChessPuzzleGoal, start: Position, end: Position): boolean {
+/** Whether `line`, played from `start` and ending on the child's move, reaches the goal. */
+export function chessGoalMet(goal: ChessPuzzleGoal, start: Position, line: readonly Move[]): boolean {
+  const end = walk(start, line).pop()!
   const result = outcome(end)
   if (result.kind === 'won') return result.winner === 'white'
   if (goal === 'mate' || result.kind === 'draw') return false
-  const gain = captured(start, end)
+  const gain = captured(start, line)
   if (gain < PUZZLE_GAIN) return false
   // Black's best reply, captures followed to the end, may win back only what the gain has to spare.
   const wonBack = evaluate(end, 'white') + Math.max(...scoreMoves(end, 0).map((s) => s.score))
@@ -84,13 +83,10 @@ export function chessGoalMet(goal: ChessPuzzleGoal, start: Position, end: Positi
 export function otherSolutions(goal: ChessPuzzleGoal, start: Position, key: Move): Move[] {
   return legalMoves(start).filter((first) => {
     if (sameMove(first, key)) return false
+    if (chessGoalMet(goal, start, [first])) return true
     const after = applyMove(start, first)
-    if (chessGoalMet(goal, start, after)) return true
     const replies = legalMoves(after)
-    return replies.length > 0 && replies.every((reply) => {
-      const next = applyMove(after, reply)
-      return legalMoves(next).some((m) => chessGoalMet(goal, start, applyMove(next, m)))
-    })
+    return replies.length > 0 && replies.every((reply) => legalMoves(applyMove(after, reply)).some((m) => chessGoalMet(goal, start, [first, reply, m])))
   })
 }
 
@@ -109,6 +105,6 @@ export function judgeChessMove(puzzle: ChessPuzzle, step: number, move: Move): C
     const reply = moves[index + 1]
     return reply ? { kind: 'continue', reply } : { kind: 'solved' }
   }
-  if (lastChildMove && chessGoalMet(puzzle.goal, positions[0]!, applyMove(positions[index]!, move))) return { kind: 'solved' }
+  if (lastChildMove && chessGoalMet(puzzle.goal, positions[0]!, [...moves.slice(0, index), move])) return { kind: 'solved' }
   return { kind: 'wrong' }
 }

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { completeLesson, dailyCardTarget, emptyProgress, firstNotDone, morePuzzle, nextLevel, parseProgress, puzzleOfTheDay, recordWin, serializeProgress, solvePuzzle } from './progress'
+import { changeGame, completeLesson, dailyCardTarget, gameProgress, emptyProgress, firstNotDone, morePuzzle, nextLevel, parseProgress, puzzleOfTheDay, recordWin, serializeProgress, solvePuzzle, type Progress } from './progress'
 
 describe('progress', () => {
   it('records each lesson and puzzle once and counts wins', () => {
     let p = completeLesson(completeLesson(emptyProgress(), 'board'), 'board')
     p = solvePuzzle(p, 'p01')
     p = recordWin(recordWin(p, 'fox'), 'fox')
-    expect(p).toEqual({ lessons: ['board'], puzzles: ['p01'], wins: { sloth: 0, fox: 2, owl: 0 }, daily: null })
+    expect(p).toEqual({ ...emptyProgress(), lessons: ['board'], puzzles: ['p01'], wins: { sloth: 0, fox: 2, owl: 0 } })
   })
 
   it('survives a round trip and damaged storage', () => {
@@ -14,7 +14,7 @@ describe('progress', () => {
     expect(parseProgress(serializeProgress(p))).toEqual(p)
     expect(parseProgress(null)).toEqual(emptyProgress())
     expect(parseProgress('{oops')).toEqual(emptyProgress())
-    expect(parseProgress('{"lessons":["a",3],"wins":{"fox":-1,"owl":2}}')).toEqual({ lessons: ['a'], puzzles: [], wins: { sloth: 0, fox: 0, owl: 2 }, daily: null })
+    expect(parseProgress('{"lessons":["a",3],"wins":{"fox":-1,"owl":2}}')).toEqual({ ...emptyProgress(), lessons: ['a'], wins: { sloth: 0, fox: 0, owl: 2 } })
     expect(parseProgress('{"daily":{"date":"2026-12-05"}}').daily).toBeNull()
     expect(parseProgress('{"daily":{"date":"2026-12-05","id":"p01"}}').daily).toEqual({ date: '2026-12-05', id: 'p01', solved: false })
   })
@@ -37,9 +37,9 @@ describe('progress', () => {
 
   it('cycles the puzzle of the day once every puzzle is solved', () => {
     const ids = ['p01', 'p02']
-    const p = { ...emptyProgress(), puzzles: ids, daily: { date: '2026-12-05', id: 'p02', solved: true } }
+    const p: Progress = { ...emptyProgress(), puzzles: ids, daily: { date: '2026-12-05', id: 'p02', solved: true } }
     expect(puzzleOfTheDay(p, ids, '2026-12-06').daily).toEqual({ date: '2026-12-06', id: 'p01', solved: false })
-    expect(puzzleOfTheDay({ ...p, daily: null }, ids, '2026-12-06').daily?.id).toBe('p01')
+    expect(puzzleOfTheDay<Progress>({ ...p, daily: null }, ids, '2026-12-06').daily?.id).toBe('p01')
   })
 
   it('never runs out of more puzzles', () => {
@@ -64,5 +64,15 @@ describe('progress', () => {
     expect(morePuzzle(p, ids, 'p02')).toBe('p03')
     expect(morePuzzle(solvePuzzle(p, 'p01'), ids, 'p02')).toBe('p03')
     expect(morePuzzle(solvePuzzle(p, 'p02'), ids, 'p02')).toBe('p03')
+  })
+
+  it('keeps each game’s progress apart', () => {
+    let p = changeGame(emptyProgress(), 'chess', (g) => recordWin(completeLesson(g, 'rook'), 'owl'))
+    p = changeGame(p, 'checkers', (g) => completeLesson(g, 'board'))
+    expect(gameProgress(p, 'chess')).toEqual({ lessons: ['rook'], puzzles: [], wins: { sloth: 0, fox: 0, owl: 1 }, daily: null })
+    expect(gameProgress(p, 'checkers').lessons).toEqual(['board'])
+    expect(parseProgress(serializeProgress(p))).toEqual(p)
+    // Progress stored before chess reads with an empty chess part.
+    expect(parseProgress('{"lessons":["board"]}').chess).toEqual(emptyProgress().chess)
   })
 })

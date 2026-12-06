@@ -21,10 +21,10 @@ const THINK_MS = 300
 /** How long the child's turn lasts before the Help button starts to glow. */
 const HELP_GLOW_MS = 10_000
 
-const ICONS: Record<LevelId, string> = { sloth: '🦥', fox: '🦊', owl: '🦉' }
+export const ICONS: Record<LevelId, string> = { sloth: '🦥', fox: '🦊', owl: '🦉' }
 /** What Pip says after a win against each level: the suggestion of the next one. */
-const WON_LINE: Record<LevelId, LineKey> = { sloth: 'practice.won.fox', fox: 'practice.won.owl', owl: 'practice.won.last' }
-const levelName = (id: LevelId): string => t(`practice.level.${id}` as TextKey)
+export const WON_LINE: Record<LevelId, LineKey> = { sloth: 'practice.won.fox', fox: 'practice.won.owl', owl: 'practice.won.last' }
+export const levelName = (id: LevelId): string => t(`practice.level.${id}` as TextKey)
 const moveSquares = (move: Move): Square[] => [move.from, ...move.path]
 
 export function opponentListScreen(): Screen {

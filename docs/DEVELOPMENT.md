@@ -12,12 +12,12 @@ npm test           # tests only
 npm run build      # production build into dist/, servable from any static host and folder
 ```
 
-The address picks the screen: `#/lessons`, `#/lesson/capture`, `#/play`, `#/play/owl`, `#/puzzle/p03`. Progress is kept in `localStorage` under `beatiful-mind.progress`, and the sound switches under `beatiful-mind.settings`; delete them to start over.
+The address picks the screen: `#/lessons`, `#/lesson/capture`, `#/play`, `#/play/owl`, `#/puzzle/p03`, `#/chess/play/sloth`. Progress is kept in `localStorage` under `beatiful-mind.progress`, and the sound switches under `beatiful-mind.settings`; delete them to start over.
 
 ## Source layout
 
 - `src/rules/`: the board, positions and diagrams (`board.ts`), move generation and results (`moves.ts`), and a game's record for take-backs and repetition (`game.ts`).
-- `src/chess/`: the chess rules: the board, positions and FEN (`board.ts`), and move generation and results (`moves.ts`).
+- `src/chess/`: the chess rules: the board, positions and FEN (`board.ts`), move generation and results (`moves.ts`) and a game's record (`game.ts`); and the chess AI (`search.ts`) with its levels (`levels.ts`).
 - `src/ai/`: the AI's search and move choice (`search.ts`), its levels and weights (`levels.ts`), and the seeded generator.
 - `src/lessons/`: the lesson and goal types (`lessons.ts`) and the lessons (`catalog.ts`).
 - `src/puzzles/`: the puzzle types and judging (`puzzles.ts`) and the puzzles (`catalog.ts`).

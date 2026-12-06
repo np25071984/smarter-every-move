@@ -22,7 +22,7 @@ Checkers with Pip is a free, open-source website where a panda teaches children 
 - `docs/IMPLEMENTATION.md`: how the site is built: the rules engine, the AI, lessons and puzzles, the board on screen, the texts, and sound and voice. A sentence goes in only if someone changing the code would get it wrong without it. Name a file or function only as a pointer.
 - `docs/ROADMAP.md`: the remaining tasks of the milestones and their order, without arguing scope.
 - `docs/DEVELOPMENT.md`: running the site and its tests locally, finding puzzles, generating Pip's voice, and the source layout.
-- The code: the numbers that tune the AI, each a named constant in `src/ai/levels.ts`; the lessons and puzzles, in their catalogs. `VISION.md` states the behaviour, never the number.
+- The code: the numbers that tune the AI, each a named constant in `src/ai/levels.ts` or, for chess, `src/chess/levels.ts`; the lessons and puzzles, in their catalogs. `VISION.md` states the behaviour, never the number.
 - `README.md`: what the site is, for someone arriving at the repository, pointing to the documents above.
 - `AGENTS.md`: orientation and conventions only.
 - `CLAUDE.md`: imports `AGENTS.md` for Claude Code; holds a rule only when it applies to Claude Code alone.

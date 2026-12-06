@@ -72,7 +72,7 @@ export function kingSquare(pos: Position, side: Side): Square {
 export const inCheck = (pos: Position, side: Side = pos.turn): boolean => attacked(pos, kingSquare(pos, side), opponent(side))
 
 /** Moves that follow how each piece moves, before checking that the mover's king is left safe. */
-function pseudoMoves(pos: Position): Move[] {
+export function pseudoMoves(pos: Position): Move[] {
   const side = pos.turn
   const moves: Move[] = []
   const add = (from: Square, to: Square, capture: Square | null) => moves.push({ from, to, capture })

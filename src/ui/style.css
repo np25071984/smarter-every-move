@@ -67,6 +67,7 @@ h1 { margin: 0; font-size: 1.5rem; }
 .btn.help { background: #fff3c4; }
 .btn.help.glow { animation: glow 1.4s ease-in-out infinite alternate; }
 @keyframes glow { from { box-shadow: 0 3px 0 #cfdcc4, 0 0 0 0 var(--sun); } to { box-shadow: 0 3px 0 #cfdcc4, 0 0 0 8px var(--sun); } }
+.btn.promote .glyph { font-size: 1.5rem; line-height: 1; vertical-align: middle; }
 .btn:disabled { opacity: 0.4; cursor: default; }
 
 /* Playing screens: the board beside Pip, or above Pip on a narrow screen */
@@ -116,4 +117,11 @@ h1 { margin: 0; font-size: 1.5rem; }
 .board .piece.light .face { fill: var(--piece-light-face); stroke: #ad8d5c; stroke-width: 0.025; }
 .board .piece .crown { fill: var(--sun); stroke: #b8860b; stroke-width: 0.025; }
 .board .piece.captured { opacity: 0; pointer-events: none; }
+/* The chess board: its squares, and the pieces drawn as symbols */
+.board.chess .light { fill: var(--square-light); cursor: pointer; }
+.board.chess .check { fill: #ff5a5a; opacity: 0.55; }
+.board.chess .target.taking { fill: none; stroke: var(--leaf-dark); stroke-width: 0.07; }
+.board.chess .glyph { font-size: 0.82px; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", "Apple Symbols", serif; paint-order: stroke; stroke-linejoin: round; }
+.board.chess .piece.white .glyph { fill: var(--piece-light); stroke: #6b5636; stroke-width: 0.045px; }
+.board.chess .piece.black .glyph { fill: var(--piece-dark); stroke: #11111a; stroke-width: 0.03px; }
 @media (prefers-reduced-motion: reduce) { .board .piece { transition: none; } .board .shine { animation: none; } }

@@ -1,5 +1,6 @@
-// The address picks the screen: #/lessons, #/lesson/<id>, #/play, #/play/<level>, #/puzzle/<id>.
+// The address picks the screen: #/lessons, #/lesson/<id>, #/play, #/play/<level>, #/puzzle/<id>, #/chess/play/<level>.
 
+import { chessPlayScreen } from '../ui/chessPlay'
 import { homeScreen } from '../ui/home'
 import type { Screen } from '../ui/layout'
 import { lessonListScreen, lessonScreen } from '../ui/lessons'
@@ -8,8 +9,10 @@ import { puzzleScreen } from '../ui/puzzles'
 import { stopSpeaking } from '../ui/voice'
 
 function screenFor(hash: string): Screen {
-  const [section = '', id = ''] = hash.replace(/^#\/?/, '').split('/')
+  const [section = '', id = '', more = ''] = hash.replace(/^#\/?/, '').split('/')
   switch (section) {
+    case 'chess':
+      return (id === 'play' && chessPlayScreen(more)) || homeScreen()
     case 'lessons':
       return lessonListScreen()
     case 'lesson':

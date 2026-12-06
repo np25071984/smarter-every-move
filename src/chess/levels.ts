@@ -1,0 +1,29 @@
+// The chess opponents (docs/VISION.md §4.9). Every number that sets how well the chess AI plays lives here.
+
+import type { LevelId } from '../ai/levels'
+import type { Kind } from './board'
+
+export interface ChessLevel {
+  id: LevelId
+  /** Plies searched beyond the move being weighed; captures are followed further. */
+  depth: number
+  /** How freely it picks a worse move: a move a pawn worse than the best is chosen e^(-100 / temperature) times as often. */
+  temperature: number
+}
+
+export const CHESS_LEVELS: readonly ChessLevel[] = [
+  { id: 'sloth', depth: 0, temperature: 120 },
+  { id: 'fox', depth: 1, temperature: 60 },
+  { id: 'owl', depth: 2, temperature: 15 },
+]
+
+export const chessLevelById = (id: LevelId): ChessLevel => CHESS_LEVELS.find((l) => l.id === id) ?? CHESS_LEVELS[0]!
+
+/** What each piece is worth, in hundredths of a pawn. The king is never captured, so it counts nothing. */
+export const PIECE_VALUES: Record<Kind, number> = { pawn: 100, knight: 300, bishop: 320, rook: 500, queen: 900, king: 0 }
+/** Per step a knight or bishop stands nearer the centre, so they come out instead of waiting. */
+export const CENTRE_VALUE = 6
+/** Per row a pawn has advanced, so pawns march towards promotion. */
+export const PAWN_ADVANCE_VALUE = 4
+/** Captures past the search depth are followed at most this many plies further. */
+export const CAPTURE_EXTENSION = 4

@@ -55,7 +55,7 @@ export function scoreMoves(pos: Position, depth: number): ScoredMove[] {
  * Draws a move with weight e^((score − best) / temperature), so close moves are picked
  * almost as often as the best and blunders only now and then.
  */
-export function pickMove(scored: readonly ScoredMove[], temperature: number, rng: Rng): Move {
+export function pickMove<M = Move>(scored: readonly { move: M; score: number }[], temperature: number, rng: Rng): M {
   if (scored.length === 0) throw new Error('No move to pick')
   const best = Math.max(...scored.map((s) => s.score))
   const weights = scored.map((s) => (temperature <= 0 ? (s.score === best ? 1 : 0) : Math.exp((s.score - best) / temperature)))

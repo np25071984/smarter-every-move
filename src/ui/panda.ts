@@ -35,7 +35,9 @@ export interface Pip {
   /** Shows and speaks one or more lines, with buttons under them. */
   say(lines: LineKey | readonly LineKey[], mood?: Mood, buttons?: HTMLElement[]): void
   /** Shows lines without speaking them; tapping Pip still says them. */
-  show(lines: LineKey | readonly LineKey[], mood?: Mood): void
+  show(lines: LineKey | readonly LineKey[], mood?: Mood, buttons?: HTMLElement[]): void
+  /** Changes Pip's mood and plays its movement, leaving the lines, the voice and the buttons as they are. */
+  react(mood: Mood): void
 }
 
 function buildPip() {
@@ -45,7 +47,17 @@ function buildPip() {
   const actions = h('div', { class: 'actions' })
   const element = h('div', { class: 'pip quiet' }, face, h('div', { class: 'bubble' }, words, actions))
   let current: readonly LineKey[] = []
-  const talk = () => speak(current, (on) => face.classList.toggle('talking', on))
+  // `spoken` marks that Pip has finished the lines, or had nothing to say aloud, so buttons waiting on Pip may glow.
+  const talk = () => {
+    element.classList.remove('spoken')
+    let started = false
+    speak(current, (on) => {
+      face.classList.toggle('talking', on)
+      if (on) started = true
+      else if (started) element.classList.add('spoken')
+    })
+    if (!started) element.classList.add('spoken')
+  }
   face.addEventListener('click', talk)
   // The arrival ends with the wave, so the mood animations play again after it.
   element.addEventListener('animationend', (e) => {
@@ -65,13 +77,21 @@ function buildPip() {
     face.className = `panda ${mood}`
     restart(face, 'moved')
   }
+  /** The mood alone: `talking` stays, so a line being spoken keeps moving Pip's mouth. */
+  const react = (mood: Mood) => {
+    face.classList.remove('happy', 'cheer', 'hmm')
+    face.classList.add(mood)
+    restart(face, 'moved')
+  }
   return {
     element,
     show,
     talk,
+    react,
     /** A new screen: the bubble empties and Pip waves. */
     arrive() {
       show([], 'happy', [])
+      element.classList.remove('spoken')
       face.classList.remove('moved')
       restart(element, 'arrive')
     },
@@ -104,8 +124,13 @@ export function pagePip(): Pip {
       dock().show(keys, mood, buttons)
       dock().talk()
     },
-    show(keys, mood = 'happy') {
-      if (live()) dock().show(keys, mood, [])
+    show(keys, mood = 'happy', buttons = []) {
+      if (!live()) return
+      dock().show(keys, mood, buttons)
+      dock().element.classList.add('spoken')
+    },
+    react(mood) {
+      if (live()) dock().react(mood)
     },
   }
 }

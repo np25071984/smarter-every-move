@@ -31,7 +31,7 @@ class ChessLessonPlayer {
   private readonly note = h('span', { class: 'note' })
 
   constructor(private readonly lesson: ChessLesson) {
-    this.board = new ChessBoardView({ onMove: (moves) => this.chose(moves), onOops: (o) => this.oops(o), coordinates: showsCoordinates(CHESS_LESSONS, loadProgress().chess.lessons, lesson) })
+    this.board = new ChessBoardView({ onMove: (moves) => this.chose(moves), onOops: (o) => this.oops(o), onIdleTap: () => this.nudge(), coordinates: showsCoordinates(CHESS_LESSONS, loadProgress().chess.lessons, lesson) })
     const element = page(t(lesson.title), '#/chess/lessons', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element)))
     element.querySelector('.top .note')!.replaceWith(this.note)
     this.screen = { element }
@@ -61,11 +61,30 @@ class ChessLessonPlayer {
     return [button('lesson.again', () => this.showStep(), 'quiet')]
   }
 
+  /** The Next button on show, if any; it glows once Pip has finished speaking. */
+  private next: HTMLElement | null = null
+
   private nextButton(): HTMLElement {
     const last = this.step === this.lesson.steps.length - 1
-    const b = button(last ? 'lesson.finish' : 'lesson.next', () => (last ? this.finish() : this.advance()), 'primary')
+    const b = button(last ? 'lesson.finish' : 'lesson.next', () => (last ? this.finish() : this.advance()), 'primary after-pip')
+    // Once the bounce ends, the glow comes back.
+    b.addEventListener('animationend', (e) => {
+      if (e.animationName === 'nudge') b.classList.remove('nudge')
+    })
     queueMicrotask(() => b.focus())
+    this.next = b
     return b
+  }
+
+  /** A tap on the board while it takes no moves: Pip tilts its head and Next bounces, to show where to go. */
+  private nudge(): void {
+    const next = this.next
+    if (this.current.task || !next?.isConnected) return
+    playSound('nudge')
+    this.pip.react('hmm')
+    next.classList.remove('nudge')
+    void next.offsetWidth
+    next.classList.add('nudge')
   }
 
   private oops(o: ChessOops): void {

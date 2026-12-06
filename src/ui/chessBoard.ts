@@ -17,6 +17,8 @@ export interface ChessBoardOptions {
   /** Called with the move made, or a pawn's four promotions for the child to choose from. */
   onMove: (moves: Move[]) => void
   onOops?: (oops: ChessOops) => void
+  /** Called when the child taps the board while it takes no moves. */
+  onIdleTap?: () => void
   /** Whether the squares' names are written on the board (`showsCoordinates`). */
   coordinates: boolean
 }
@@ -133,6 +135,7 @@ export class ChessBoardView {
   }
 
   private tap(sq: Square): void {
+    if (!this.interactive) this.options.onIdleTap?.()
     if (!this.interactive || !this.pos) return
     const result = tapChess(this.pos, this.legal, this.selected, sq)
     this.selected = result.selected

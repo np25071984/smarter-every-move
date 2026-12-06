@@ -4,9 +4,9 @@ import { loadProgress } from '../app/storage'
 import { t, type LineKey } from '../i18n/text'
 import { CHESS_LESSONS } from '../chess/lessonCatalog'
 import { LESSONS } from '../lessons/catalog'
-import { gameProgress, type GameId } from '../progress/progress'
+import { gameProgress, nextStep, type GameId } from '../progress/progress'
 import { h, svg } from './dom'
-import { page, type Screen } from './layout'
+import { link, page, type Screen } from './layout'
 import { pagePip, type Pip } from './panda'
 import { todaysChessPuzzle } from './chessPuzzles'
 import { todaysPuzzle } from './puzzles'
@@ -18,10 +18,19 @@ const greeted = new Set<string>()
 /** A different child is playing: each screen greets them aloud again. */
 export const forgetGreetings = (): void => greeted.clear()
 
-export function greet(pip: Pip, line: LineKey, where: string): void {
-  if (greeted.has(where)) pip.show(line)
-  else pip.say(line)
+export function greet(pip: Pip, line: LineKey, where: string, buttons: HTMLElement[] = []): void {
+  if (greeted.has(where)) pip.show(line, 'happy', buttons)
+  else pip.say(line, 'happy', buttons)
   greeted.add(where)
+}
+
+/** Pip's button for what to do next in `game`, whose lessons are `ids`: the next lesson, today's puzzle, or a game (`nextStep`). */
+export function nextStepButton(game: GameId, ids: readonly string[]): HTMLAnchorElement {
+  const puzzle = game === 'chess' ? todaysChessPuzzle() : todaysPuzzle()
+  const step = nextStep(gameProgress(loadProgress(), game), ids, puzzle.solvedToday)
+  if (step.kind === 'lesson') return link(step.first ? 'next.firstLesson' : 'lesson.nextLesson', `#/${game}/lesson/${step.id}`, 'primary')
+  if (step.kind === 'puzzle') return link('home.puzzle', puzzle.href, 'primary')
+  return link('next.play', `#/${game}/play`, 'primary')
 }
 
 export const card = (href: string, icon: Node | string, title: string, about: string, ...extra: HTMLElement[]): HTMLAnchorElement =>
@@ -79,7 +88,7 @@ export function checkersHomeScreen(): Screen {
   const lessonsDone = LESSONS.filter((l) => progress.lessons.includes(l.id)).length
   const started = lessonsDone > 0 && lessonsDone < LESSONS.length
   const pip = pagePip()
-  greet(pip, started ? 'home.greeting.next' : 'checkers.hello', 'checkers')
+  greet(pip, started ? 'home.greeting.next' : 'checkers.hello', 'checkers', [nextStepButton('checkers', LESSONS.map((l) => l.id))])
   return {
     element: page(
       t('home.checkers'),
@@ -105,7 +114,7 @@ export function checkersHomeScreen(): Screen {
 
 export function chessHomeScreen(): Screen {
   const pip = pagePip()
-  greet(pip, 'chess.hello', 'chess')
+  greet(pip, 'chess.hello', 'chess', [nextStepButton('chess', CHESS_LESSONS.map((l) => l.id))])
   const lessons = h(
     'nav',
     { class: 'cards' },

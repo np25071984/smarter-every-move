@@ -70,6 +70,11 @@ h1 { margin: 0; font-size: 1.5rem; }
 .btn.quiet { background: #eef3e8; font-weight: 600; }
 .btn.help { background: #fff3c4; }
 .btn.help.glow { animation: glow 1.4s ease-in-out infinite alternate; }
+/* A button waiting on Pip glows once Pip has finished speaking, and bounces when the child taps a board that takes no moves. */
+.pip.spoken .btn.after-pip { animation: glow-primary 1.4s ease-in-out infinite alternate; }
+.btn.after-pip.nudge, .pip.spoken .btn.after-pip.nudge { animation: nudge 0.5s ease; }
+@keyframes glow-primary { from { box-shadow: 0 3px 0 var(--leaf-dark), 0 0 0 0 var(--sun); } to { box-shadow: 0 3px 0 var(--leaf-dark), 0 0 0 8px var(--sun); } }
+@keyframes nudge { 20% { transform: translateY(-6px); } 40% { transform: translateY(0); } 60% { transform: translateY(-3px); } 80% { transform: translateY(0); } }
 @keyframes glow { from { box-shadow: 0 3px 0 #cfdcc4, 0 0 0 0 var(--sun); } to { box-shadow: 0 3px 0 #cfdcc4, 0 0 0 8px var(--sun); } }
 .btn.promote .glyph { font-size: 1.5rem; line-height: 1; vertical-align: middle; }
 .btn:disabled { opacity: 0.4; cursor: default; }
@@ -107,6 +112,10 @@ h1 { margin: 0; font-size: 1.5rem; }
 .board .light { fill: var(--square-light); }
 .board .dark { fill: var(--square-dark); cursor: pointer; }
 .board .marks { pointer-events: none; }
+.board .halo { fill: var(--sun); opacity: 0; animation: halo 1.2s ease-in-out 1.6s infinite alternate; }
+@keyframes halo { from { opacity: 0.2; } to { opacity: 0.95; } }
+.board .shine.brief { animation: shine-once 1.6s ease-in-out forwards; }
+@keyframes shine-once { 0% { opacity: 0.35; } 40% { opacity: 0.85; } 100% { opacity: 0; } }
 .board .coord { pointer-events: none; font-size: 0.22px; font-weight: 700; }
 .board .coord.on-light { fill: var(--square-dark); }
 .board .coord.on-dark { fill: var(--square-light); }
@@ -132,7 +141,7 @@ h1 { margin: 0; font-size: 1.5rem; }
 .board.chess .glyph { font-size: 0.82px; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", "Apple Symbols", serif; paint-order: stroke; stroke-linejoin: round; }
 .board.chess .piece.white .glyph { fill: var(--piece-light); stroke: #6b5636; stroke-width: 0.045px; }
 .board.chess .piece.black .glyph { fill: var(--piece-dark); stroke: #11111a; stroke-width: 0.03px; }
-@media (prefers-reduced-motion: reduce) { .board .piece { transition: none; } .board .shine { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .board .piece { transition: none; } .board .shine { animation: none; } .board .halo { animation: none; opacity: 0.8; } .board .shine.brief { animation: none; opacity: 0.45; } .btn.after-pip, .pip.spoken .btn.after-pip, .btn.after-pip.nudge, .pip.spoken .btn.after-pip.nudge { animation: none; } .pip.spoken .btn.after-pip { box-shadow: 0 3px 0 var(--leaf-dark), 0 0 0 6px var(--sun); } }
 /* Who is playing, and the new player form */
 .player { position: relative; display: flex; }
 .player > .card { flex: 1; font: inherit; color: inherit; border: none; cursor: pointer; }

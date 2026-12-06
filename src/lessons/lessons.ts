@@ -1,7 +1,7 @@
 // Lessons: Pip's steps, and the goals that check a child's move (docs/SPEC.md §2).
 
 import type { LineKey, TextKey } from '../i18n/en'
-import { parseSquare, type Position } from '../rules/board'
+import { isPlayable, parseSquare, type Position, type Square } from '../rules/board'
 import { destination, outcome, type Move } from '../rules/moves'
 
 export type Goal =
@@ -15,14 +15,21 @@ export type Goal =
   /** The other side is left without a move. */
   | { kind: 'win' }
 
+/** A square the child is asked to tap, before any move: an empty dark one, or a light one. */
+export type Touch = 'emptyDark' | 'light'
+
 export interface Step {
   text: LineKey
   /** A diagram (`fromDiagram`); a step without one shows the board around it (`boardAt`). */
   board?: readonly string[]
   /** Squares that shine, to point at something. */
   highlight?: readonly string[]
+  /** Pieces that glow once the squares have shone, to point at them next. */
+  glow?: readonly string[]
   /** A step with a task waits for the child's move; dark is to move. */
   task?: { goal: Goal; hint: LineKey }
+  /** A step that asks for a tap on a square waits for it; the board takes no moves. */
+  touch?: { want: Touch; hint: LineKey }
 }
 
 export interface Lesson {
@@ -48,6 +55,10 @@ export function goalReached(goal: Goal, before: Position, move: Move, after: Pos
       return result.kind === 'won' && result.winner === before.turn
     }
   }
+}
+
+export function touchReached(want: Touch, pos: Position, sq: Square): boolean {
+  return want === 'light' ? !isPlayable(sq) : isPlayable(sq) && pos.board[sq] === null
 }
 
 /** The board a step shows: its own, else the last one set before it, else the first one after it. */

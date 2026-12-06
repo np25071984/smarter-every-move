@@ -3,14 +3,15 @@
 import { loadProgress, updateProgress } from '../app/storage'
 import { t } from '../i18n/text'
 import { LESSONS, lessonById } from '../lessons/catalog'
-import { boardAt, goalReached, type Lesson } from '../lessons/lessons'
+import { boardAt, goalReached, touchReached, type Lesson } from '../lessons/lessons'
 import type { TextKey } from '../i18n/en'
 import { completeLesson, firstNotDone, gameProgress, type GameId } from '../progress/progress'
-import { fromDiagram } from '../rules/board'
+import { fromDiagram, type Square } from '../rules/board'
 import { applyMove, type Move } from '../rules/moves'
 import { BoardView } from './board'
 import { h } from './dom'
 import { button, link, page, praise, type Screen } from './layout'
+import { nextStepButton } from './home'
 import { pagePip } from './panda'
 import type { Oops } from './selection'
 import { playSound } from './sounds'
@@ -38,6 +39,12 @@ export function lessonListScreen(game: GameId, lessons: readonly ListedLesson[])
       done.includes(lesson.id) ? h('span', { class: 'tick' }, '✓ ', t('lessons.done')) : null,
     ),
   )
+  pagePip().say(next ? 'lessons.pick' : 'lessons.allDone', 'happy', [
+    nextStepButton(
+      game,
+      lessons.map((l) => l.id),
+    ),
+  ])
   return { element: page(t('lessons.title'), `#/${game}`, null, h('div', { class: 'rows' }, ...items)) }
 }
 
@@ -54,7 +61,7 @@ class LessonPlayer {
   /** Counts the times a step is set up, so a move still animating after "Again" is dropped. */
   private version = 0
   private readonly pip = pagePip()
-  private readonly board = new BoardView({ onMove: (m) => void this.moved(m), onOops: (o) => this.oops(o) })
+  private readonly board = new BoardView({ onMove: (m) => void this.moved(m), onOops: (o) => this.oops(o), onIdleTap: (sq) => this.tapped(sq) })
   private readonly note = h('span', { class: 'note' })
 
   constructor(private readonly lesson: Lesson) {
@@ -73,8 +80,11 @@ class LessonPlayer {
     this.busy = false
     this.version++
     this.note.textContent = t('lesson.step', { n: this.step + 1, total: this.lesson.steps.length })
-    this.board.show(fromDiagram(boardAt(this.lesson, this.step), 'dark'), { interactive: !!step.task, highlight: step.highlight })
+    this.board.show(fromDiagram(boardAt(this.lesson, this.step), 'dark'), { interactive: !!step.task, highlight: step.highlight, glow: step.glow })
+    this.next = null
     if (step.task) this.pip.say(step.text, 'happy', this.taskButtons())
+    // A step asking for a tap waits for it: Next comes with the praise.
+    else if (step.touch) this.pip.say(step.text, 'happy')
     else this.pip.say(step.text, 'happy', [this.nextButton()])
   }
 
@@ -83,11 +93,46 @@ class LessonPlayer {
     return [button('lesson.again', () => this.showStep(), 'quiet')]
   }
 
+  /** The Next button on show, if any; it glows once Pip has finished speaking. */
+  private next: HTMLElement | null = null
+
   private nextButton(): HTMLElement {
     const last = this.step === this.lesson.steps.length - 1
-    const b = button(last ? 'lesson.finish' : 'lesson.next', () => (last ? this.finish() : this.advance()), 'primary')
+    const b = button(last ? 'lesson.finish' : 'lesson.next', () => (last ? this.finish() : this.advance()), 'primary after-pip')
+    // Once the bounce ends, the glow comes back.
+    b.addEventListener('animationend', (e) => {
+      if (e.animationName === 'nudge') b.classList.remove('nudge')
+    })
     queueMicrotask(() => b.focus())
+    this.next = b
     return b
+  }
+
+  /** A tap on a board that takes no moves: the answer to a step asking for a square, else a nudge towards Next. */
+  private tapped(sq: Square): void {
+    const touch = this.current.touch
+    // Once the step is answered, a tap points to Next as on a step that only explains.
+    if (!touch || this.busy) return this.nudge()
+    if (touchReached(touch.want, fromDiagram(boardAt(this.lesson, this.step), 'dark'), sq)) {
+      this.busy = true
+      this.board.mark([sq])
+      playSound('right')
+      this.pip.say(praise(), 'cheer', [this.nextButton()])
+    } else {
+      playSound('wrong')
+      this.pip.say(touch.hint, 'hmm')
+    }
+  }
+
+  /** A tap on the board on a step that only explains: Pip tilts its head and Next bounces, to show where to go. */
+  private nudge(): void {
+    const next = this.next
+    if (!next?.isConnected) return
+    playSound('nudge')
+    this.pip.react('hmm')
+    next.classList.remove('nudge')
+    void next.offsetWidth
+    next.classList.add('nudge')
   }
 
   private oops(o: Oops): void {

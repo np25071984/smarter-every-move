@@ -11,6 +11,7 @@ export const MODEL = 'gemini-3.8-flash-tts'
 const BY_PREFIX: [prefix: string, style: string][] = [
   ['home.', 'warm and cheerful'],
   ['profiles.', 'warm and cheerful'],
+  ['lessons.', 'warm and cheerful'],
   ['praise.', 'excited and proud'],
   ['oops.', 'kind and patient'],
   ['practice.thinking.', 'playful, a little mysterious'],
@@ -38,8 +39,9 @@ const BY_PREFIX: [prefix: string, style: string][] = [
 export function styleFor(key: LineKey): string {
   for (const lesson of [...LESSONS, ...CHESS_LESSONS]) {
     for (const step of lesson.steps) {
-      if (step.task?.hint === key) return 'kind and encouraging'
-      if (step.text === key) return step.task ? 'friendly and inviting' : 'gentle and clear, like explaining to a young child'
+      const touch = 'touch' in step ? step.touch : undefined
+      if (step.task?.hint === key || touch?.hint === key) return 'kind and encouraging'
+      if (step.text === key) return step.task || touch ? 'friendly and inviting' : 'gentle and clear, like explaining to a young child'
     }
   }
   return BY_PREFIX.find(([prefix]) => key.startsWith(prefix))?.[1] ?? 'cheerful and friendly'

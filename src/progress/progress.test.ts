@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changeGame, completeLesson, dailyCardTarget, gameProgress, emptyProgress, firstNotDone, morePuzzle, nextLevel, parseProgress, puzzleOfTheDay, recordWin, serializeProgress, solvePuzzle, type Progress } from './progress'
+import { changeGame, completeLesson, dailyCardTarget, gameProgress, emptyProgress, firstNotDone, morePuzzle, nextLevel, nextStep, parseProgress, puzzleOfTheDay, recordWin, serializeProgress, solvePuzzle, suggestedLevel, type Progress } from './progress'
 
 describe('progress', () => {
   it('records each lesson and puzzle once and counts wins', () => {
@@ -74,5 +74,24 @@ describe('progress', () => {
     expect(parseProgress(serializeProgress(p))).toEqual(p)
     // Progress stored before chess reads with an empty chess part.
     expect(parseProgress('{"lessons":["board"]}').chess).toEqual(emptyProgress().chess)
+  })
+})
+
+describe('what Pip offers next', () => {
+  const ids = ['board', 'moving']
+
+  it('is the first lesson, then the next one, then today’s puzzle, then a game', () => {
+    expect(nextStep(emptyProgress(), ids, false)).toEqual({ kind: 'lesson', id: 'board', first: true })
+    const one = completeLesson(emptyProgress(), 'board')
+    expect(nextStep(one, ids, false)).toEqual({ kind: 'lesson', id: 'moving', first: false })
+    const all = completeLesson(one, 'moving')
+    expect(nextStep(all, ids, false)).toEqual({ kind: 'puzzle' })
+    expect(nextStep(all, ids, true)).toEqual({ kind: 'play' })
+  })
+
+  it('suggests the first opponent not yet beaten', () => {
+    expect(suggestedLevel(emptyProgress())).toBe('sloth')
+    expect(suggestedLevel(recordWin(emptyProgress(), 'sloth'))).toBe('fox')
+    expect(suggestedLevel(recordWin(recordWin(recordWin(emptyProgress(), 'sloth'), 'fox'), 'owl'))).toBeNull()
   })
 })

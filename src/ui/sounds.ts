@@ -16,7 +16,7 @@ export function changeSettings(change: Partial<Settings>): void {
 
 export const onSettingsChange = (listener: (s: Settings) => void): void => void listeners.push(listener)
 
-export type Sound = 'move' | 'capture' | 'crown' | 'right' | 'wrong' | 'win' | 'lose'
+export type Sound = 'move' | 'capture' | 'crown' | 'right' | 'wrong' | 'nudge' | 'win' | 'lose'
 
 /** One note: [frequency in Hz, start in seconds, length in seconds]. */
 type Note = [number, number, number]
@@ -29,6 +29,8 @@ const SOUNDS: Record<Sound, { wave: OscillatorType; volume: number; notes: Note[
   crown: { wave: 'triangle', volume: 0.22, notes: [[523, 0, 0.1], [659, 0.09, 0.1], [784, 0.18, 0.1], [1047, 0.27, 0.25]] },
   right: { wave: 'sine', volume: 0.22, notes: [[659, 0, 0.1], [880, 0.1, 0.2]] },
   wrong: { wave: 'triangle', volume: 0.18, notes: [[330, 0, 0.12], [262, 0.13, 0.22]] },
+  // A soft knock-knock: not a mistake, only "look at Next".
+  nudge: { wave: 'sine', volume: 0.16, notes: [[587, 0, 0.06], [587, 0.11, 0.06]] },
   win: { wave: 'triangle', volume: 0.2, notes: [[523, 0, 0.12], [659, 0.12, 0.12], [784, 0.24, 0.12], [1047, 0.36, 0.4], [784, 0.36, 0.4], [659, 0.36, 0.4]] },
   lose: { wave: 'sine', volume: 0.18, notes: [[392, 0, 0.18], [330, 0.2, 0.18], [262, 0.4, 0.35]] },
 }

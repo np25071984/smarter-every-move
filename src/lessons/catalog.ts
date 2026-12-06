@@ -1,5 +1,10 @@
-import { START_DIAGRAM } from '../rules/board'
+import { isPlayable, squareName, START_DIAGRAM, startPosition } from '../rules/board'
 import type { Lesson } from './lessons'
+
+/** Every dark square, where the game is played. */
+const DARK_SQUARES = Array.from({ length: 64 }, (_, sq) => sq).filter(isPlayable).map(squareName)
+/** The child's twelve pieces at the start. */
+const DARK_PIECES = startPosition().board.flatMap((p, sq) => (p?.side === 'dark' ? [squareName(sq)] : []))
 
 // The lessons in the order a child takes them. Every task's board is checked by catalog.test.ts.
 export const LESSONS: readonly Lesson[] = [
@@ -9,9 +14,10 @@ export const LESSONS: readonly Lesson[] = [
     about: 'lesson.board.about',
     steps: [
       { text: 'lesson.board.1', board: START_DIAGRAM },
-      { text: 'lesson.board.2' },
-      { text: 'lesson.board.3' },
-      { text: 'lesson.board.4', task: { goal: { kind: 'any' }, hint: 'lesson.board.4.hint' } },
+      { text: 'lesson.board.2', touch: { want: 'emptyDark', hint: 'lesson.board.2.hint' } },
+      { text: 'lesson.board.3', touch: { want: 'light', hint: 'lesson.board.3.hint' } },
+      { text: 'lesson.board.4', highlight: DARK_SQUARES, glow: DARK_PIECES },
+      { text: 'lesson.board.5' },
     ],
   },
   {

@@ -30,8 +30,20 @@ function deviceVoice(): SpeechSynthesisVoice | null {
 // Asking once starts loading the list in browsers that fill it later.
 if ('speechSynthesis' in window) speechSynthesis.getVoices()
 
+/** The `talking` of the line playing, so stopping it can say Pip has stopped. */
+let ending: ((on: boolean) => void) | null = null
+
+/** Stops Pip, from the voice switch or a new screen, and tells the line playing that Pip has stopped. */
 export function stopSpeaking(): void {
+  const talking = ending
+  halt()
+  talking?.(false)
+}
+
+/** Stops whatever plays, telling no one: a new line takes over from here. */
+function halt(): void {
   turn++
+  ending = null
   audio?.pause()
   audio = null
   // Cancelling an idle synthesizer makes macOS restart its audio, which clicks; cancel only what is playing or queued.
@@ -44,24 +56,29 @@ onSettingsChange((s) => {
 
 /** Says the lines one after another. `talking` is told when Pip starts and stops, to move its mouth. */
 export function speak(keys: readonly LineKey[], talking: (on: boolean) => void = () => {}): void {
-  stopSpeaking()
+  halt()
   talking(false)
   if (!currentSettings().voice) return
   const mine = ++turn
+  ending = talking
+  // A line cut off by a newer one still reports its end or failure; only the newest may stop the talking.
+  const stop = () => {
+    if (mine === turn) talking(false)
+  }
   const next = (i: number): void => {
     if (mine !== turn) return
     const key = keys[i]
-    if (!key) return talking(false)
+    if (!key) return stop()
     talking(true)
     const done = () => next(i + 1)
     const url = VOICE_FILES[key]
     if (url) {
       audio = new Audio(url)
       audio.onended = done
-      audio.onerror = () => sayOnDevice(key, done, () => talking(false))
+      audio.onerror = () => sayOnDevice(key, done, stop)
       // Some browsers refuse to play before the child's first tap; Pip then stays quiet.
-      audio.play().catch(() => talking(false))
-    } else sayOnDevice(key, done, () => talking(false))
+      audio.play().catch(stop)
+    } else sayOnDevice(key, done, stop)
   }
   next(0)
 }

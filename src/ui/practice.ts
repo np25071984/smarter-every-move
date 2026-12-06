@@ -6,7 +6,7 @@ import { suggestMove, warnMove } from '../ai/coach'
 import { chooseMove } from '../ai/search'
 import { loadProgress, updateProgress } from '../app/storage'
 import { t, type LineKey, type TextKey } from '../i18n/text'
-import { gameProgress, nextLevel, recordWin, type GameId } from '../progress/progress'
+import { gameProgress, nextLevel, recordWin, suggestedLevel, type GameId } from '../progress/progress'
 import { squareName, startPosition, type Position, type Square } from '../rules/board'
 import { addPosition, afterReply, currentPosition, gameOutcome, startGame, takeBack, type GameRecord } from '../rules/game'
 import { applyMove, type Move } from '../rules/moves'
@@ -30,9 +30,9 @@ const moveSquares = (move: Move): Square[] => [move.from, ...move.path]
 
 /** The friends to play against in `game`, with the wins against each. */
 export function opponentListScreen(game: GameId): Screen {
-  const wins = gameProgress(loadProgress(), game).wins
-  // Suggest the first level not yet beaten.
-  const suggested = LEVELS.find((l) => wins[l.id] === 0)?.id
+  const progress = gameProgress(loadProgress(), game)
+  const wins = progress.wins
+  const suggested = suggestedLevel(progress)
   const cards = LEVELS.map((level) =>
     h(
       'a',
@@ -43,7 +43,9 @@ export function opponentListScreen(game: GameId): Screen {
       h('span', { class: 'wins' }, t('practice.wins', { n: wins[level.id] })),
     ),
   )
-  return { element: page(t('practice.title'), `#/${game}`, null, h('p', { class: 'lead' }, t('practice.choose')), h('nav', { class: 'cards' }, ...cards)) }
+  const play = suggested ? [h('a', { class: 'btn primary', href: `#/${game}/play/${suggested}` }, `${ICONS[suggested]} ${t('practice.suggest', { name: levelName(suggested) })}`)] : []
+  pagePip().say(suggested ? `practice.pick.${suggested}` : 'practice.pick.all', 'happy', play)
+  return { element: page(t('practice.title'), `#/${game}`, null, h('nav', { class: 'cards' }, ...cards)) }
 }
 
 export function practiceScreen(id: string): Screen {

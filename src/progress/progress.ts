@@ -61,6 +61,18 @@ export function dailyCardTarget(p: GameProgress, ids: readonly string[]): string
   return p.daily.solved ? morePuzzle(p, ids, p.daily.id) : p.daily.id
 }
 
+/** What Pip offers to do next in a game: the next lesson until all are done, then today's puzzle, then a game. */
+export type NextStep = { kind: 'lesson'; id: string; first: boolean } | { kind: 'puzzle' } | { kind: 'play' }
+
+export function nextStep(p: GameProgress, lessonIds: readonly string[], puzzleSolvedToday: boolean): NextStep {
+  const lesson = firstNotDone(lessonIds, p.lessons)
+  if (lesson) return { kind: 'lesson', id: lesson, first: !lessonIds.some((id) => p.lessons.includes(id)) }
+  return puzzleSolvedToday ? { kind: 'play' } : { kind: 'puzzle' }
+}
+
+/** The opponent to suggest: the first not yet beaten, or null once every one is. */
+export const suggestedLevel = (p: GameProgress): LevelId | null => LEVELS.find((l) => p.wins[l.id] === 0)?.id ?? null
+
 /** The level after `level`, to suggest once the child has beaten it; null after the last. */
 export function nextLevel(level: LevelId): LevelId | null {
   const i = LEVELS.findIndex((l) => l.id === level)

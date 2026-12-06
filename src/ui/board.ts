@@ -14,6 +14,8 @@ export interface BoardOptions {
   onMove: (move: Move) => void
   /** Called when a tap can't select anything, with the reason to show. */
   onOops?: (oops: Oops) => void
+  /** Called with the square when the child taps the board while it takes no moves. */
+  onIdleTap?: (sq: Square) => void
 }
 
 export class BoardView {
@@ -23,6 +25,7 @@ export class BoardView {
   private selection: Selection = NO_SELECTION
   private interactive = false
   private highlight: Square[] = []
+  private glow: Square[] = []
   private danger: readonly Square[] = []
   private threat: readonly Square[] = []
   private lastMove: Move | null = null
@@ -34,7 +37,7 @@ export class BoardView {
     const squares = svg('g')
     for (let sq = 0; sq < 64; sq++) {
       const rect = svg('rect', { x: colOf(sq), y: rowOf(sq), width: 1, height: 1, class: isPlayable(sq) ? 'dark' : 'light' })
-      if (isPlayable(sq)) rect.addEventListener('pointerdown', () => this.tap(sq))
+      rect.addEventListener('pointerdown', () => this.tap(sq))
       squares.append(rect)
     }
     this.marks = svg('g', { class: 'marks' })
@@ -46,12 +49,13 @@ export class BoardView {
   /** `danger` marks the child's pieces at risk, `threat` the pieces that would take them. */
   show(
     pos: Position,
-    opts: { interactive?: boolean; highlight?: readonly string[]; lastMove?: Move | null; danger?: readonly Square[]; threat?: readonly Square[]; keepSelection?: boolean } = {},
+    opts: { interactive?: boolean; highlight?: readonly string[]; glow?: readonly string[]; lastMove?: Move | null; danger?: readonly Square[]; threat?: readonly Square[]; keepSelection?: boolean } = {},
   ): void {
     this.pos = pos
     this.legal = legalMoves(pos)
     this.interactive = opts.interactive ?? false
     this.highlight = (opts.highlight ?? []).map(parseSquare)
+    this.glow = (opts.glow ?? []).map(parseSquare)
     this.lastMove = opts.lastMove ?? null
     this.danger = opts.danger ?? []
     this.threat = opts.threat ?? []
@@ -88,6 +92,7 @@ export class BoardView {
   async animate(move: Move): Promise<void> {
     if (!this.interactive) this.selection = NO_SELECTION
     this.highlight = []
+    this.glow = []
     this.lastMove = null
     this.danger = []
     this.threat = []
@@ -115,7 +120,9 @@ export class BoardView {
   }
 
   private tap(sq: Square): void {
-    if (!this.interactive || !this.pos) return
+    if (!this.interactive) this.options.onIdleTap?.(sq)
+    // Moves happen on dark squares only; a light one answers nothing during play.
+    if (!this.interactive || !this.pos || !isPlayable(sq)) return
     const result = tapSquare(this.pos, this.legal, this.selection, sq)
     this.selection = result.selection
     this.drawMarks()
@@ -140,7 +147,9 @@ export class BoardView {
     this.marks.replaceChildren()
     const square = (sq: Square, cls: string) => this.marks.append(svg('rect', { x: colOf(sq), y: rowOf(sq), width: 1, height: 1, class: cls }))
     if (this.lastMove) for (const sq of [this.lastMove.from, ...this.lastMove.path]) square(sq, 'last')
-    for (const sq of this.highlight) square(sq, 'shine')
+    // With pieces to glow, the squares shine once and fade, then the pieces take over.
+    for (const sq of this.highlight) square(sq, this.glow.length > 0 ? 'shine brief' : 'shine')
+    for (const sq of this.glow) this.marks.append(svg('circle', { cx: colOf(sq) + 0.5, cy: rowOf(sq) + 0.5, r: 0.48, class: 'halo' }))
     for (const sq of this.danger) square(sq, 'danger')
     for (const sq of this.threat) square(sq, 'threat')
     const sel = this.selection

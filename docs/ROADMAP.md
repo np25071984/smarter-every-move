@@ -15,5 +15,4 @@ The remaining tasks of each milestone and their order. What each milestone is fo
 
 ## Chess
 
-1. Lessons: the board, each piece's move, check, checkmate, castling, en passant, promotion and the draws.
-2. Puzzles: mate in one and two, and winning a piece.
+1. Puzzles: mate in one and two, and winning a piece.

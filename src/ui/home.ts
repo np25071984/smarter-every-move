@@ -2,7 +2,9 @@
 
 import { loadProgress } from '../app/storage'
 import { t, type LineKey } from '../i18n/text'
+import { CHESS_LESSONS } from '../chess/lessonCatalog'
 import { LESSONS } from '../lessons/catalog'
+import { gameProgress, type GameId } from '../progress/progress'
 import { h, svg } from './dom'
 import { page, type Screen } from './layout'
 import { createPip, type Pip } from './panda'
@@ -20,6 +22,19 @@ export function greet(pip: Pip, line: LineKey, where: string): void {
 
 export const card = (href: string, icon: Node | string, title: string, about: string, ...extra: HTMLElement[]): HTMLAnchorElement =>
   h('a', { class: 'card', href }, h('span', { class: 'icon', 'aria-hidden': 'true' }, icon), h('b', {}, title), h('span', {}, about), ...extra)
+
+/** The lessons card of a game: how many are done, and a star once all are. */
+function lessonsCard(game: GameId, ids: readonly string[]): HTMLAnchorElement {
+  const done = ids.filter((id) => gameProgress(loadProgress(), game).lessons.includes(id)).length
+  const all = done === ids.length
+  return card(
+    `#/${game}/lessons`,
+    all ? '⭐' : '📖',
+    t('home.lessons'),
+    t('home.lessons.about'),
+    h('span', { class: 'wins' }, all ? t('home.lessons.allDone') : t('home.lessons.progress', { n: done, total: ids.length })),
+  )
+}
 
 /** A checkers man, drawn like the board's, for the checkers card. */
 const checkersIcon = (): SVGSVGElement =>
@@ -64,12 +79,9 @@ export function checkersHomeScreen(): Screen {
         h(
           'nav',
           { class: 'cards' },
-          card(
-            '#/checkers/lessons',
-            lessonsDone === LESSONS.length ? '⭐' : '📖',
-            t('home.lessons'),
-            t('home.lessons.about'),
-            h('span', { class: 'wins' }, lessonsDone === LESSONS.length ? t('home.lessons.allDone') : t('home.lessons.progress', { n: lessonsDone, total: LESSONS.length })),
+          lessonsCard(
+            'checkers',
+            LESSONS.map((l) => l.id),
           ),
           card('#/checkers/play', '🎲', t('home.practice'), t('home.practice.about')),
           card(
@@ -88,12 +100,14 @@ export function checkersHomeScreen(): Screen {
 export function chessHomeScreen(): Screen {
   const pip = createPip()
   greet(pip, 'chess.hello', 'chess')
-  return {
-    element: page(
-      t('home.chess'),
-      '#/',
-      null,
-      h('div', { class: 'home' }, pip.element, h('nav', { class: 'cards' }, card('#/chess/play', '🎲', t('home.practice'), t('home.practice.about')))),
+  const lessons = h(
+    'nav',
+    { class: 'cards' },
+    lessonsCard(
+      'chess',
+      CHESS_LESSONS.map((l) => l.id),
     ),
-  }
+    card('#/chess/play', '🎲', t('home.practice'), t('home.practice.about')),
+  )
+  return { element: page(t('home.chess'), '#/', null, h('div', { class: 'home' }, pip.element, lessons)) }
 }

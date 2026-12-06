@@ -9,6 +9,8 @@ export type Route =
   | { screen: 'checkersPlay'; level: string }
   | { screen: 'checkersPuzzle'; id: string }
   | { screen: 'chess' }
+  | { screen: 'chessLessons' }
+  | { screen: 'chessLesson'; id: string }
   | { screen: 'chessOpponents' }
   | { screen: 'chessPlay'; level: string }
 
@@ -25,6 +27,8 @@ export function parseRoute(hash: string): Route {
     return { screen: 'checkers' }
   }
   if (game === 'chess') {
+    if (section === 'lessons') return { screen: 'chessLessons' }
+    if (section === 'lesson') return { screen: 'chessLesson', id }
     if (section === 'play') return id ? { screen: 'chessPlay', level: id } : { screen: 'chessOpponents' }
     return { screen: 'chess' }
   }

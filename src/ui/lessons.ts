@@ -4,7 +4,8 @@ import { loadProgress, updateProgress } from '../app/storage'
 import { t } from '../i18n/text'
 import { LESSONS, lessonById } from '../lessons/catalog'
 import { boardAt, goalReached, type Lesson } from '../lessons/lessons'
-import { completeLesson, firstNotDone } from '../progress/progress'
+import type { TextKey } from '../i18n/en'
+import { completeLesson, firstNotDone, gameProgress, type GameId } from '../progress/progress'
 import { fromDiagram } from '../rules/board'
 import { applyMove, type Move } from '../rules/moves'
 import { BoardView } from './board'
@@ -14,27 +15,35 @@ import { createPip } from './panda'
 import type { Oops } from './selection'
 import { playSound } from './sounds'
 
-export function lessonListScreen(): Screen {
-  const done = loadProgress().lessons
+/** What the lesson list needs of a lesson, in either game. */
+interface ListedLesson {
+  id: string
+  title: TextKey
+  about: TextKey
+}
+
+/** A game's lessons, one row each, marking those done and the next one. */
+export function lessonListScreen(game: GameId, lessons: readonly ListedLesson[]): Screen {
+  const done = gameProgress(loadProgress(), game).lessons
   const next = firstNotDone(
-    LESSONS.map((l) => l.id),
+    lessons.map((l) => l.id),
     done,
   )
-  const items = LESSONS.map((lesson, i) =>
+  const items = lessons.map((lesson, i) =>
     h(
       'a',
-      { class: `row${done.includes(lesson.id) ? ' done' : ''}${lesson.id === next ? ' next' : ''}`, href: `#/checkers/lesson/${lesson.id}` },
+      { class: `row${done.includes(lesson.id) ? ' done' : ''}${lesson.id === next ? ' next' : ''}`, href: `#/${game}/lesson/${lesson.id}` },
       h('span', { class: 'num' }, String(i + 1)),
       h('span', { class: 'text' }, h('b', {}, t(lesson.title)), h('span', {}, t(lesson.about))),
       done.includes(lesson.id) ? h('span', { class: 'tick' }, '✓ ', t('lessons.done')) : null,
     ),
   )
-  return { element: page(t('lessons.title'), '#/checkers', null, h('div', { class: 'rows' }, ...items)) }
+  return { element: page(t('lessons.title'), `#/${game}`, null, h('div', { class: 'rows' }, ...items)) }
 }
 
 export function lessonScreen(id: string): Screen {
   const lesson = lessonById(id)
-  if (!lesson) return lessonListScreen()
+  if (!lesson) return lessonListScreen('checkers', LESSONS)
   return new LessonPlayer(lesson).screen
 }
 

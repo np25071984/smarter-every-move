@@ -1,0 +1,119 @@
+// The chess lesson player (docs/VISION.md §4.9); the list is the one both games share (`lessons.ts`).
+
+import { updateProgress } from '../app/storage'
+import { fromFen, parseSquare, type Kind } from '../chess/board'
+import { CHESS_LESSONS, chessLessonById } from '../chess/lessonCatalog'
+import { chessBoardAt, chessGoalReached, type ChessLesson } from '../chess/lessons'
+import { applyMove, type Move } from '../chess/moves'
+import { t, type TextKey } from '../i18n/text'
+import { changeGame, completeLesson, firstNotDone } from '../progress/progress'
+import { ChessBoardView, glyph } from './chessBoard'
+import type { ChessOops } from './chessSelection'
+import { h } from './dom'
+import { button, link, page, praise, type Screen } from './layout'
+import { createPip } from './panda'
+import { playSound } from './sounds'
+
+export function chessLessonScreen(id: string): Screen | null {
+  const lesson = chessLessonById(id)
+  return lesson ? new ChessLessonPlayer(lesson).screen : null
+}
+
+class ChessLessonPlayer {
+  readonly screen: Screen
+  private step = 0
+  private busy = false
+  /** Counts the times a step is set up, so a move still animating after "Again" is dropped. */
+  private version = 0
+  private readonly pip = createPip()
+  private readonly board = new ChessBoardView({ onMove: (moves) => this.chose(moves), onOops: (o) => this.oops(o) })
+  private readonly note = h('span', { class: 'note' })
+
+  constructor(private readonly lesson: ChessLesson) {
+    const element = page(t(lesson.title), '#/chess/lessons', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element))
+    element.querySelector('.top .note')!.replaceWith(this.note)
+    this.screen = { element }
+    this.showStep()
+  }
+
+  private get current() {
+    return this.lesson.steps[this.step]!
+  }
+
+  private get before() {
+    return fromFen(chessBoardAt(this.lesson, this.step))
+  }
+
+  private showStep(): void {
+    const step = this.current
+    this.busy = false
+    this.note.textContent = t('lesson.step', { n: this.step + 1, total: this.lesson.steps.length })
+    this.version++
+    this.board.show(this.before, { interactive: !!step.task, highlight: step.highlight?.map(parseSquare) })
+    if (step.task) this.pip.say(step.text, 'happy', this.taskButtons())
+    else this.pip.say(step.text, 'happy', [this.nextButton()])
+  }
+
+  /** While a task waits, a button sets the board back, in case the child is lost. */
+  private taskButtons(): HTMLElement[] {
+    return [button('lesson.again', () => this.showStep(), 'quiet')]
+  }
+
+  private nextButton(): HTMLElement {
+    const last = this.step === this.lesson.steps.length - 1
+    const b = button(last ? 'lesson.finish' : 'lesson.next', () => (last ? this.finish() : this.advance()), 'primary')
+    queueMicrotask(() => b.focus())
+    return b
+  }
+
+  private oops(o: ChessOops): void {
+    playSound('wrong')
+    this.pip.say(o, 'hmm', this.taskButtons())
+  }
+
+  private advance(): void {
+    this.step++
+    this.showStep()
+  }
+
+  /** A pawn reaching the last rank asks what it becomes, as in a game; any other move is played. */
+  private chose(moves: Move[]): void {
+    if (moves.length === 1) return void this.moved(moves[0]!)
+    this.board.setInteractive(false)
+    const choice = (kind: Kind) => {
+      const move = moves.find((m) => m.promotion === kind)!
+      return h('button', { class: 'btn promote', type: 'button', onclick: () => void this.moved(move) }, h('span', { class: 'glyph', 'aria-hidden': 'true' }, glyph(kind)), ' ', t(`chess.piece.${kind}` as TextKey))
+    }
+    this.pip.say('chess.promote', 'happy', [choice('queen'), choice('rook'), choice('bishop'), choice('knight'), ...this.taskButtons()])
+  }
+
+  private async moved(move: Move): Promise<void> {
+    const task = this.current.task
+    if (!task || this.busy) return
+    this.busy = true
+    this.board.setInteractive(false)
+    const version = this.version
+    const after = applyMove(this.before, move)
+    await this.board.animate(move)
+    if (version !== this.version) return
+    this.board.show(after, { lastMove: move })
+    if (chessGoalReached(task.goal, move, after)) {
+      playSound('right')
+      this.pip.say(praise(), 'cheer', [this.nextButton()])
+    } else {
+      playSound('wrong')
+      this.pip.say(task.hint, 'hmm', [button('lesson.again', () => this.showStep(), 'primary')])
+    }
+  }
+
+  private finish(): void {
+    const progress = updateProgress((p) => changeGame(p, 'chess', (g) => completeLesson(g, this.lesson.id)))
+    const next = firstNotDone(
+      CHESS_LESSONS.map((l) => l.id),
+      progress.chess.lessons,
+    )
+    const buttons = [next ? link('lesson.nextLesson', `#/chess/lesson/${next}`, 'primary') : link('home.practice', '#/chess/play', 'primary'), link('lesson.toList', '#/chess/lessons')]
+    playSound('win')
+    this.pip.say('lesson.complete', 'cheer', buttons)
+  }
+}

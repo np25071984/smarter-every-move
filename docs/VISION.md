@@ -91,6 +91,8 @@ The site teaches chess as a second game, with Pip and the same kinds of lessons,
 * A king may never be left in check. A player in check with no move loses: checkmate.
 * A game is drawn by stalemate, when neither side has enough pieces left to checkmate, after fifty moves each with no capture and no pawn moved, or when the same position comes up for the third time.
 
+The chess lessons teach, in order: the board, the rook, the bishop, the queen, the king, the knight, the pawn, promotion, check, checkmate, castling, en passant and the draws. They work as the checkers lessons do (§4.2), each on its own row of the chess lesson list, and the chess home counts those done.
+
 The child plays chess against the same three friends as checkers, each a level of the chess AI, set like their checkers levels (§4.3): against Sleepy Sloth, Pip warns before a move that gives a piece away and offers Help, which names a good move and why, such as a checkmate, a check, a new queen or a piece brought out; Curious Fox is played alone; Wise Owl looks furthest ahead. A king in check glows on the board, and a pawn reaching the last rank asks what it should become. The child can take back moves and pick their next move while the opponent's move plays.
 
 ---

@@ -12,12 +12,12 @@ npm test           # tests only
 npm run build      # production build into dist/, servable from any static host and folder
 ```
 
-The address picks the screen: `#/` picks the game; `#/checkers`, `#/checkers/lessons`, `#/checkers/lesson/capture`, `#/checkers/play/owl`, `#/checkers/puzzle/p03`; `#/chess`, `#/chess/play/sloth`. Progress is kept in `localStorage` under `beatiful-mind.progress`, and the sound switches under `beatiful-mind.settings`; delete them to start over.
+The address picks the screen: `#/` picks the game; `#/checkers`, `#/checkers/lessons`, `#/checkers/lesson/capture`, `#/checkers/play/owl`, `#/checkers/puzzle/p03`; `#/chess`, `#/chess/lesson/rook`, `#/chess/play/sloth`. Progress is kept in `localStorage` under `beatiful-mind.progress`, and the sound switches under `beatiful-mind.settings`; delete them to start over.
 
 ## Source layout
 
 - `src/rules/`: the board, positions and diagrams (`board.ts`), move generation and results (`moves.ts`), and a game's record for take-backs and repetition (`game.ts`).
-- `src/chess/`: the chess rules: the board, positions and FEN (`board.ts`), move generation and results (`moves.ts`) and a game's record (`game.ts`); the chess AI (`search.ts`) with its levels (`levels.ts`), and Pip's warnings and help (`coach.ts`).
+- `src/chess/`: the chess rules: the board, positions and FEN (`board.ts`), move generation and results (`moves.ts`) and a game's record (`game.ts`); the chess AI (`search.ts`) with its levels (`levels.ts`), Pip's warnings and help (`coach.ts`), and the lessons (`lessons.ts`, `lessonCatalog.ts`).
 - `src/ai/`: the AI's search and move choice (`search.ts`), its levels and weights (`levels.ts`), and the seeded generator.
 - `src/lessons/`: the lesson and goal types (`lessons.ts`) and the lessons (`catalog.ts`).
 - `src/puzzles/`: the puzzle types and judging (`puzzles.ts`) and the puzzles (`catalog.ts`).

@@ -1,5 +1,6 @@
 // How Pip delivers each line: the style the speech model is given (docs/DEVELOPMENT.md, "Pip's voice").
 
+import { CHESS_LESSONS } from '../src/chess/lessonCatalog'
 import { LESSONS } from '../src/lessons/catalog'
 import type { LineKey } from '../src/i18n/en'
 
@@ -32,7 +33,7 @@ const BY_PREFIX: [prefix: string, style: string][] = [
 
 /** The delivery for a line: a lesson's hint is encouraging, its task inviting, its explanation clear; the rest by key. */
 export function styleFor(key: LineKey): string {
-  for (const lesson of LESSONS) {
+  for (const lesson of [...LESSONS, ...CHESS_LESSONS]) {
     for (const step of lesson.steps) {
       if (step.task?.hint === key) return 'kind and encouraging'
       if (step.text === key) return step.task ? 'friendly and inviting' : 'gentle and clear, like explaining to a young child'

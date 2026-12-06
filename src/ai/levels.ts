@@ -13,12 +13,14 @@ export interface Level {
   temperature: number
   /** Whether Pip warns the child before a move that gives a piece away, and offers help. */
   coach: boolean
+  /** Whether the child can take back a move. */
+  takeBack: boolean
 }
 
 export const LEVELS: readonly Level[] = [
-  { id: 'sloth', depth: 0, temperature: 160, coach: true },
-  { id: 'fox', depth: 0, temperature: 90, coach: false },
-  { id: 'owl', depth: 4, temperature: 8, coach: false },
+  { id: 'sloth', depth: 0, temperature: 160, coach: true, takeBack: true },
+  { id: 'fox', depth: 0, temperature: 90, coach: false, takeBack: true },
+  { id: 'owl', depth: 4, temperature: 8, coach: false, takeBack: false },
 ]
 
 export const levelById = (id: LevelId): Level => LEVELS.find((l) => l.id === id) ?? LEVELS[0]!

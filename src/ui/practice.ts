@@ -93,7 +93,8 @@ class PracticeGame {
   private buttons(): HTMLElement[] {
     const undo = button('practice.undo', () => this.takeBack(), 'quiet')
     undo.disabled = this.game.turns.length === 0 || this.pos.turn !== 'dark'
-    const buttons = [undo, button('practice.newGame', () => this.newGame(), 'quiet')]
+    // Wise Owl plays for real: no take-backs.
+    const buttons = [...(levelById(this.level).takeBack ? [undo] : []), button('practice.newGame', () => this.newGame(), 'quiet')]
     if (levelById(this.level).coach && this.pos.turn === 'dark' && !this.over) {
       buttons.unshift(button('practice.help', () => this.help(), `help${this.helpGlows ? ' glow' : ''}`))
     }

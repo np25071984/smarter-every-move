@@ -10,8 +10,8 @@
   --square-dark: #8fb276;
   --piece-dark: #3b3b4f;
   --piece-dark-face: #55556e;
-  --piece-light: #fff6e6;
-  --piece-light-face: #ffe9c2;
+  --piece-light: #fdf2dc;
+  --piece-light-face: #f8e1b4;
   --radius: 18px;
   color-scheme: light;
 }
@@ -111,9 +111,9 @@ h1 { margin: 0; font-size: 1.5rem; }
 .board .piece { cursor: pointer; transition: transform 0.2s ease-in-out, opacity 0.2s; }
 .board .piece .rim { stroke-width: 0.04; }
 .board .piece.dark .rim { fill: var(--piece-dark); stroke: #22222e; }
-.board .piece.dark .face { fill: var(--piece-dark-face); }
-.board .piece.light .rim { fill: var(--piece-light); stroke: #c9b48c; }
-.board .piece.light .face { fill: var(--piece-light-face); }
+.board .piece.dark .face { fill: var(--piece-dark-face); stroke: #22222e; stroke-width: 0.025; }
+.board .piece.light .rim { fill: var(--piece-light); stroke: #ad8d5c; stroke-width: 0.05; }
+.board .piece.light .face { fill: var(--piece-light-face); stroke: #ad8d5c; stroke-width: 0.025; }
 .board .piece .crown { fill: var(--sun); stroke: #b8860b; stroke-width: 0.025; }
 .board .piece.captured { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .board .piece { transition: none; } .board .shine { animation: none; } }

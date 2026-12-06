@@ -12,7 +12,3 @@ The remaining tasks of each milestone and their order. What each milestone is fo
 1. Lessons on simple tactics: the two-for-one shot, guarding the back row, and trading when ahead.
 2. A second language, its generated lines, and a way to pick it.
 3. Tune the three levels from play tests: how often a child of each age wins against each.
-
-## Chess
-
-1. Puzzles: mate in one and two, and winning a piece.

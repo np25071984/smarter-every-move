@@ -1,13 +1,14 @@
 // The chess lesson player (docs/VISION.md §4.9); the list is the one both games share (`lessons.ts`).
 
 import { updateProgress } from '../app/storage'
-import { fromFen, parseSquare, type Kind } from '../chess/board'
+import { fromFen, parseSquare } from '../chess/board'
 import { CHESS_LESSONS, chessLessonById } from '../chess/lessonCatalog'
 import { chessBoardAt, chessGoalReached, type ChessLesson } from '../chess/lessons'
 import { applyMove, type Move } from '../chess/moves'
-import { t, type TextKey } from '../i18n/text'
+import { t } from '../i18n/text'
 import { changeGame, completeLesson, firstNotDone } from '../progress/progress'
-import { ChessBoardView, glyph } from './chessBoard'
+import { ChessBoardView } from './chessBoard'
+import { promotionChoices } from './chessPromotion'
 import type { ChessOops } from './chessSelection'
 import { h } from './dom'
 import { button, link, page, praise, type Screen } from './layout'
@@ -80,11 +81,7 @@ class ChessLessonPlayer {
   private chose(moves: Move[]): void {
     if (moves.length === 1) return void this.moved(moves[0]!)
     this.board.setInteractive(false)
-    const choice = (kind: Kind) => {
-      const move = moves.find((m) => m.promotion === kind)!
-      return h('button', { class: 'btn promote', type: 'button', onclick: () => void this.moved(move) }, h('span', { class: 'glyph', 'aria-hidden': 'true' }, glyph(kind)), ' ', t(`chess.piece.${kind}` as TextKey))
-    }
-    this.pip.say('chess.promote', 'happy', [choice('queen'), choice('rook'), choice('bishop'), choice('knight'), ...this.taskButtons()])
+    this.pip.say('chess.promote', 'happy', [...promotionChoices(moves, (move) => void this.moved(move)), ...this.taskButtons()])
   }
 
   private async moved(move: Move): Promise<void> {

@@ -8,6 +8,7 @@ import { gameProgress, type GameId } from '../progress/progress'
 import { h, svg } from './dom'
 import { page, type Screen } from './layout'
 import { createPip, type Pip } from './panda'
+import { todaysChessPuzzle } from './chessPuzzles'
 import { todaysPuzzle } from './puzzles'
 import { soundSwitches } from './switches'
 
@@ -36,6 +37,16 @@ function lessonsCard(game: GameId, ids: readonly string[]): HTMLAnchorElement {
     h('span', { class: 'wins' }, all ? t('home.lessons.allDone') : t('home.lessons.progress', { n: done, total: ids.length })),
   )
 }
+
+/** The puzzle of the day card of a game, which leads on to more puzzles once today's is solved. */
+const puzzleCard = (puzzle: { href: string; solvedToday: boolean; solved: number }): HTMLAnchorElement =>
+  card(
+    puzzle.href,
+    puzzle.solvedToday ? '⭐' : '🧩',
+    t('home.puzzle'),
+    t(puzzle.solvedToday ? 'home.puzzle.done' : 'home.puzzle.about'),
+    h('span', { class: 'wins' }, t('home.puzzle.solved', { n: puzzle.solved })),
+  )
 
 /** A checkers man, drawn like the board's, for the checkers card. */
 const checkersIcon = (): SVGSVGElement =>
@@ -67,7 +78,6 @@ export function checkersHomeScreen(): Screen {
   const started = lessonsDone > 0 && lessonsDone < LESSONS.length
   const pip = createPip()
   greet(pip, started ? 'home.greeting.next' : 'checkers.hello', 'checkers')
-  const puzzle = todaysPuzzle()
   return {
     element: page(
       t('home.checkers'),
@@ -85,13 +95,7 @@ export function checkersHomeScreen(): Screen {
             LESSONS.map((l) => l.id),
           ),
           card('#/checkers/play', '🎲', t('home.practice'), t('home.practice.about')),
-          card(
-            puzzle.href,
-            puzzle.solvedToday ? '⭐' : '🧩',
-            t('home.puzzle'),
-            t(puzzle.solvedToday ? 'home.puzzle.done' : 'home.puzzle.about'),
-            h('span', { class: 'wins' }, t('home.puzzle.solved', { n: puzzle.solved })),
-          ),
+          puzzleCard(todaysPuzzle()),
         ),
       ),
     ),
@@ -109,6 +113,7 @@ export function chessHomeScreen(): Screen {
       CHESS_LESSONS.map((l) => l.id),
     ),
     card('#/chess/play', '🎲', t('home.practice'), t('home.practice.about')),
+    puzzleCard(todaysChessPuzzle()),
   )
   return { element: page(t('home.chess'), '#/', null, h('div', { class: 'home' }, pip.element, lessons)) }
 }

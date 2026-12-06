@@ -23,6 +23,8 @@ const BY_PREFIX: [prefix: string, style: string][] = [
   ['chess.check', 'alert but calm, a friendly warning'],
   ['chess.promote', 'excited and curious'],
   ['chess.draw.', 'cheerful and friendly'],
+  ['chess.puzzle.', 'curious and inviting'],
+  ['chess.hello', 'warm and cheerful'],
   ['practice.', 'cheerful and friendly'],
   ['puzzle.wrong', 'kind and patient'],
   ['puzzle.good', 'pleased and encouraging'],

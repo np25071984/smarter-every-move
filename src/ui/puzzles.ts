@@ -24,7 +24,7 @@ export function puzzleGoalLine(puzzle: Puzzle): LineKey {
 }
 
 /** The local date, `YYYY-MM-DD`, that picks the puzzle of the day. */
-function today(): string {
+export function today(): string {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }

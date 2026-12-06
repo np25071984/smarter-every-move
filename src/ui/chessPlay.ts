@@ -2,17 +2,18 @@
 
 import type { LevelId } from '../ai/levels'
 import { seededRng, type Rng } from '../ai/rng'
-import { startPosition, type Kind, type Position } from '../chess/board'
+import { startPosition, type Position } from '../chess/board'
 import { addPosition, currentPosition, gameOutcome, startChessGame, takeBack, type ChessGame } from '../chess/game'
 import { chessLevelById, CHESS_LEVELS } from '../chess/levels'
 import { applyMove, inCheck, type DrawReason, type Move } from '../chess/moves'
 import { suggestMove, warnMove, type ChessHelpReason } from '../chess/coach'
 import { chooseMove } from '../chess/search'
 import { updateProgress } from '../app/storage'
-import { t, type LineKey, type TextKey } from '../i18n/text'
+import { t, type LineKey } from '../i18n/text'
 import { changeGame, nextLevel, recordWin } from '../progress/progress'
 import { oneAnswer } from './answer'
-import { ChessBoardView, glyph } from './chessBoard'
+import { ChessBoardView } from './chessBoard'
+import { promotionChoices } from './chessPromotion'
 import { h } from './dom'
 import { button, page, type Screen } from './layout'
 import { createPip } from './panda'
@@ -160,16 +161,6 @@ class ChessPlay {
     // A piece picked, the move animates; Cancel then must not hand the board back, nor any tap after a new game.
     const version = this.version
     const answer = oneAnswer(() => version === this.version)
-    const choice = (kind: Kind) => {
-      const move = moves.find((m) => m.promotion === kind)!
-      return h(
-        'button',
-        { class: 'btn promote', type: 'button', onclick: answer(() => void this.childMoved(move)) },
-        h('span', { class: 'glyph', 'aria-hidden': 'true' }, glyph(kind)),
-        ' ',
-        t(`chess.piece.${kind}` as TextKey),
-      )
-    }
     const cancel = button(
       'chess.promote.cancel',
       answer(() => {
@@ -178,7 +169,8 @@ class ChessPlay {
       }),
       'quiet',
     )
-    this.pip.say('chess.promote', 'happy', [choice('queen'), choice('rook'), choice('bishop'), choice('knight'), cancel])
+    const choices = promotionChoices(moves, (move) => answer(() => void this.childMoved(move))())
+    this.pip.say('chess.promote', 'happy', [...choices, cancel])
   }
 
   private async childMoved(move: Move): Promise<void> {

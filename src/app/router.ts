@@ -6,6 +6,7 @@ import type { Screen } from '../ui/layout'
 import { CHESS_LESSONS } from '../chess/lessonCatalog'
 import { LESSONS } from '../lessons/catalog'
 import { chessLessonScreen } from '../ui/chessLessons'
+import { chessPuzzleScreen } from '../ui/chessPuzzles'
 import { lessonListScreen, lessonScreen } from '../ui/lessons'
 import { opponentListScreen, practiceScreen } from '../ui/practice'
 import { puzzleScreen } from '../ui/puzzles'
@@ -33,6 +34,8 @@ function screenFor(hash: string): Screen {
       return lessonListScreen('chess', CHESS_LESSONS)
     case 'chessLesson':
       return chessLessonScreen(route.id) ?? lessonListScreen('chess', CHESS_LESSONS)
+    case 'chessPuzzle':
+      return chessPuzzleScreen(route.id) ?? chessHomeScreen()
     case 'chessOpponents':
       return opponentListScreen('chess')
     case 'chessPlay':

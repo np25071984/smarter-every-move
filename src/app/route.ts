@@ -12,6 +12,7 @@ export type Route =
   | { screen: 'chessLessons' }
   | { screen: 'chessLesson'; id: string }
   | { screen: 'chessOpponents' }
+  | { screen: 'chessPuzzle'; id: string }
   | { screen: 'chessPlay'; level: string }
 
 /** Reads `#/<game>/<section>/<id>`. The checkers addresses from before chess, such as `#/play/owl`, still lead to checkers. */
@@ -30,6 +31,7 @@ export function parseRoute(hash: string): Route {
     if (section === 'lessons') return { screen: 'chessLessons' }
     if (section === 'lesson') return { screen: 'chessLesson', id }
     if (section === 'play') return id ? { screen: 'chessPlay', level: id } : { screen: 'chessOpponents' }
+    if (section === 'puzzle') return { screen: 'chessPuzzle', id }
     return { screen: 'chess' }
   }
   return { screen: 'home' }

@@ -2,9 +2,9 @@
 
 Orientation for coding agents working in this repository. Read this first, then the document that covers what you are about to change.
 
-## What Checkers with Pip is
+## What Smarter Every Move is
 
-Checkers with Pip is a free, open-source website where a panda teaches children aged 6–10 who are new to checkers, and then chess, to play on their own, through lessons, practice games and puzzles. `docs/VISION.md` §1 says what it is and §1.1 what it is not. Six boundaries apply to every change:
+Smarter Every Move is a free, open-source website where Pip the panda teaches children aged 6–10 who are new to checkers, and then chess, to play on their own, through lessons, practice games and puzzles. `docs/VISION.md` §1 says what it is and §1.1 what it is not. Six boundaries apply to every change:
 - Nothing about the child leaves the browser: no accounts, analytics, ads or requests to other hosts (`VISION.md` §2.2).
 - The rules are English checkers and standard chess, and each game's rules module is their one home: `src/rules` and `src/chess` (`SPEC.md` §1, §9).
 - Nothing pulls the child back: no streaks, reminders or marks of being behind (`VISION.md` §2.2).

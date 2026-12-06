@@ -2,7 +2,8 @@
 
 /** What the screens show: titles, buttons and notes. */
 export const labels = {
-  'app.title': 'Checkers and Chess with Pip',
+  'app.title': 'Smarter Every Move',
+  'app.subtitle': 'with Pip the panda',
   'nav.home': 'Home',
   'nav.back': 'Back',
   'profiles.title': 'Who is playing?',

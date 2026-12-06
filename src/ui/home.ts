@@ -73,6 +73,7 @@ export function homeScreen(): Screen {
       { class: 'screen home' },
       h('div', { class: 'home-top' }, topSwitches()),
       h('h1', { class: 'logo' }, t('app.title')),
+      h('p', { class: 'subtitle' }, t('app.subtitle')),
       h(
         'nav',
         { class: 'cards' },

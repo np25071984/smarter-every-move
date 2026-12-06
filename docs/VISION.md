@@ -1,8 +1,8 @@
-# Vision: Checkers with Pip
+# Vision: Smarter Every Move
 
 ## 1. Executive Summary
 
-Checkers with Pip (working title) is a **free, open-source website where a child who is new to checkers, and then chess, learns to play on their own.** Pip, a panda with a voice of its own, explains the game from the first move, checks each idea with a small task on the board, and then plays along through practice games and puzzles. It runs in any browser, with nothing to install and no account, and a parent can host it on their own computer.
+Smarter Every Move is a **free, open-source website where a child who is new to checkers, and then chess, learns to play on their own.** Pip, a panda with a voice of its own, explains the game from the first move, checks each idea with a small task on the board, and then plays along through practice games and puzzles. It runs in any browser, with nothing to install and no account, and a parent can host it on their own computer.
 
 It is a runway for beginners: the first ideas of a game and the first practice, enough to enjoy a game with a person. A child who outgrows it moves on to a club, a book or a stronger site.
 
@@ -51,4 +51,4 @@ A parent who wants a safe, ad-free way to give a child something worthwhile to d
 ## 7. Open Questions & Future Ideas (not committed)
 * **Other games.** The site may later teach games beyond checkers and chess. Nothing is built for them now.
 * **Publishing.** The site goes public once tested with the children it was built for, and only if no existing site serves the same purpose with the same values.
-* **The name.** "Checkers with Pip" is a working title, and the repository folder's name is not final. Search for existing products and trademarks before release.
+* **The name.** The repository folder's name is not final. Search for products and trademarks named "Smarter Every Move" before release.

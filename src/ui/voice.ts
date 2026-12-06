@@ -36,7 +36,8 @@ export function stopSpeaking(): void {
   turn++
   audio?.pause()
   audio = null
-  if ('speechSynthesis' in window) speechSynthesis.cancel()
+  // Cancelling an idle synthesizer makes macOS restart its audio, which clicks; cancel only what is playing or queued.
+  if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel()
 }
 
 onSettingsChange((s) => {

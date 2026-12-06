@@ -3,13 +3,12 @@
 import { addProfile, mustAsk, parseProfiles, playing, removeProfile, serializeProfiles, setProgress, type Profile, type Profiles } from '../progress/profiles'
 import { parseProgress, serializeProgress, type Progress } from '../progress/progress'
 import { parseSettings, type Settings } from '../progress/settings'
+import { keyMoves, PLAYING_KEY, PROFILES_KEY, PROGRESS_KEY, SETTINGS_KEY } from '../progress/keys'
 
 /** The progress kept while there are no profiles; the first profile takes it over. */
-const KEY = 'beatiful-mind.progress'
-const PROFILES_KEY = 'beatiful-mind.profiles'
-const SETTINGS_KEY = 'beatiful-mind.settings'
+const KEY = PROGRESS_KEY
 /** Who is playing, in sessionStorage, so the question comes again on the next visit but not on a reload. */
-const PICKED_KEY = 'beatiful-mind.playing'
+const PICKED_KEY = PLAYING_KEY
 
 /**
  * What storage refused to keep, as in a private window that blocks it or a full one. Reads take it first,
@@ -41,6 +40,16 @@ function write(storage: () => Storage, key: string, value: string | null): boole
 
 const local = () => localStorage
 const session = () => sessionStorage
+
+/** Copies what was stored under the old names; an old key goes only once its copy is stored. */
+function moveKeys(storage: () => Storage, keys: readonly string[]): void {
+  for (const { from, to, value } of keyMoves(keys, key => read(storage, key))) {
+    if (write(storage, to, value)) write(storage, from, null)
+  }
+}
+
+moveKeys(local, [KEY, PROFILES_KEY, SETTINGS_KEY])
+moveKeys(session, [PICKED_KEY])
 
 export const loadProfiles = (): Profiles => parseProfiles(read(local, PROFILES_KEY))
 const saveProfiles = (profiles: Profiles): boolean => write(local, PROFILES_KEY, serializeProfiles(profiles))

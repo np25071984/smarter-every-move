@@ -7,7 +7,7 @@ import { LESSONS } from '../lessons/catalog'
 import { gameProgress, type GameId } from '../progress/progress'
 import { h, svg } from './dom'
 import { page, type Screen } from './layout'
-import { createPip, type Pip } from './panda'
+import { pagePip, type Pip } from './panda'
 import { todaysChessPuzzle } from './chessPuzzles'
 import { todaysPuzzle } from './puzzles'
 import { topSwitches } from './switches'
@@ -56,7 +56,7 @@ const checkersIcon = (): SVGSVGElement =>
   svg('svg', { viewBox: '-1 -1 2 2', class: 'card-piece' }, svg('circle', { r: 0.9, class: 'rim' }), svg('circle', { r: 0.68, class: 'face' }))
 
 export function homeScreen(): Screen {
-  const pip = createPip()
+  const pip = pagePip()
   greet(pip, 'home.greeting', 'home')
   return {
     element: h(
@@ -64,7 +64,6 @@ export function homeScreen(): Screen {
       { class: 'screen home' },
       h('div', { class: 'home-top' }, topSwitches()),
       h('h1', { class: 'logo' }, t('app.title')),
-      pip.element,
       h(
         'nav',
         { class: 'cards' },
@@ -79,7 +78,7 @@ export function checkersHomeScreen(): Screen {
   const progress = loadProgress()
   const lessonsDone = LESSONS.filter((l) => progress.lessons.includes(l.id)).length
   const started = lessonsDone > 0 && lessonsDone < LESSONS.length
-  const pip = createPip()
+  const pip = pagePip()
   greet(pip, started ? 'home.greeting.next' : 'checkers.hello', 'checkers')
   return {
     element: page(
@@ -89,7 +88,6 @@ export function checkersHomeScreen(): Screen {
       h(
         'div',
         { class: 'home' },
-        pip.element,
         h(
           'nav',
           { class: 'cards' },
@@ -106,7 +104,7 @@ export function checkersHomeScreen(): Screen {
 }
 
 export function chessHomeScreen(): Screen {
-  const pip = createPip()
+  const pip = pagePip()
   greet(pip, 'chess.hello', 'chess')
   const lessons = h(
     'nav',
@@ -118,5 +116,5 @@ export function chessHomeScreen(): Screen {
     card('#/chess/play', '🎲', t('home.practice'), t('home.practice.about')),
     puzzleCard(todaysChessPuzzle()),
   )
-  return { element: page(t('home.chess'), '#/', null, h('div', { class: 'home' }, pip.element, lessons)) }
+  return { element: page(t('home.chess'), '#/', null, h('div', { class: 'home' }, lessons)) }
 }

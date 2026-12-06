@@ -6,7 +6,7 @@ import { freeAnimals, NAME_MAX, type Profile } from '../progress/profiles'
 import { h } from './dom'
 import { card, forgetGreetings } from './home'
 import { button, page, type Screen } from './layout'
-import { createPip } from './panda'
+import { pagePip } from './panda'
 
 /** Where a new player goes once added: the address the question interrupted, else home. */
 let resume = '#/'
@@ -14,14 +14,14 @@ let resume = '#/'
 /** The children on this browser and a card to add one; picking a child calls `then`, adding one goes to `after`. */
 export function whoScreen(then: () => void, after: string): Screen {
   resume = after
-  const pip = createPip()
+  const pip = pagePip()
   pip.say('profiles.who')
   const element = h('div')
   const draw = () => {
     const cards = h('nav', { class: 'cards players' }, ...loadProfiles().list.map((p) => playerCard(p, then, draw)), card('#/who/new', '➕', t('profiles.add'), t('profiles.add.about')))
     // While the question must be answered, there is nowhere to go back to.
     const back = mustAskWhoIsPlaying() ? null : '#/'
-    element.replaceChildren(page(t('profiles.title'), back, null, h('div', { class: 'home' }, pip.element, cards)))
+    element.replaceChildren(page(t('profiles.title'), back, null, h('div', { class: 'home' }, cards)))
   }
   draw()
   return { element }
@@ -61,7 +61,7 @@ function playerCard(profile: Profile, then: () => void, redraw: () => void): HTM
 
 /** The new player form: an animal no one has yet, and a name. */
 export function newProfileScreen(): Screen {
-  const pip = createPip()
+  const pip = pagePip()
   pip.say('profiles.new')
   const animals = freeAnimals(loadProfiles())
   let animal = animals[0]!
@@ -96,5 +96,5 @@ export function newProfileScreen(): Screen {
     name,
     h('div', { class: 'actions' }, save),
   )
-  return { element: page(t('profiles.new.title'), '#/who', null, h('div', { class: 'home' }, pip.element, form)) }
+  return { element: page(t('profiles.new.title'), '#/who', null, h('div', { class: 'home' }, form)) }
 }

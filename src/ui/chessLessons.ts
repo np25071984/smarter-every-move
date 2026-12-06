@@ -12,7 +12,7 @@ import { promotionChoices } from './chessPromotion'
 import type { ChessOops } from './chessSelection'
 import { h } from './dom'
 import { button, link, page, praise, type Screen } from './layout'
-import { createPip } from './panda'
+import { pagePip } from './panda'
 import { playSound } from './sounds'
 
 export function chessLessonScreen(id: string): Screen | null {
@@ -26,13 +26,13 @@ class ChessLessonPlayer {
   private busy = false
   /** Counts the times a step is set up, so a move still animating after "Again" is dropped. */
   private version = 0
-  private readonly pip = createPip()
+  private readonly pip = pagePip()
   private readonly board: ChessBoardView
   private readonly note = h('span', { class: 'note' })
 
   constructor(private readonly lesson: ChessLesson) {
     this.board = new ChessBoardView({ onMove: (moves) => this.chose(moves), onOops: (o) => this.oops(o), coordinates: showsCoordinates(CHESS_LESSONS, loadProgress().chess.lessons, lesson) })
-    const element = page(t(lesson.title), '#/chess/lessons', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element))
+    const element = page(t(lesson.title), '#/chess/lessons', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element)))
     element.querySelector('.top .note')!.replaceWith(this.note)
     this.screen = { element }
     this.showStep()

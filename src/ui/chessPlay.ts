@@ -18,7 +18,7 @@ import { ChessBoardView } from './chessBoard'
 import { promotionChoices } from './chessPromotion'
 import { h } from './dom'
 import { button, page, type Screen } from './layout'
-import { createPip } from './panda'
+import { pagePip } from './panda'
 import { ICONS, levelName, WON_LINE } from './practice'
 import { playSound } from './sounds'
 
@@ -69,7 +69,7 @@ class ChessPlay {
   private moving = false
   private queued: Move[] | null = null
   private readonly rng: Rng = seededRng(Date.now())
-  private readonly pip = createPip()
+  private readonly pip = pagePip()
   private readonly board = new ChessBoardView({
     onMove: (moves) => this.boardMove(moves),
     coordinates: showsCoordinates(CHESS_LESSONS, loadProgress().chess.lessons),
@@ -81,7 +81,7 @@ class ChessPlay {
 
   constructor(private readonly level: LevelId) {
     this.screen = {
-      element: page(`${ICONS[level]} ${levelName(level)}`, '#/chess/play', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element)),
+      element: page(`${ICONS[level]} ${levelName(level)}`, '#/chess/play', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element))),
       dispose: () => {
         window.clearTimeout(this.timer)
         window.clearTimeout(this.glowTimer)

@@ -11,7 +11,7 @@ import { applyMove, type Move } from '../rules/moves'
 import { BoardView } from './board'
 import { h } from './dom'
 import { button, link, page, praise, type Screen } from './layout'
-import { createPip } from './panda'
+import { pagePip } from './panda'
 import type { Oops } from './selection'
 import { playSound } from './sounds'
 
@@ -53,12 +53,12 @@ class LessonPlayer {
   private busy = false
   /** Counts the times a step is set up, so a move still animating after "Again" is dropped. */
   private version = 0
-  private readonly pip = createPip()
+  private readonly pip = pagePip()
   private readonly board = new BoardView({ onMove: (m) => void this.moved(m), onOops: (o) => this.oops(o) })
   private readonly note = h('span', { class: 'note' })
 
   constructor(private readonly lesson: Lesson) {
-    const element = page(t(lesson.title), '#/checkers/lessons', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element))
+    const element = page(t(lesson.title), '#/checkers/lessons', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element)))
     element.querySelector('.top .note')!.replaceWith(this.note)
     this.screen = { element }
     this.showStep()

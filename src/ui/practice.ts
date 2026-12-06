@@ -14,7 +14,7 @@ import { oneAnswer } from './answer'
 import { BoardView } from './board'
 import { h } from './dom'
 import { button, page, type Screen } from './layout'
-import { createPip } from './panda'
+import { pagePip } from './panda'
 import { playSound } from './sounds'
 
 /** How long the AI seems to think, so the child sees its move coming. */
@@ -70,7 +70,7 @@ class PracticeGame {
   /** Counts restarts and take-backs, so a move still animating for an old position is dropped. */
   private version = 0
   private readonly rng: Rng = seededRng(Date.now())
-  private readonly pip = createPip()
+  private readonly pip = pagePip()
   private readonly board = new BoardView({ onMove: (m) => this.boardMove(m), onOops: (o) => {
       playSound('wrong')
       this.pip.say(o, 'hmm', this.buttons())
@@ -79,7 +79,7 @@ class PracticeGame {
   constructor(private readonly level: LevelId) {
     const name = `${ICONS[level]} ${levelName(level)}`
     this.screen = {
-      element: page(name, '#/checkers/play', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element)),
+      element: page(name, '#/checkers/play', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element))),
       dispose: () => {
         window.clearTimeout(this.timer)
         window.clearTimeout(this.glowTimer)

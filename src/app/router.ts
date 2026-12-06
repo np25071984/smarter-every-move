@@ -11,6 +11,7 @@ import { lessonListScreen, lessonScreen } from '../ui/lessons'
 import { opponentListScreen, practiceScreen } from '../ui/practice'
 import { newProfileScreen, whoScreen } from '../ui/profiles'
 import { puzzleScreen } from '../ui/puzzles'
+import { pipArrives } from '../ui/panda'
 import { stopSpeaking } from '../ui/voice'
 import { parseRoute } from './route'
 import { mustAskWhoIsPlaying } from './storage'
@@ -58,6 +59,7 @@ export function startRouter(root: HTMLElement): void {
   const render = () => {
     current?.dispose?.()
     stopSpeaking()
+    pipArrives()
     current = screenFor(location.hash, render)
     root.replaceChildren(current.element)
     window.scrollTo(0, 0)

@@ -8,7 +8,7 @@ import { applyMove, type Move } from '../rules/moves'
 import { BoardView } from './board'
 import { h, wait } from './dom'
 import { button, link, page, praise, type Screen } from './layout'
-import { createPip } from './panda'
+import { pagePip } from './panda'
 import { playSound } from './sounds'
 
 /** How long a wrong move stays on the board before it is set back. */
@@ -50,7 +50,7 @@ class PuzzleSolver {
   private step = 0
   private alive = true
   private readonly line: ReturnType<typeof solutionLine>
-  private readonly pip = createPip()
+  private readonly pip = pagePip()
   private readonly board = new BoardView({ onMove: (m) => void this.moved(m), onOops: (o) => {
       playSound('wrong')
       this.pip.say(o, 'hmm', this.buttons())
@@ -59,7 +59,7 @@ class PuzzleSolver {
   constructor(private readonly puzzle: Puzzle) {
     this.line = solutionLine(puzzle)
     this.screen = {
-      element: page(puzzleTitle(puzzle.id), '#/checkers', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element)),
+      element: page(puzzleTitle(puzzle.id), '#/checkers', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element))),
       dispose: () => (this.alive = false),
     }
     this.restart()

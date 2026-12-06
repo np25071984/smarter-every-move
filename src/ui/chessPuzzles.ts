@@ -11,7 +11,7 @@ import { ChessBoardView } from './chessBoard'
 import { promotionChoices } from './chessPromotion'
 import { h, wait } from './dom'
 import { button, link, page, praise, type Screen } from './layout'
-import { createPip } from './panda'
+import { pagePip } from './panda'
 import { today } from './puzzles'
 import { playSound } from './sounds'
 
@@ -50,7 +50,7 @@ class ChessPuzzleSolver {
   private version = 0
   private alive = true
   private readonly line: ReturnType<typeof chessSolutionLine>
-  private readonly pip = createPip()
+  private readonly pip = pagePip()
   private readonly board = new ChessBoardView({
     onMove: (moves) => this.chose(moves),
     coordinates: showsCoordinates(CHESS_LESSONS, loadProgress().chess.lessons),
@@ -63,7 +63,7 @@ class ChessPuzzleSolver {
   constructor(private readonly puzzle: ChessPuzzle) {
     this.line = chessSolutionLine(puzzle)
     this.screen = {
-      element: page(title(puzzle.id), '#/chess', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element)),
+      element: page(title(puzzle.id), '#/chess', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element))),
       dispose: () => (this.alive = false),
     }
     this.restart()

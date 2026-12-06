@@ -1,7 +1,8 @@
-// Pip the panda and the speech bubble beside it (docs/SPEC.md §6).
+// Pip the panda and the speech bubble beside it, docked at the bottom of every screen for the whole visit (docs/SPEC.md §6).
 
 import { line, t, type LineKey } from '../i18n/text'
 import { h, svg } from './dom'
+import { screenClock } from './screens'
 import { speak } from './voice'
 
 export type Mood = 'happy' | 'cheer' | 'hmm'
@@ -25,43 +26,86 @@ function pandaSvg(): SVGSVGElement {
     cheek(76),
     svg('ellipse', { cx: 50, cy: 66, rx: 6, ry: 4, class: 'fur-dark' }),
     svg('path', { d: 'M42 74 Q50 82 58 74', class: 'mouth' }),
+    // A paw that waves when Pip arrives on a new screen.
+    svg('ellipse', { cx: 86, cy: 84, rx: 9, ry: 11, class: 'fur-dark paw' }),
   )
 }
 
 export interface Pip {
-  element: HTMLElement
   /** Shows and speaks one or more lines, with buttons under them. */
   say(lines: LineKey | readonly LineKey[], mood?: Mood, buttons?: HTMLElement[]): void
   /** Shows lines without speaking them; tapping Pip still says them. */
   show(lines: LineKey | readonly LineKey[], mood?: Mood): void
 }
 
-export function createPip(): Pip {
+function buildPip() {
   // Tapping Pip says the lines again, for a child who can't read them.
   const face = h('button', { class: 'panda', type: 'button', title: t('pip.again'), 'aria-label': t('pip.again') }, pandaSvg())
   const words = h('p', { class: 'words', 'aria-live': 'polite' })
   const actions = h('div', { class: 'actions' })
-  const element = h('div', { class: 'pip' }, face, h('div', { class: 'bubble' }, words, actions))
+  const element = h('div', { class: 'pip quiet' }, face, h('div', { class: 'bubble' }, words, actions))
   let current: readonly LineKey[] = []
   const talk = () => speak(current, (on) => face.classList.toggle('talking', on))
   face.addEventListener('click', talk)
+  // The arrival ends with the wave, so the mood animations play again after it.
+  element.addEventListener('animationend', (e) => {
+    if (e.animationName === 'wave') element.classList.remove('arrive')
+  })
+  const restart = (el: Element, cls: string) => {
+    el.classList.remove(cls)
+    // Restart the animation even when it repeats.
+    void (el as HTMLElement).offsetWidth
+    el.classList.add(cls)
+  }
   const show = (keys: LineKey | readonly LineKey[], mood: Mood, buttons: HTMLElement[]) => {
     current = typeof keys === 'string' ? [keys] : keys
     words.textContent = current.map(line).join(' ')
     actions.replaceChildren(...buttons)
+    element.classList.toggle('quiet', current.length === 0)
     face.className = `panda ${mood}`
-    // Restart the mood's animation even when the mood repeats.
-    void face.offsetWidth
-    face.classList.add('moved')
+    restart(face, 'moved')
   }
   return {
     element,
+    show,
+    talk,
+    /** A new screen: the bubble empties and Pip waves. */
+    arrive() {
+      show([], 'happy', [])
+      face.classList.remove('moved')
+      restart(element, 'arrive')
+    },
+  }
+}
+
+let docked: ReturnType<typeof buildPip> | null = null
+/** So a screen's late timer can't speak over the next one. */
+const screens = screenClock()
+
+const dock = () => (docked ??= buildPip())
+
+/** Puts Pip's dock on the page once; its place and the room pages leave for it are set in the styles. */
+export function mountPip(parent: HTMLElement): void {
+  parent.append(h('aside', { class: 'dock' }, dock().element))
+}
+
+/** Called by the router before each screen is built. */
+export function pipArrives(): void {
+  screens.arrive()
+  dock().arrive()
+}
+
+/** Pip for the screen being built; once the child has moved on, it says nothing. */
+export function pagePip(): Pip {
+  const live = screens.current()
+  return {
     say(keys, mood = 'happy', buttons = []) {
-      show(keys, mood, buttons)
-      talk()
+      if (!live()) return
+      dock().show(keys, mood, buttons)
+      dock().talk()
     },
     show(keys, mood = 'happy') {
-      show(keys, mood, [])
+      if (live()) dock().show(keys, mood, [])
     },
   }
 }

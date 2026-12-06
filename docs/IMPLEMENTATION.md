@@ -93,6 +93,6 @@ flowchart LR
 - `speak` raises a turn counter, and a line still playing for an older turn stops there; the router calls `stopSpeaking` on every screen change.
 - The device voice is picked from `speechSynthesis.getVoices()` among those with `localService`, preferring names with "Enhanced", "Premium" or "Natural" and then `en-US`. Chrome's own "Google" voices are not local and are never used. With no local voice, Pip is silent.
 - The device voice keeps its default pitch and rate: changed, it sounds strange.
-- Firefox on macOS follows every line its device speech says with a burst of noise far past full scale, about 10 ms at 11 kHz, whatever the voice, pitch or rate; recordings it plays are clean. There `deviceSpeechBroken` turns the device voice off, and unrecorded lines are silent.
+- Firefox on macOS follows every line its device speech says with a burst of noise far past full scale, about 10 ms at 11 kHz, whatever the voice, pitch or rate; recordings it plays are clean. There `deviceSpeechBroken` turns the device voice off, and unrecorded lines are silent, until [bug 2098798](https://bugzilla.mozilla.org/show_bug.cgi?id=2098798) is fixed.
 - Some browsers refuse audio before the page's first user gesture, so `play()` can reject; Pip then stays quiet and the mouth stops.
 - Each sound is a few oscillator notes with a short fade in and out, so none clicks. The `AudioContext` is made on the first sound, which always follows a tap.

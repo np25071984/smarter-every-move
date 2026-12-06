@@ -41,6 +41,19 @@ flowchart LR
 
 ## 3. The AI
 
+```mermaid
+flowchart LR
+  screen[practice.ts, chessPlay.ts] -->|position, level, rng| choose[chooseMove]
+  choose --> score[scoreMoves: every legal move, negamax with alpha-beta to the level's depth, then captures only]
+  score --> evaluate[evaluate: material and shape where the search stops]
+  score -->|scored moves| pick[pickMove: weighted draw set by the level's temperature]
+  pick --> move[the opponent's move]
+```
+
+Both games choose a move this way, each with its own `search.ts` and levels file: the level's depth sets how far the AI sees, and its temperature how often it plays a worse move. Checkers is described below, and where chess differs, in §8.
+
+The AI is a hand-written search, not a trained model. It picks only among the legal moves its game's rules module returns, does not learn or change between games, and has no text, network access or data of its own.
+
 - `scoreMoves` scores every legal move with negamax and alpha-beta to the level's depth. Past the depth only captures are searched, up to `CAPTURE_EXTENSION` plies, so a move that hangs a piece is seen even at depth 0. Each root move gets an exact score from a full window, since `pickMove` compares them all.
 - The search knows nothing of the game's earlier positions, so it can't see a draw by repetition coming.
 - `pickMove` draws a move with weight e^((score − best) / temperature). The rng is an argument, so a test replays a game from its seed; the page seeds it from the clock.
@@ -113,7 +126,7 @@ flowchart LR
 - `legalMoves` generates each piece's moves, then drops those that leave the mover's king attacked. Castling checks the king's start, path and landing square separately (`SPEC.md` §9).
 - `moves.test.ts` counts every move sequence from the standard test positions (perft) against the published numbers, which catches errors in castling, en passant and promotion that single cases miss.
 - Positions are written as FEN in tests; the move-number field is not kept.
-- The chess AI (`src/chess/search.ts`) scores moves like the checkers one, with the same weighted draw, and its numbers live in `src/chess/levels.ts`. Past the depth it searches captures and every reply to a check, so a mate at the edge is still seen. It checks a move's legality only when it reaches it, and `chooseMove` gives a move far below the best only a bound, since the draw never picks it; without both, a depth-2 move took seconds.
+- The chess AI (`src/chess/search.ts`) follows §3. Past the depth it searches captures and every reply to a check, so a mate at the edge is still seen. It checks a move's legality only when it reaches it, and `chooseMove` gives a move far below the best only a bound, since the draw never picks it; without both, a depth-2 move took seconds.
 - `tapChess` is the chess board's whole tap logic, pure and tested; a tap that ends on a promotion returns all four moves, and the screen asks which. The pieces are the filled chess symbols for both sides, coloured by CSS, with U+FE0E so no device draws them as emoji.
 - `src/chess/coach.ts` mirrors the checkers coach (§3): `warnMove` follows only the opponent's captures, and compares the move with passing (`standing`), where the opponent may capture or stand still as after a move: no capture is forced in chess, so a piece already lost or a better move missed is no warning, while taking a guard away is. In check, where there is no passing, `warnMove` warns only when taking the piece just moved wins the opponent `COACH_MARGIN` net of what it loses to a take-back. `warnMove` warns only when it can mark the capture the move made worth more; `suggestMove` keeps away from every move that gives something away (`givesAway`), marked or not, trusting the deep scores only inside `HELP_WINDOW`, where they are exact. `helpReason` checks a lost piece before praising a capture or a promotion, and names a trade or a rescue only for the piece moved.
 - The squares' names on the board come from `edgeLabels`, not `en.ts`: chess notation is the same in every language.

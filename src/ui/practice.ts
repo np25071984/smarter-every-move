@@ -4,7 +4,7 @@ import { levelById, LEVELS, type LevelId } from '../ai/levels'
 import { seededRng, type Rng } from '../ai/rng'
 import { chooseMove } from '../ai/search'
 import { loadProgress, updateProgress } from '../app/storage'
-import { t, type TextKey } from '../i18n/text'
+import { t, type LineKey, type TextKey } from '../i18n/text'
 import { nextLevel, recordWin } from '../progress/progress'
 import { startPosition, type Position } from '../rules/board'
 import { applyMove, outcome, type Move } from '../rules/moves'
@@ -12,11 +12,14 @@ import { BoardView } from './board'
 import { h } from './dom'
 import { button, page, type Screen } from './layout'
 import { createPip } from './panda'
+import { playSound } from './sounds'
 
 /** How long the AI seems to think, so the child sees its move coming. */
 const THINK_MS = 700
 
 const ICONS: Record<LevelId, string> = { sloth: '🦥', fox: '🦊', owl: '🦉' }
+/** What Pip says after a win against each level: the suggestion of the next one. */
+const WON_LINE: Record<LevelId, LineKey> = { sloth: 'practice.won.fox', fox: 'practice.won.owl', owl: 'practice.won.last' }
 const levelName = (id: LevelId): string => t(`practice.level.${id}` as TextKey)
 
 export function opponentListScreen(): Screen {
@@ -52,7 +55,10 @@ class PracticeGame {
   private version = 0
   private readonly rng: Rng = seededRng(Date.now())
   private readonly pip = createPip()
-  private readonly board = new BoardView({ onMove: (m) => void this.childMoved(m), onOops: (o) => this.pip.say(t(o), 'hmm', this.buttons()) })
+  private readonly board = new BoardView({ onMove: (m) => void this.childMoved(m), onOops: (o) => {
+      playSound('wrong')
+      this.pip.say(o, 'hmm', this.buttons())
+    }, })
 
   constructor(private readonly level: LevelId) {
     const name = `${ICONS[level]} ${levelName(level)}`
@@ -76,7 +82,7 @@ class PracticeGame {
     this.history = []
     this.over = false
     this.board.show(this.pos, { interactive: true })
-    this.pip.say(t('practice.yourTurn'), 'happy', this.buttons())
+    this.pip.say('practice.yourTurn', 'happy', this.buttons())
   }
 
   private takeBack(): void {
@@ -87,7 +93,7 @@ class PracticeGame {
     this.pos = previous
     this.over = false
     this.board.show(this.pos, { interactive: true })
-    this.pip.say(t('practice.yourTurn'), 'happy', this.buttons())
+    this.pip.say('practice.yourTurn', 'happy', this.buttons())
   }
 
   private async childMoved(move: Move): Promise<void> {
@@ -100,7 +106,7 @@ class PracticeGame {
     this.pos = applyMove(this.pos, move)
     this.board.show(this.pos, { lastMove: move })
     if (this.ended()) return
-    this.pip.say(t('practice.thinking', { name: levelName(this.level) }), 'hmm', this.buttons())
+    this.pip.say(`practice.thinking.${this.level}`, 'hmm', this.buttons())
     this.timer = window.setTimeout(() => void this.aiMove(), THINK_MS)
   }
 
@@ -111,7 +117,7 @@ class PracticeGame {
     if (version !== this.version) return
     this.pos = applyMove(this.pos, move)
     this.board.show(this.pos, { interactive: true, lastMove: move })
-    if (!this.ended()) this.pip.say(t('practice.yourTurn'), 'happy', this.buttons())
+    if (!this.ended()) this.pip.say('practice.yourTurn', 'happy', this.buttons())
   }
 
   /** Shows the result once the game is over; true if it is. */
@@ -120,17 +126,19 @@ class PracticeGame {
     if (result.kind === 'playing') return false
     this.over = true
     this.board.setInteractive(false)
-    const name = levelName(this.level)
     const again = button('practice.newGame', () => this.newGame(), 'primary')
     const other = h('a', { class: 'btn', href: '#/play' }, t('practice.otherOpponent'))
-    if (result.kind === 'draw') this.pip.say(t('practice.draw'), 'hmm', [again, other])
+    if (result.kind === 'draw') this.pip.say('practice.draw', 'hmm', [again, other])
     else if (result.winner === 'dark') {
       updateProgress((p) => recordWin(p, this.level))
       const next = nextLevel(this.level)
-      const text = next ? t('practice.won.next', { name: levelName(next) }) : t('practice.won')
+      playSound('win')
       const buttons = next ? [h('a', { class: 'btn primary', href: `#/play/${next}` }, `${ICONS[next]} ${levelName(next)}`), again] : [again, other]
-      this.pip.say(text, 'cheer', buttons)
-    } else this.pip.say(t('practice.lost', { name }), 'hmm', [again, other])
+      this.pip.say(WON_LINE[this.level], 'cheer', buttons)
+    } else {
+      playSound('lose')
+      this.pip.say(`practice.lost.${this.level}`, 'hmm', [again, other])
+    }
     return true
   }
 }

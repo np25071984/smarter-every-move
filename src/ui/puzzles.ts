@@ -1,7 +1,7 @@
 // The puzzle list and a puzzle being solved (docs/VISION.md §4.4).
 
 import { loadProgress, updateProgress } from '../app/storage'
-import { t } from '../i18n/text'
+import { isLineKey, t, type LineKey } from '../i18n/text'
 import { firstNotDone, solvePuzzle } from '../progress/progress'
 import { childMoves, judgeMove, puzzleById, PUZZLES, solutionLine, type Puzzle } from '../puzzles/puzzles'
 import { applyMove, type Move } from '../rules/moves'
@@ -9,11 +9,19 @@ import { BoardView } from './board'
 import { h, wait } from './dom'
 import { button, link, page, praise, type Screen } from './layout'
 import { createPip } from './panda'
+import { playSound } from './sounds'
 
 /** How long a wrong move stays on the board before it is set back. */
 const WRONG_MS = 1200
 /** The pause before Pip's forced reply. */
 const REPLY_MS = 500
+
+/** The line naming a puzzle's goal and how many moves it takes. */
+export function puzzleGoalLine(puzzle: Puzzle): LineKey {
+  const key = `puzzle.goal.${puzzle.goal}.${childMoves(puzzle)}`
+  if (!isLineKey(key)) throw new Error(`No line for ${key}`)
+  return key
+}
 
 export function puzzleListScreen(): Screen {
   const solved = loadProgress().puzzles
@@ -45,7 +53,10 @@ class PuzzleSolver {
   private alive = true
   private readonly line: ReturnType<typeof solutionLine>
   private readonly pip = createPip()
-  private readonly board = new BoardView({ onMove: (m) => void this.moved(m), onOops: (o) => this.pip.say(t(o), 'hmm', this.buttons()) })
+  private readonly board = new BoardView({ onMove: (m) => void this.moved(m), onOops: (o) => {
+      playSound('wrong')
+      this.pip.say(o, 'hmm', this.buttons())
+    }, })
 
   constructor(private readonly puzzle: Puzzle) {
     this.line = solutionLine(puzzle)
@@ -57,10 +68,10 @@ class PuzzleSolver {
     this.restart()
   }
 
-  private get goalText(): string {
-    const moves = childMoves(this.puzzle)
-    const goal = t(this.puzzle.goal === 'win' ? 'puzzle.goal.win' : 'puzzle.goal.material', { moves })
-    return this.puzzle.goal === 'material' ? `${goal} ${t('puzzle.goal.hint')}` : goal
+  /** The goal, and for a `material` goal the tip that a piece may have to be given. */
+  private get goalLines(): LineKey[] {
+    const goal = puzzleGoalLine(this.puzzle)
+    return this.puzzle.goal === 'material' ? [goal, 'puzzle.goal.hint'] : [goal]
   }
 
   private buttons(): HTMLElement[] {
@@ -70,7 +81,7 @@ class PuzzleSolver {
   private restart(): void {
     this.step = 0
     this.board.show(this.line.positions[0]!, { interactive: true })
-    this.pip.say(this.goalText, 'happy', this.buttons())
+    this.pip.say(this.goalLines, 'happy', this.buttons())
   }
 
   private async moved(move: Move): Promise<void> {
@@ -82,11 +93,12 @@ class PuzzleSolver {
     const after = applyMove(before, move)
     this.board.show(after, { lastMove: move })
     if (verdict.kind === 'wrong') {
-      this.pip.say(t('puzzle.wrong'), 'hmm', [])
+      playSound('wrong')
+      this.pip.say('puzzle.wrong', 'hmm', [])
       await wait(WRONG_MS)
       if (!this.alive) return
       this.board.show(before, { interactive: true })
-      this.pip.say(this.goalText, 'happy', this.buttons())
+      this.pip.say(this.goalLines, 'happy', this.buttons())
       return
     }
     if (verdict.kind === 'solved') {
@@ -96,16 +108,18 @@ class PuzzleSolver {
         progress.puzzles,
       )
       const buttons = [next ? link('puzzle.next', `#/puzzle/${next}`, 'primary') : null, link('puzzle.toList', '#/puzzles')].filter((b) => b !== null)
-      this.pip.say(`${praise()} ${t('puzzle.solved')}`, 'cheer', buttons)
+      playSound('win')
+      this.pip.say([praise(), 'puzzle.solved'], 'cheer', buttons)
       return
     }
-    this.pip.say(t('puzzle.good'), 'happy', [])
+    playSound('right')
+    this.pip.say('puzzle.good', 'happy', [])
     await wait(REPLY_MS)
     if (!this.alive) return
     await this.board.animate(verdict.reply)
     if (!this.alive) return
     this.step++
     this.board.show(this.line.positions[this.step * 2]!, { interactive: true, lastMove: verdict.reply })
-    this.pip.say(this.goalText, 'happy', this.buttons())
+    this.pip.say(this.goalLines, 'happy', this.buttons())
   }
 }

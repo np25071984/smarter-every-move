@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary
 
-Checkers with Pip (working title) is a **free, open-source website that teaches children to play checkers.** Pip, a panda, explains the game from the first move, checks each idea with a small task on the board, and then plays along through practice games and puzzles. It runs in any browser, with nothing to install and no account.
+Checkers with Pip (working title) is a **free, open-source website that teaches children to play checkers.** Pip, a panda with a child's voice, explains the game from the first move, checks each idea with a small task on the board, and then plays along through practice games and puzzles. It runs in any browser, with nothing to install and no account.
 
 Its wedge:
 1. **Learning by doing.** Every rule is taught by making a move on the board, and Pip checks the move (§4.2).
@@ -76,18 +76,23 @@ The site remembers the lessons done, the puzzles solved and the wins against eac
 ### 4.6 Pip
 Pip is a panda drawn for the project. Pip greets the child, gives every instruction and hint, cheers a right move and tilts its head at a wrong one.
 
+Pip speaks every line aloud, so a child who reads slowly or not yet can follow. Pip's voice is a child actor's: each line is recorded once. A line not yet recorded is read by a voice built into the device, higher and quicker than its default, and only by a voice that runs on the device, since the others send the text to a server. Tapping Pip says the lines again. Browsers allow no sound before the child's first tap, so Pip's first greeting on a fresh visit is silent.
+
 ### 4.7 Language
-English. Every text the child sees lives in one file, so another language is a translated copy of it.
+English. Every text the child sees lives in one file, so another language is a translated copy of it, with its own recordings.
+
+### 4.8 Sound
+The board answers every step, capture and crowning with a short sound, and a right move, a wrong one, a win and a loss each have their own. The sounds are made by the browser, with no sound files. Two switches on every screen turn off the sounds and Pip's voice, and the site remembers them on the device.
 
 ---
 
 ## 5. Milestones
 
 ### 5.1 M1: Learn and play
-The rules, seven lessons, three practice levels, puzzles and progress in the browser (§4).
+The rules, seven lessons, three practice levels, puzzles, progress in the browser, sound and Pip's recorded voice (§4).
 
 ### 5.2 M2: Polish
-More lessons on simple tactics, more puzzles, sounds, a second language, and play tested with children and adjusted to what they find hard.
+More lessons on simple tactics, more puzzles, a second language, and play tested with children and adjusted to what they find hard.
 
 ### 5.3 M3: Accounts and online play (not committed)
 Decided after M2 (§7).
@@ -105,5 +110,4 @@ Decided after M2 (§7).
 ## 7. Open Questions & Future Ideas (not committed)
 * **Other games.** The site may later teach other games, such as chess. Nothing is built for them now.
 * **Accounts, score boards and online play.** Each needs data about children stored off their device, which brings parental consent and child-privacy law (COPPA, GDPR, the UK Age Appropriate Design Code). Accounts would belong to a parent, with the child as a profile under it; online play would have no free chat.
-* **Voice.** Pip reading its lines aloud would open the site to children who don't read yet.
 * **The name.** "Checkers with Pip" is a working title, and the repository folder's name is not final. Search for existing products and trademarks before release.

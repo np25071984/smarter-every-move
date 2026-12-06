@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { en } from '../i18n/en'
+import { labels, lines } from '../i18n/en'
 import { fromDiagram, parseSquare } from '../rules/board'
 import { applyMove, legalMoves } from '../rules/moves'
 import { LESSONS } from './catalog'
@@ -9,10 +9,10 @@ describe('the lessons', () => {
   it('have unique ids and texts that exist', () => {
     expect(new Set(LESSONS.map((l) => l.id)).size).toBe(LESSONS.length)
     for (const lesson of LESSONS) {
-      expect(en[lesson.title]).toBeTruthy()
+      expect(labels[lesson.title]).toBeTruthy()
       for (const step of lesson.steps) {
-        expect(en[step.text]).toBeTruthy()
-        if (step.task) expect(en[step.task.hint]).toBeTruthy()
+        expect(lines[step.text]).toBeTruthy()
+        if (step.task) expect(lines[step.task.hint]).toBeTruthy()
       }
     }
   })

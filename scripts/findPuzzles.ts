@@ -1,9 +1,6 @@
 // Searches random positions for puzzles and prints them as catalog entries (docs/DEVELOPMENT.md, "Puzzles").
 // Usage: npx tsx scripts/findPuzzles.ts [seed] [count]
 
-// This script runs in Node, but the project's types are the browser's: declare the one Node global it reads.
-declare const process: { argv: string[] }
-
 import { seededRng, type Rng } from '../src/ai/rng'
 import { scoreMoves } from '../src/ai/search'
 import { crownRow, fromDiagram, isPlayable, rowOf, toDiagram, type Piece, type Position } from '../src/rules/board'

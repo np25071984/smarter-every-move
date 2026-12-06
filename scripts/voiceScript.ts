@@ -1,0 +1,37 @@
+// Prints the recording script for Pip's voice actor: every line, its file name, when Pip says it, and whether it is recorded (docs/DEVELOPMENT.md, "Pip's voice").
+// Usage: npm run voice-script > voice-script.md
+
+import { existsSync } from 'node:fs'
+import { labels, lines, type LineKey } from '../src/i18n/en'
+import { LESSONS } from '../src/lessons/catalog'
+
+const WHEN: [prefix: string, when: string][] = [
+  ['home.', 'On the home page, greeting the child.'],
+  ['praise.', 'After a right move in a lesson or a puzzle; one is picked at random.'],
+  ['oops.', 'When the child taps a piece that can’t be played.'],
+  ['practice.thinking.', 'While the opponent picks its move.'],
+  ['practice.won.', 'When the child wins a game.'],
+  ['practice.lost.', 'When the child loses a game; comforting, never sad.'],
+  ['practice.', 'During a practice game.'],
+  ['puzzle.', 'While the child solves a puzzle.'],
+  ['lesson.complete', 'At the end of every lesson.'],
+]
+
+function when(key: LineKey): string {
+  for (const [i, lesson] of LESSONS.entries()) {
+    const index = lesson.steps.findIndex((s) => s.text === key || s.task?.hint === key)
+    if (index < 0) continue
+    const step = lesson.steps[index]!
+    const kind = step.task?.hint === key ? 'hint after a wrong move' : step.task ? 'asks the child to move' : 'explains'
+    return `Lesson ${i + 1}, “${labels[lesson.title]}”, step ${index + 1}: ${kind}.`
+  }
+  return WHEN.find(([prefix]) => key.startsWith(prefix))?.[1] ?? ''
+}
+
+const keys = Object.keys(lines) as LineKey[]
+const recorded = keys.filter((k) => existsSync(new URL(`../src/voice/en/${k}.mp3`, import.meta.url)))
+console.log(`# Pip's lines (English)\n`)
+console.log(`${keys.length} lines, ${recorded.length} recorded. Record each line as its own file, named as in the first column.\n`)
+console.log('| File | Line | When Pip says it | Recorded |')
+console.log('|---|---|---|---|')
+for (const key of keys) console.log(`| ${key}.mp3 | ${lines[key]} | ${when(key)} | ${recorded.includes(key) ? 'yes' : ''} |`)

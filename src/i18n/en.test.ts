@@ -1,0 +1,23 @@
+import { describe, expect, it } from 'vitest'
+import { LEVELS } from '../ai/levels'
+import { childMoves, PUZZLES } from '../puzzles/puzzles'
+import { isLineKey } from './text'
+import { lines } from './en'
+
+describe('Pip’s lines', () => {
+  it('can each be recorded once: no placeholders and no emoji', () => {
+    for (const [key, text] of Object.entries(lines)) {
+      expect(text, key).not.toMatch(/[{}]/)
+      expect(text, key).not.toMatch(/\p{Extended_Pictographic}/u)
+    }
+  })
+
+  it('cover every opponent and every puzzle', () => {
+    for (const level of LEVELS) {
+      expect(isLineKey(`practice.thinking.${level.id}`)).toBe(true)
+      expect(isLineKey(`practice.lost.${level.id}`)).toBe(true)
+    }
+    for (const level of LEVELS.slice(1)) expect(isLineKey(`practice.won.${level.id}`)).toBe(true)
+    for (const puzzle of PUZZLES) expect(isLineKey(`puzzle.goal.${puzzle.goal}.${childMoves(puzzle)}`), puzzle.id).toBe(true)
+  })
+})

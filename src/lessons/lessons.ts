@@ -1,6 +1,6 @@
 // Lessons: Pip's steps, and the goals that check a child's move (docs/VISION.md §4.2).
 
-import type { TextKey } from '../i18n/en'
+import type { LineKey, TextKey } from '../i18n/en'
 import { parseSquare, type Position } from '../rules/board'
 import { destination, outcome, type Move } from '../rules/moves'
 
@@ -16,13 +16,13 @@ export type Goal =
   | { kind: 'win' }
 
 export interface Step {
-  text: TextKey
+  text: LineKey
   /** A diagram (`fromDiagram`); a step without one shows the board around it (`boardAt`). */
   board?: readonly string[]
   /** Squares that shine, to point at something. */
   highlight?: readonly string[]
   /** A step with a task waits for the child's move; dark is to move. */
-  task?: { goal: Goal; hint: TextKey }
+  task?: { goal: Goal; hint: LineKey }
 }
 
 export interface Lesson {

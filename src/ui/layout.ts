@@ -1,5 +1,6 @@
-import { t, type TextKey } from '../i18n/text'
+import { t, type LineKey, type TextKey } from '../i18n/text'
 import { h } from './dom'
+import { soundSwitches } from './switches'
 
 export interface Screen {
   element: HTMLElement
@@ -12,7 +13,7 @@ export function page(title: string, back: string | null, note: string | null, ..
   return h(
     'div',
     { class: 'screen' },
-    h('header', { class: 'top' }, back ? h('a', { class: 'back', href: back }, '‹ ', t('nav.back')) : h('span'), h('h1', {}, title), h('span', { class: 'note' }, note ?? '')),
+    h('header', { class: 'top' }, back ? h('a', { class: 'back', href: back }, '‹ ', t('nav.back')) : h('span'), h('h1', {}, title), h('div', { class: 'top-right' }, h('span', { class: 'note' }, note ?? ''), soundSwitches())),
     ...content,
   )
 }
@@ -21,5 +22,5 @@ export const button = (key: TextKey, onClick: () => void, cls = ''): HTMLButtonE
 
 export const link = (key: TextKey, href: string, cls = ''): HTMLAnchorElement => h('a', { class: `btn ${cls}`, href }, t(key))
 
-const PRAISE: TextKey[] = ['praise.1', 'praise.2', 'praise.3', 'praise.4']
-export const praise = (): string => t(PRAISE[Math.floor(Math.random() * PRAISE.length)]!)
+const PRAISE: LineKey[] = ['praise.1', 'praise.2', 'praise.3', 'praise.4']
+export const praise = (): LineKey => PRAISE[Math.floor(Math.random() * PRAISE.length)]!

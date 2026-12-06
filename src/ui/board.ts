@@ -1,9 +1,10 @@
 // The board on screen: an SVG of squares and pieces that takes taps and plays moves (docs/IMPLEMENTATION.md §5).
 
-import { colOf, isPlayable, parseSquare, rowOf, type Position, type Square } from '../rules/board'
+import { colOf, crownRow, isPlayable, parseSquare, rowOf, type Position, type Square } from '../rules/board'
 import { legalMoves, type Move } from '../rules/moves'
 import { svg, wait } from './dom'
 import { NO_SELECTION, nextSquares, tapSquare, type Oops, type Selection } from './selection'
+import { playSound } from './sounds'
 
 /** Milliseconds a piece takes for each step or jump. */
 const STEP_MS = 220
@@ -65,12 +66,20 @@ export class BoardView {
     this.drawMarks()
     const piece = this.pieces.querySelector<SVGGElement>(`[data-square="${move.from}"]`)
     if (!piece) return
+    const mover = this.pos?.board[move.from]
     this.pieces.append(piece)
-    for (const sq of move.path) {
+    for (const [i, sq] of move.path.entries()) {
       piece.style.transform = place(sq)
       await wait(STEP_MS)
+      const captured = move.captures[i]
+      // Each jump takes its piece off as it lands, with a pop.
+      if (captured !== undefined) this.pieces.querySelector(`[data-square="${captured}"]`)?.classList.add('captured')
+      playSound(captured === undefined ? 'move' : 'capture')
     }
-    for (const sq of move.captures) this.pieces.querySelector(`[data-square="${sq}"]`)?.classList.add('captured')
+    const to = move.path[move.path.length - 1]!
+    if (mover && !mover.king && rowOf(to) === crownRow(mover.side)) {
+      playSound('crown')
+    }
     await wait(STEP_MS)
   }
 

@@ -72,4 +72,25 @@ stateDiagram-v2
 
 ## 6. Texts
 
-- Every text the child sees is a key in `src/i18n/en.ts`, read through `t(key, params)`, which fills `{name}` placeholders. Lessons and the interface hold keys, never text, so a language is a copy of the file with the same keys.
+- Every text the child sees is a key in `src/i18n/en.ts`, in one of two tables. `labels` are what the screens show, read through `t(key, params)`, which fills `{name}` placeholders. `lines` are what Pip says, read through `line(key)`. Lessons and screens hold keys, never text, so a language is a copy of the file with the same keys.
+- A line is recorded once as a whole, so it has no placeholder; a test refuses one, and emoji, which a device voice reads out by name. A line that would vary is one line per variant, such as `practice.thinking.fox`, and `en.test.ts` checks that every opponent and every puzzle's goal has its line.
+- `Pip.say` takes one or more line keys: it shows them joined and speaks them in turn.
+
+## 7. Sound and voice
+
+```mermaid
+flowchart LR
+  say[Pip.say: line keys] --> speak[voice.ts: speak]
+  speak -->|src/voice/en/key.mp3 exists| audio[Audio element]
+  speak -->|no recording, or it fails to load| device[speechSynthesis, a local voice only]
+  board[BoardView.animate] --> sounds[sounds.ts: Web Audio notes]
+  switches[switches.ts] --> settings[settings in localStorage]
+  settings --> speak
+  settings --> sounds
+```
+
+- Recordings are found at build time by `import.meta.glob` over `src/voice/en/*.mp3`, so a recording is used once its file is added, and an unrecorded line costs no request.
+- `speak` raises a turn counter, and a line still playing for an older turn stops there; the router calls `stopSpeaking` on every screen change.
+- The device voice is picked from `speechSynthesis.getVoices()` among those with `localService`, preferring names with "Enhanced", "Premium" or "Natural" and then `en-US`. Chrome's own "Google" voices are not local and are never used. With no local voice, Pip is silent.
+- Browsers refuse audio before the page's first user gesture, so `play()` can reject; Pip then stays quiet and the mouth stops.
+- Each sound is a few oscillator notes with a short fade in and out, so none clicks. The `AudioContext` is made on the first sound, which always follows a tap.

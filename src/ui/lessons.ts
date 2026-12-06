@@ -11,6 +11,8 @@ import { BoardView } from './board'
 import { h } from './dom'
 import { button, link, page, praise, type Screen } from './layout'
 import { createPip } from './panda'
+import type { Oops } from './selection'
+import { playSound } from './sounds'
 
 export function lessonListScreen(): Screen {
   const done = loadProgress().lessons
@@ -41,7 +43,7 @@ class LessonPlayer {
   private step = 0
   private busy = false
   private readonly pip = createPip()
-  private readonly board = new BoardView({ onMove: (m) => void this.moved(m), onOops: (o) => this.pip.say(t(o), 'hmm', this.taskButtons()) })
+  private readonly board = new BoardView({ onMove: (m) => void this.moved(m), onOops: (o) => this.oops(o) })
   private readonly note = h('span', { class: 'note' })
 
   constructor(private readonly lesson: Lesson) {
@@ -60,8 +62,8 @@ class LessonPlayer {
     this.busy = false
     this.note.textContent = t('lesson.step', { n: this.step + 1, total: this.lesson.steps.length })
     this.board.show(fromDiagram(boardAt(this.lesson, this.step), 'dark'), { interactive: !!step.task, highlight: step.highlight })
-    if (step.task) this.pip.say(t(step.text), 'happy', this.taskButtons())
-    else this.pip.say(t(step.text), 'happy', [this.nextButton()])
+    if (step.task) this.pip.say(step.text, 'happy', this.taskButtons())
+    else this.pip.say(step.text, 'happy', [this.nextButton()])
   }
 
   /** While a task waits, a button sets the board back, in case the child is lost. */
@@ -74,6 +76,11 @@ class LessonPlayer {
     const b = button(last ? 'lesson.finish' : 'lesson.next', () => (last ? this.finish() : this.advance()), 'primary')
     queueMicrotask(() => b.focus())
     return b
+  }
+
+  private oops(o: Oops): void {
+    playSound('wrong')
+    this.pip.say(o, 'hmm', this.taskButtons())
   }
 
   private advance(): void {
@@ -90,8 +97,13 @@ class LessonPlayer {
     const after = applyMove(before, move)
     await this.board.animate(move)
     this.board.show(after, { lastMove: move })
-    if (goalReached(task.goal, before, move, after)) this.pip.say(praise(), 'cheer', [this.nextButton()])
-    else this.pip.say(t(task.hint), 'hmm', [button('lesson.again', () => this.showStep(), 'primary')])
+    if (goalReached(task.goal, before, move, after)) {
+      playSound('right')
+      this.pip.say(praise(), 'cheer', [this.nextButton()])
+    } else {
+      playSound('wrong')
+      this.pip.say(task.hint, 'hmm', [button('lesson.again', () => this.showStep(), 'primary')])
+    }
   }
 
   private finish(): void {
@@ -101,6 +113,7 @@ class LessonPlayer {
       progress.lessons,
     )
     const buttons = [next ? link('lesson.nextLesson', `#/lesson/${next}`, 'primary') : link('home.practice', '#/play', 'primary'), link('lesson.toList', '#/lessons')]
-    this.pip.say(t('lesson.complete', { title: t(this.lesson.title) }), 'cheer', buttons)
+    playSound('win')
+    this.pip.say('lesson.complete', 'cheer', buttons)
   }
 }

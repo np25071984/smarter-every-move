@@ -5,6 +5,7 @@ import type { Screen } from '../ui/layout'
 import { lessonListScreen, lessonScreen } from '../ui/lessons'
 import { opponentListScreen, practiceScreen } from '../ui/practice'
 import { puzzleListScreen, puzzleScreen } from '../ui/puzzles'
+import { stopSpeaking } from '../ui/voice'
 
 function screenFor(hash: string): Screen {
   const [section = '', id = ''] = hash.replace(/^#\/?/, '').split('/')
@@ -28,6 +29,7 @@ export function startRouter(root: HTMLElement): void {
   let current: Screen | null = null
   const render = () => {
     current?.dispose?.()
+    stopSpeaking()
     current = screenFor(location.hash)
     root.replaceChildren(current.element)
     window.scrollTo(0, 0)

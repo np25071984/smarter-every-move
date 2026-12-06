@@ -8,7 +8,7 @@ Checkers with Pip is a free, open-source website where a panda teaches children 
 - Nothing about the child leaves the browser: no accounts, analytics, ads or requests to other hosts (`VISION.md` §2.2).
 - The rules are English checkers, and the rules module is their one home (`VISION.md` §4.1).
 - Pip speaks in one or two short sentences a 6-year-old can read, and answers a wrong move with a hint, never a scolding (`VISION.md` §2.2).
-- Every text the child sees is a key in `src/i18n/en.ts` (`IMPLEMENTATION.md` §6).
+- Every text the child sees is a key in `src/i18n/en.ts`, and each of Pip's lines is a fixed sentence recorded once, with no placeholder (`IMPLEMENTATION.md` §6). Changing a line's text means recording it again.
 - Lessons, puzzles, art and text are the project's own: nothing is copied from another site, book or game (`VISION.md` §1.1).
 
 ## Documentation rules
@@ -19,9 +19,9 @@ Checkers with Pip is a free, open-source website where a panda teaches children 
 
 **One fact, one home.** Each kind of content lives in one document, and every other document points to it by section number instead of restating it. A document is created when its first content appears:
 - `docs/VISION.md`: what the site is, the rules it teaches, how lessons, practice and puzzles behave, and what each milestone is for. No code, data structures, task lists or progress.
-- `docs/IMPLEMENTATION.md`: how the site is built: the rules engine, the AI, lessons and puzzles, the board on screen and the texts. A sentence goes in only if someone changing the code would get it wrong without it. Name a file or function only as a pointer.
+- `docs/IMPLEMENTATION.md`: how the site is built: the rules engine, the AI, lessons and puzzles, the board on screen, the texts, and sound and voice. A sentence goes in only if someone changing the code would get it wrong without it. Name a file or function only as a pointer.
 - `docs/ROADMAP.md`: the remaining tasks of the milestones and their order, without arguing scope.
-- `docs/DEVELOPMENT.md`: running the site and its tests locally, finding puzzles, and the source layout.
+- `docs/DEVELOPMENT.md`: running the site and its tests locally, finding puzzles, recording Pip's voice, and the source layout.
 - The code: the numbers that tune the AI, each a named constant in `src/ai/levels.ts`; the lessons and puzzles, in their catalogs. `VISION.md` states the behaviour, never the number.
 - `README.md`: what the site is, for someone arriving at the repository, pointing to the documents above.
 - `AGENTS.md`: orientation and conventions only.

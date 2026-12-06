@@ -1,6 +1,8 @@
 // Pip the panda and the speech bubble beside it (docs/VISION.md §4.6).
 
+import { line, t, type LineKey } from '../i18n/text'
 import { h, svg } from './dom'
+import { speak } from './voice'
 
 export type Mood = 'happy' | 'cheer' | 'hmm'
 
@@ -28,24 +30,30 @@ function pandaSvg(): SVGSVGElement {
 
 export interface Pip {
   element: HTMLElement
-  /** Says a line, with buttons under it. */
-  say(text: string, mood?: Mood, buttons?: HTMLElement[]): void
+  /** Shows and speaks one or more lines, with buttons under them. */
+  say(lines: LineKey | readonly LineKey[], mood?: Mood, buttons?: HTMLElement[]): void
 }
 
 export function createPip(): Pip {
-  const face = h('div', { class: 'panda' }, pandaSvg())
+  // Tapping Pip says the lines again, for a child who can't read them.
+  const face = h('button', { class: 'panda', type: 'button', title: t('pip.again'), 'aria-label': t('pip.again') }, pandaSvg())
   const words = h('p', { class: 'words', 'aria-live': 'polite' })
   const actions = h('div', { class: 'actions' })
   const element = h('div', { class: 'pip' }, face, h('div', { class: 'bubble' }, words, actions))
+  let current: readonly LineKey[] = []
+  const talk = () => speak(current, (on) => face.classList.toggle('talking', on))
+  face.addEventListener('click', talk)
   return {
     element,
-    say(text, mood = 'happy', buttons = []) {
-      words.textContent = text
+    say(keys, mood = 'happy', buttons = []) {
+      current = typeof keys === 'string' ? [keys] : keys
+      words.textContent = current.map(line).join(' ')
       actions.replaceChildren(...buttons)
       face.className = `panda ${mood}`
       // Restart the mood's animation even when the mood repeats.
       void face.offsetWidth
       face.classList.add('moved')
+      talk()
     },
   }
 }

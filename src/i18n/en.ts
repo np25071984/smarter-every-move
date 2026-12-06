@@ -60,7 +60,7 @@ export const labels = {
   'practice.level.fox': 'Curious Fox',
   'practice.level.fox.about': 'Makes mistakes too, but you play on your own.',
   'practice.level.owl': 'Wise Owl',
-  'practice.level.owl.about': 'Thinks hard about every move. Can you beat it?',
+  'practice.level.owl.about': 'Thinks hard about every move. No take-backs! Can you beat it?',
   'practice.undo': 'Take back',
   'practice.newGame': 'New game',
   'practice.otherOpponent': 'Other friend',

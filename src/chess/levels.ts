@@ -11,12 +11,14 @@ export interface ChessLevel {
   temperature: number
   /** Whether Pip warns the child before a move that gives a piece away, and offers help. */
   coach: boolean
+  /** Whether the child can take back a move. */
+  takeBack: boolean
 }
 
 export const CHESS_LEVELS: readonly ChessLevel[] = [
-  { id: 'sloth', depth: 0, temperature: 200, coach: true },
-  { id: 'fox', depth: 1, temperature: 70, coach: false },
-  { id: 'owl', depth: 2, temperature: 15, coach: false },
+  { id: 'sloth', depth: 0, temperature: 200, coach: true, takeBack: true },
+  { id: 'fox', depth: 1, temperature: 70, coach: false, takeBack: true },
+  { id: 'owl', depth: 2, temperature: 15, coach: false, takeBack: false },
 ]
 
 export const chessLevelById = (id: LevelId): ChessLevel => CHESS_LEVELS.find((l) => l.id === id) ?? CHESS_LEVELS[0]!

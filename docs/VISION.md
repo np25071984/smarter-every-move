@@ -62,8 +62,8 @@ The lessons teach, in order: the board, moving, capturing, compulsory capture, c
 ### 4.3 Practice
 The child plays a whole game against one of three of Pip's friends, each a level of the AI:
 * **Sleepy Sloth** looks at its own move only, and often picks a worse one. Against Sloth, Pip watches the child's moves: before a move that gives a piece away when a safer one exists, the board marks the piece at risk and the piece that would take it, and Pip asks whether to play it anyway. A Help button, which starts to glow when the child has been thinking for a while, makes Pip light up a good move and say why it is good; the child still plays it.
-* **Curious Fox** looks a few moves ahead and sometimes picks a worse move.
-* **Wise Owl** looks further ahead and seldom picks a worse move.
+* **Curious Fox** looks at its own move only too, and picks a worse one a little less often. The child plays against it alone.
+* **Wise Owl** looks several moves ahead and seldom picks a worse move: a match for capable children and their parents.
 
 Every level sees what each move gives away at once, so its mistakes look like a person's, not like random moves. Its worse moves are chosen more often the closer they are to its best (§6). The child can take back moves. A win is counted for that friend, and Pip suggests the next one.
 

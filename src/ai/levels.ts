@@ -17,7 +17,7 @@ export interface Level {
 
 export const LEVELS: readonly Level[] = [
   { id: 'sloth', depth: 0, temperature: 160, coach: true },
-  { id: 'fox', depth: 2, temperature: 35, coach: false },
+  { id: 'fox', depth: 0, temperature: 90, coach: false },
   { id: 'owl', depth: 4, temperature: 8, coach: false },
 ]
 

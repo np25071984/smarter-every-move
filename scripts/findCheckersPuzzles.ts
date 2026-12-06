@@ -1,5 +1,5 @@
 // Searches random positions for puzzles not in the catalog and prints them as catalog entries, easiest first (docs/DEVELOPMENT.md, "Puzzles").
-// Usage: npx tsx scripts/findPuzzles.ts [seed] [count]
+// Usage: npx tsx scripts/findCheckersPuzzles.ts [seed] [count]
 
 import { seededRng, type Rng } from '../src/ai/rng'
 import { scoreMoves } from '../src/ai/search'

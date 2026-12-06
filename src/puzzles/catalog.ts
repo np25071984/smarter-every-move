@@ -1,6 +1,6 @@
 import type { Puzzle } from './puzzles'
 
-// Found by scripts/findPuzzles.ts, easiest first: p01–p14 ordered by hand, the rest by the finder's order (docs/DEVELOPMENT.md, "Puzzles").
+// Found by scripts/findCheckersPuzzles.ts, easiest first: p01–p14 ordered by hand, the rest by the finder's order (docs/DEVELOPMENT.md, "Puzzles").
 export const PUZZLES: readonly Puzzle[] = [
   {
     id: 'p01',

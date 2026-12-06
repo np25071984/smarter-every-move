@@ -38,6 +38,8 @@ export interface Pip {
   show(lines: LineKey | readonly LineKey[], mood?: Mood, buttons?: HTMLElement[]): void
   /** Changes Pip's mood and plays its movement, leaving the lines, the voice and the buttons as they are. */
   react(mood: Mood): void
+  /** Whether Pip has finished saying the lines on show, or had nothing to say aloud. */
+  finished(): boolean
 }
 
 function buildPip() {
@@ -47,7 +49,8 @@ function buildPip() {
   const actions = h('div', { class: 'actions' })
   const element = h('div', { class: 'pip quiet' }, face, h('div', { class: 'bubble' }, words, actions))
   let current: readonly LineKey[] = []
-  // `spoken` marks that Pip has finished the lines, or had nothing to say aloud, so buttons waiting on Pip may glow.
+  // `spoken` marks that Pip has finished the lines, or had nothing to say aloud, so buttons waiting on Pip may glow
+  // and a tap on a lesson board that takes no moves may go on (`answerTap`): set it early and taps skip what Pip says.
   const talk = () => {
     element.classList.remove('spoken')
     let started = false
@@ -132,5 +135,6 @@ export function pagePip(): Pip {
     react(mood) {
       if (live()) dock().react(mood)
     },
+    finished: () => live() && dock().element.classList.contains('spoken'),
   }
 }

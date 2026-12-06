@@ -25,7 +25,7 @@ The address picks the screen: `#/` picks the game; `#/checkers`, `#/checkers/les
 - `src/i18n/`: every text the child sees (`en.ts`): screen labels and Pip's lines.
 - `src/voice/en/`: Pip's generated lines, one `.m4a` per line, and `voice.json`, what each was generated from.
 - `src/ui/`: the screens, the SVG board, Pip, its voice, the board's sounds and the styles.
-- `src/app/`: the router and `localStorage`.
+- `src/app/`: reading the address (`route.ts`), the router and `localStorage`.
 - `scripts/`: tools run by hand: the puzzle finder, the voice generator with each line's delivery (`voiceDirections.ts`), and the voice script. `tsconfig.scripts.json` typechecks them with Node's types.
 
 Tests sit next to the code they test, as `*.test.ts`.

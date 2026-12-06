@@ -3,7 +3,6 @@
 /** What the screens show: titles, buttons and notes. */
 export const labels = {
   'app.title': 'Checkers and Chess with Pip',
-  'app.tagline': 'Learn checkers with Pip the panda!',
   'nav.home': 'Home',
   'nav.back': 'Back',
   'home.checkers': 'Checkers',

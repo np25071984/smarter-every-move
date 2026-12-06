@@ -1,5 +1,4 @@
-// The address picks the screen: #/ picks the game; #/checkers/lessons, #/checkers/lesson/<id>, #/checkers/play[/<level>],
-// #/checkers/puzzle/<id>; #/chess, #/chess/play[/<level>].
+// Shows the screen the address asks for (`route.ts`), and the next one when it changes.
 
 import { chessPlayScreen } from '../ui/chessPlay'
 import { checkersHomeScreen, chessHomeScreen, homeScreen } from '../ui/home'
@@ -8,28 +7,32 @@ import { lessonListScreen, lessonScreen } from '../ui/lessons'
 import { opponentListScreen, practiceScreen } from '../ui/practice'
 import { puzzleScreen } from '../ui/puzzles'
 import { stopSpeaking } from '../ui/voice'
+import { parseRoute } from './route'
 
 function screenFor(hash: string): Screen {
-  const [game = '', section = '', id = ''] = hash.replace(/^#\/?/, '').split('/')
-  if (game === 'checkers') {
-    switch (section) {
-      case 'lessons':
-        return lessonListScreen()
-      case 'lesson':
-        return lessonScreen(id)
-      case 'play':
-        return id ? practiceScreen(id) : opponentListScreen('checkers')
-      case 'puzzle':
-        return puzzleScreen(id) ?? checkersHomeScreen()
-      default:
-        return checkersHomeScreen()
-    }
+  const route = parseRoute(hash)
+  switch (route.screen) {
+    case 'checkers':
+      return checkersHomeScreen()
+    case 'checkersLessons':
+      return lessonListScreen()
+    case 'checkersLesson':
+      return lessonScreen(route.id)
+    case 'checkersOpponents':
+      return opponentListScreen('checkers')
+    case 'checkersPlay':
+      return practiceScreen(route.level)
+    case 'checkersPuzzle':
+      return puzzleScreen(route.id) ?? checkersHomeScreen()
+    case 'chess':
+      return chessHomeScreen()
+    case 'chessOpponents':
+      return opponentListScreen('chess')
+    case 'chessPlay':
+      return chessPlayScreen(route.level) ?? opponentListScreen('chess')
+    case 'home':
+      return homeScreen()
   }
-  if (game === 'chess') {
-    if (section === 'play') return (id && chessPlayScreen(id)) || opponentListScreen('chess')
-    return chessHomeScreen()
-  }
-  return homeScreen()
 }
 
 export function startRouter(root: HTMLElement): void {

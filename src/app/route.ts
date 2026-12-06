@@ -1,0 +1,32 @@
+// What the address asks for, as a value the router turns into a screen. Pure, so it is tested without a page.
+
+export type Route =
+  | { screen: 'home' }
+  | { screen: 'checkers' }
+  | { screen: 'checkersLessons' }
+  | { screen: 'checkersLesson'; id: string }
+  | { screen: 'checkersOpponents' }
+  | { screen: 'checkersPlay'; level: string }
+  | { screen: 'checkersPuzzle'; id: string }
+  | { screen: 'chess' }
+  | { screen: 'chessOpponents' }
+  | { screen: 'chessPlay'; level: string }
+
+/** Reads `#/<game>/<section>/<id>`. The checkers addresses from before chess, such as `#/play/owl`, still lead to checkers. */
+export function parseRoute(hash: string): Route {
+  let parts = hash.replace(/^#\/?/, '').split('/')
+  if (['lessons', 'lesson', 'play', 'puzzle'].includes(parts[0]!)) parts = ['checkers', ...parts]
+  const [game = '', section = '', id = ''] = parts
+  if (game === 'checkers') {
+    if (section === 'lessons') return { screen: 'checkersLessons' }
+    if (section === 'lesson') return { screen: 'checkersLesson', id }
+    if (section === 'play') return id ? { screen: 'checkersPlay', level: id } : { screen: 'checkersOpponents' }
+    if (section === 'puzzle') return { screen: 'checkersPuzzle', id }
+    return { screen: 'checkers' }
+  }
+  if (game === 'chess') {
+    if (section === 'play') return id ? { screen: 'chessPlay', level: id } : { screen: 'chessOpponents' }
+    return { screen: 'chess' }
+  }
+  return { screen: 'home' }
+}

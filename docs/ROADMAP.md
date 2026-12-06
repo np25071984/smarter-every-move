@@ -15,8 +15,5 @@ The remaining tasks of each milestone and their order. What each milestone is fo
 
 ## Chess
 
-1. The board on screen and a game against a simple opponent, with promotion choice, check shown on the board, and take-back.
-2. The home page: pick checkers or chess; each game's own screens below it.
-3. Practice levels for chess, tuned like the checkers ones.
-4. Lessons: the board, each piece's move, check, checkmate, castling, en passant, promotion and the draws.
-5. Puzzles: mate in one and two, and winning a piece.
+1. Lessons: the board, each piece's move, check, checkmate, castling, en passant, promotion and the draws.
+2. Puzzles: mate in one and two, and winning a piece.

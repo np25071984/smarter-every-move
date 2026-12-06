@@ -7,12 +7,18 @@ import type { Screen } from './layout'
 import { createPip } from './panda'
 import { todaysPuzzle } from './puzzles'
 
+/** Pip greets aloud on the first visit after the page loads; a child coming back sees the greeting without hearing it again. */
+let greeted = false
+
 export function homeScreen(): Screen {
   const progress = loadProgress()
   const lessonsDone = LESSONS.filter((l) => progress.lessons.includes(l.id)).length
   const started = lessonsDone > 0 && lessonsDone < LESSONS.length
   const pip = createPip()
-  pip.say(started ? 'home.greeting.next' : 'home.greeting')
+  const greeting = started ? 'home.greeting.next' : 'home.greeting'
+  if (greeted) pip.show(greeting)
+  else pip.say(greeting)
+  greeted = true
   const puzzle = todaysPuzzle()
   const card = (href: string, icon: string, title: string, about: string, ...extra: HTMLElement[]) =>
     h('a', { class: 'card', href }, h('span', { class: 'icon', 'aria-hidden': 'true' }, icon), h('b', {}, title), h('span', {}, about), ...extra)

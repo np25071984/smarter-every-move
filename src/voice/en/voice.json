@@ -16,5 +16,71 @@
     "style": "kind and encouraging",
     "voice": "Puck",
     "model": "gemini-3.8-flash-tts"
+  },
+  "home.greeting.next": {
+    "text": "Hi again! Ready for the next lesson?",
+    "style": "warm and cheerful",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "checkers.hello": {
+    "text": "Let’s play checkers! What shall we do?",
+    "style": "cheerful and friendly",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "chess.hello": {
+    "text": "Let’s play chess! What shall we do?",
+    "style": "warm and cheerful",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "lesson.complete": {
+    "text": "You finished the lesson! Hooray!",
+    "style": "excited and happy",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "praise.1": {
+    "text": "Well done!",
+    "style": "excited and proud",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "praise.2": {
+    "text": "Great move!",
+    "style": "excited and proud",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "praise.3": {
+    "text": "You got it!",
+    "style": "excited and proud",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "praise.4": {
+    "text": "Super!",
+    "style": "excited and proud",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "oops.mustCapture": {
+    "text": "You can capture! When you can capture, you must.",
+    "style": "kind and patient",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "oops.noMoves": {
+    "text": "That piece can’t move right now. Try another one.",
+    "style": "kind and patient",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "oops.notYours": {
+    "text": "That’s my piece! Yours are the dark ones.",
+    "style": "kind and patient",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
   }
 }

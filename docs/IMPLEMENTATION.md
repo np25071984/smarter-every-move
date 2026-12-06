@@ -106,6 +106,6 @@ flowchart LR
 ## 8. Chess
 
 - `src/chess/` holds the chess rules, pure like the checkers core and with its own types; the two games share no rules code. White, the child's side, starts at the bottom, so a square is `row * 8 + col` with row 0 as rank 8, as in checkers.
-- `legalMoves` generates each piece's moves, then drops those that leave the mover's king attacked. Castling is checked separately for the king's start, path and landing square, since the king may not castle out of or through check.
+- `legalMoves` generates each piece's moves, then drops those that leave the mover's king attacked. Castling checks the king's start, path and landing square separately (`VISION.md` §4.9).
 - `moves.test.ts` counts every move sequence from the standard test positions (perft) against the published numbers, which catches errors in castling, en passant and promotion that single cases miss.
 - Positions are written as FEN in tests; the move-number field is not kept.

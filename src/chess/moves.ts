@@ -173,12 +173,19 @@ export function applyMove(pos: Position, move: Move): Position {
       if (sq === squareAt(backRow(s), 0)) castling[s].long = false
     }
   }
+  // The skipped square counts only when an enemy pawn stands beside the landing square, so a
+  // position repeats whether or not a pawn stepped two squares just before it.
   const double = piece.kind === 'pawn' && Math.abs(rowOf(move.to) - rowOf(move.from)) === 2
+  const besides = [colOf(move.to) - 1, colOf(move.to) + 1].filter((col) => col >= 0 && col < 8)
+  const capturable = double && besides.some((col) => {
+    const p = board[squareAt(rowOf(move.to), col)]
+    return p?.kind === 'pawn' && p.side !== side
+  })
   return {
     board,
     turn: opponent(side),
     castling,
-    enPassant: double ? (move.from + move.to) / 2 : null,
+    enPassant: capturable ? (move.from + move.to) / 2 : null,
     quiet: piece.kind === 'pawn' || move.capture !== null ? 0 : pos.quiet + 1,
   }
 }

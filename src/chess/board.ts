@@ -75,11 +75,26 @@ export function fromFen(fen: string): Position {
     const p = board[sq]
     if (p?.kind === 'pawn' && (rowOf(sq) === 0 || rowOf(sq) === 7)) throw new Error(`A pawn stands on its last rank: ${squareName(sq)}`)
   }
+  const side: Side = turn === 'b' ? 'black' : 'white'
+  // A castling right needs the king and that rook on their starting squares.
+  const has = (s: Side, col: number, kind: Kind) => {
+    const p = board[squareAt(backRow(s), col)]
+    return p?.side === s && p.kind === kind
+  }
+  const right = (s: Side, letter: string, col: number) => castling.includes(letter) && has(s, 4, 'king') && has(s, col, 'rook')
+  // An en passant square needs the pawn that just stepped two squares in front of it.
+  let ep: Square | null = enPassant === '-' ? null : parseSquare(enPassant)
+  if (ep !== null) {
+    const stepped = board[ep - forward(side) * 8]
+    // Rank 6 with white to move, rank 3 with black.
+    const row = side === 'white' ? 2 : 5
+    if (rowOf(ep) !== row || stepped?.kind !== 'pawn' || stepped.side === side || board[ep]) ep = null
+  }
   return {
     board,
-    turn: turn === 'b' ? 'black' : 'white',
-    castling: { white: { short: castling.includes('K'), long: castling.includes('Q') }, black: { short: castling.includes('k'), long: castling.includes('q') } },
-    enPassant: enPassant === '-' ? null : parseSquare(enPassant),
+    turn: side,
+    castling: { white: { short: right('white', 'K', 7), long: right('white', 'Q', 0) }, black: { short: right('black', 'k', 7), long: right('black', 'q', 0) } },
+    enPassant: ep,
     quiet: Number(quiet) || 0,
   }
 }

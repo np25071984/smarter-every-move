@@ -9,7 +9,7 @@ Its wedge:
 2. **Opponents a child can beat.** The practice opponents make believable mistakes, so a win is earned and within reach (§4.3).
 3. **Safe by construction.** No accounts, no ads and no tracking: nothing a child does leaves the browser (§4.5).
 
-Checkers is the first game, and chess is being built as the second (§4.9, §5.4).
+Checkers is the first game and chess the second (§4.9, §5.4).
 
 ### 1.1 What it is not
 * **Not a strong engine.** The AI exists to be beaten by children who are learning.

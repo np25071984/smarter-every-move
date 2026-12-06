@@ -47,6 +47,15 @@ describe('chess moves', () => {
     expect(moveName(findMove(pos, 'e5xd6'))).toBe('e5xd6')
     const taken = applyMove(pos, findMove(pos, 'e5xd6'))
     expect(taken.board[parseSquare('d5')]).toBeNull()
+    expect(legalMoves(play('4k3/3p4/8/4P3/8/8/8/4K3 b - - 0', 'd7-d5', 'e1-e2', 'e8-e7')).map(moveName)).not.toContain('e5xd6')
+    // A double step with no pawn beside it leaves no en passant square, so the position can repeat.
+    expect(play(START_FEN, 'e2-e4').enPassant).toBeNull()
+  })
+
+  it('keeps only castling and en passant rights the board allows', () => {
+    expect(fromFen('4k3/8/8/8/8/8/8/4K3 w KQkq - 0').castling.white).toEqual({ short: false, long: false })
+    expect(fromFen('4k3/8/8/8/8/8/4P3/4K3 w - e3 0').enPassant).toBeNull()
+    expect(fromFen('4k3/8/8/3pP3/8/8/8/4K3 w - d6 0').enPassant).toBe(parseSquare('d6'))
   })
 
   it('promotes to any piece', () => {

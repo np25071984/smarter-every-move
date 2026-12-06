@@ -13,10 +13,6 @@ const RECORDINGS: Record<string, string> = Object.fromEntries(
 
 export const isRecorded = (key: LineKey): boolean => key in RECORDINGS
 
-/** A higher, quicker device voice sounds more like a small panda. */
-const DEVICE_PITCH = 1.5
-const DEVICE_RATE = 1.05
-
 /** Raised by every new line and by `stopSpeaking`, so a line still playing for an older call stops there. */
 let turn = 0
 let audio: HTMLAudioElement | null = null
@@ -63,7 +59,7 @@ export function speak(keys: readonly LineKey[], talking: (on: boolean) => void =
       audio = new Audio(url)
       audio.onended = done
       audio.onerror = () => sayOnDevice(key, done, () => talking(false))
-      // A browser refuses to play before the child's first tap; Pip then stays quiet.
+      // Some browsers refuse to play before the child's first tap; Pip then stays quiet.
       audio.play().catch(() => talking(false))
     } else sayOnDevice(key, done, () => talking(false))
   }
@@ -76,8 +72,7 @@ function sayOnDevice(key: LineKey, done: () => void, failed: () => void): void {
   const utterance = new SpeechSynthesisUtterance(line(key))
   utterance.voice = voice
   utterance.lang = voice.lang
-  utterance.pitch = DEVICE_PITCH
-  utterance.rate = DEVICE_RATE
+  // Pitch and rate stay at the voice's defaults: Firefox on macOS ends a line at a raised pitch with a loud burst of noise.
   utterance.onend = done
   utterance.onerror = failed
   speechSynthesis.speak(utterance)

@@ -76,7 +76,7 @@ The site remembers the lessons done, the puzzles solved and the wins against eac
 ### 4.6 Pip
 Pip is a panda drawn for the project. Pip greets the child, gives every instruction and hint, cheers a right move and tilts its head at a wrong one.
 
-Pip speaks every line aloud, so a child who reads slowly or not yet can follow. Pip's voice is a child actor's: each line is recorded once. A line not yet recorded is read by a voice built into the device, higher and quicker than its default, and only by a voice that runs on the device, since the others send the text to a server. Tapping Pip says the lines again. Browsers allow no sound before the child's first tap, so Pip's first greeting on a fresh visit is silent.
+Pip speaks every line aloud, so a child who reads slowly or not yet can follow. Pip's voice is a child actor's: each line is recorded once. A line not yet recorded is read by a voice built into the device, at its own pitch and speed, and only by a voice that runs on the device, since the others send the text to a server. Tapping Pip says the lines again. Some browsers allow no sound before the child's first tap, and there Pip's first greeting on a fresh visit is silent.
 
 ### 4.7 Language
 English. Every text the child sees lives in one file, so another language is a translated copy of it, with its own recordings.

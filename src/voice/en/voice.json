@@ -1,0 +1,20 @@
+{
+  "home.greeting": {
+    "text": "Hi! I’m Pip. What shall we do today?",
+    "style": "warm and cheerful",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "lesson.capture.1": {
+    "text": "See my piece right in front of yours? You can jump over it to capture it!",
+    "style": "gentle and clear, like explaining to a young child",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "lesson.capture.4.hint": {
+    "text": "Look for my piece with an empty square behind it.",
+    "style": "kind and encouraging",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  }
+}

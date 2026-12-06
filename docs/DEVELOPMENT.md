@@ -22,10 +22,10 @@ The address picks the screen: `#/lessons`, `#/lesson/capture`, `#/play`, `#/play
 - `src/puzzles/`: the puzzle types and judging (`puzzles.ts`) and the puzzles (`catalog.ts`).
 - `src/progress/`: what the child has done and the sound switches, as values, and reading them back from storage text.
 - `src/i18n/`: every text the child sees (`en.ts`): screen labels and Pip's lines.
-- `src/voice/en/`: the voice actor's recordings of Pip's lines.
+- `src/voice/en/`: Pip's generated lines, one `.m4a` per line, and `voice.json`, what each was generated from.
 - `src/ui/`: the screens, the SVG board, Pip, its voice, the board's sounds and the styles.
 - `src/app/`: the router and `localStorage`.
-- `scripts/`: tools run by hand: the puzzle finder and the voice script. `tsconfig.scripts.json` typechecks them with Node's types.
+- `scripts/`: tools run by hand: the puzzle finder, the voice generator with each line's delivery (`voiceDirections.ts`), and the voice script. `tsconfig.scripts.json` typechecks them with Node's types.
 
 Tests sit next to the code they test, as `*.test.ts`.
 
@@ -46,7 +46,11 @@ It prints catalog entries with empty ids. Set each puzzle up on the board, keep 
 ## Pip's voice
 
 ```bash
-npm run voice-script > voice-script.md   # every line, its file name, when Pip says it, and whether it is recorded
+npm run voice -- --dry                   # what would be generated or deleted
+npm run voice                            # generate every new or changed line
+npm run voice-script > voice-script.md   # every line, its file name, when Pip says it, its delivery, and whether it exists
 ```
 
-Give the list to the voice actor. Each line is one file named after its key, such as `lesson.capture.2.mp3`, in `src/voice/en/`: MP3, mono, 44.1 kHz, about 128 kbps, with the silence before and after trimmed and every file at the same loudness (about −16 LUFS). A line without a file is read by the device's voice (`IMPLEMENTATION.md` §7). When a line's text changes, record it again.
+`npm run voice` speaks each line with Gemini's `gemini-3.8-flash-tts` in the prebuilt voice "Puck", with the style `scripts/voiceDirections.ts` gives it, and writes `src/voice/en/<key>.m4a`: AAC at 48 kbps, converted from the model's WAV by macOS's `afconvert`, or `ffmpeg` elsewhere. `voice.json` records the text, style, voice and model behind each file, so a run generates only lines that are new or changed and deletes files of lines that are gone. Edit a line in `src/i18n/en.ts` or its delivery, run the command, and commit the files with the change.
+
+It reads the API key from `GEMINI_API_KEY` in the environment, else from the macOS keychain entry of that name (`security add-generic-password -s GEMINI_API_KEY -a "$USER" -w` stores it). The free tier allows 3 requests a minute and 10 a day: the script waits between lines, stops at the day's limit, and the next run carries on. A line without a file is read by the device's voice (`IMPLEMENTATION.md` §7).

@@ -51,7 +51,7 @@ export const labels = {
 } as const
 
 /**
- * What Pip says. Each line is recorded once by the voice actor, as `src/voice/en/<key>.mp3`,
+ * What Pip says. Each line is generated once, as `src/voice/en/<key>.m4a`,
  * so a line has no placeholders and no emoji (docs/IMPLEMENTATION.md §7).
  */
 export const lines = {

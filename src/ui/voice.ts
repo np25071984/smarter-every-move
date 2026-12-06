@@ -1,18 +1,16 @@
-// Pip's voice: the actor's recording of a line when there is one, else the device's own speech (docs/IMPLEMENTATION.md §7).
+// Pip's voice: the generated file of a line when there is one, else the device's own speech (docs/IMPLEMENTATION.md §7).
 
 import { line, type LineKey } from '../i18n/text'
 import { currentSettings, onSettingsChange } from './sounds'
 import { deviceSpeechBroken } from './speechSupport'
 
-/** The recorded lines, by key: every `src/voice/en/<key>.mp3`. */
-const RECORDINGS: Record<string, string> = Object.fromEntries(
-  Object.entries(import.meta.glob('../voice/en/*.mp3', { eager: true, query: '?url', import: 'default' }) as Record<string, string>).map(([path, url]) => [
-    path.slice(path.lastIndexOf('/') + 1, -'.mp3'.length),
+/** The generated lines, by key: every `src/voice/en/<key>.m4a`. */
+const VOICE_FILES: Record<string, string> = Object.fromEntries(
+  Object.entries(import.meta.glob('../voice/en/*.m4a', { eager: true, query: '?url', import: 'default' }) as Record<string, string>).map(([path, url]) => [
+    path.slice(path.lastIndexOf('/') + 1, -'.m4a'.length),
     url,
   ]),
 )
-
-export const isRecorded = (key: LineKey): boolean => key in RECORDINGS
 
 /** Raised by every new line and by `stopSpeaking`, so a line still playing for an older call stops there. */
 let turn = 0
@@ -56,7 +54,7 @@ export function speak(keys: readonly LineKey[], talking: (on: boolean) => void =
     if (!key) return talking(false)
     talking(true)
     const done = () => next(i + 1)
-    const url = RECORDINGS[key]
+    const url = VOICE_FILES[key]
     if (url) {
       audio = new Audio(url)
       audio.onended = done

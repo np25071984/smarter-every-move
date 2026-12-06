@@ -5,7 +5,7 @@ import { isLineKey } from './text'
 import { lines } from './en'
 
 describe('Pip’s lines', () => {
-  it('can each be recorded once: no placeholders and no emoji', () => {
+  it('can each be spoken from one file: no placeholders and no emoji', () => {
     for (const [key, text] of Object.entries(lines)) {
       expect(text, key).not.toMatch(/[{}]/)
       expect(text, key).not.toMatch(/\p{Extended_Pictographic}/u)

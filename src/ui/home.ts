@@ -65,7 +65,7 @@ const checkersIcon = (): SVGSVGElement =>
   svg('svg', { viewBox: '-1 -1 2 2', class: 'card-piece' }, svg('circle', { r: 0.9, class: 'rim' }), svg('circle', { r: 0.68, class: 'face' }))
 
 /** What makes the site safe for kids, as the parents' section lists it. */
-const SAFETY = ['home.parents.data', 'home.parents.online', 'home.parents.hooks', 'home.parents.gentle', 'home.parents.friendly', 'home.parents.patient'] as const
+const SAFETY = ['home.parents.data', 'home.parents.online', 'home.parents.chatbot', 'home.parents.hooks', 'home.parents.gentle', 'home.parents.friendly', 'home.parents.patient'] as const
 
 export function homeScreen(): Screen {
   const pip = pagePip()

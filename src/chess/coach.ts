@@ -74,7 +74,7 @@ function givesAway(move: Move, before: Before): boolean {
  * Warns before a move that gives something away (`givesAway`), naming the capture the move made worth the
  * most more: a new one counts from standing still, one whose guard the move took from what it was worth
  * before. In check there is no before to measure from, so Pip warns only when taking the piece just moved
- * wins the opponent `COACH_MARGIN` or more, net of what it loses taking back (`exchangeLoss`). No capture to name means the loss is something no mark can show, such
+ * wins the opponent `COACH_MARGIN` or more, net of what it loses taking back (`wonByCapture`). No capture to name means the loss is something no mark can show, such
  * as a pawn let through to queen, so no warning; Help still keeps away from such a move (`suggestMove`).
  */
 export function warnMove(pos: Position, move: Move, before: Before = weigh(pos)): Warning | null {
@@ -82,7 +82,7 @@ export function warnMove(pos: Position, move: Move, before: Before = weigh(pos))
   const after = applyMove(pos, move)
   const earlier = before.earlier
   if (earlier === null) {
-    const reply = legalMoves(after).find((m) => m.capture === move.to && exchangeLoss(after, m) >= COACH_MARGIN)
+    const reply = legalMoves(after).find((m) => m.capture === move.to && wonByCapture(after, m) >= COACH_MARGIN)
     return reply ? { reply, lost: move.to } : null
   }
   const worthBefore = (m: Move) => earlier.find((s) => sameMove(s.move, m))?.score ?? before.still
@@ -125,12 +125,16 @@ export function suggestMove(pos: Position): ChessSuggestion | null {
   return { move, reason: helpReason(pos, move, before.scored) }
 }
 
-/** What `capture` wins: the piece taken, less the capturing piece if it can be taken back. */
-function exchangeLoss(pos: Position, capture: Move): number {
-  const taken = PIECE_VALUES[pos.board[capture.to]!.kind]
-  const next = applyMove(pos, capture)
-  const back = legalMoves(next).some((m) => m.capture === capture.to)
-  return taken - (back ? PIECE_VALUES[next.board[capture.to]!.kind] : 0)
+/**
+ * What `capture` wins its side: the piece taken (behind `to` for en passant) and any promotion, less the
+ * capturing piece, as it moved, if it can be taken back.
+ */
+function wonByCapture(pos: Position, capture: Move): number {
+  const capturer = PIECE_VALUES[pos.board[capture.from]!.kind]
+  const promotion = capture.promotion ? PIECE_VALUES[capture.promotion] - capturer : 0
+  const taken = PIECE_VALUES[pos.board[capture.capture!]!.kind] + promotion
+  const back = legalMoves(applyMove(pos, capture)).some((m) => m.capture === capture.to)
+  return taken - (back ? capturer : 0)
 }
 
 /** Whether the opponent can checkmate at once after `move`. */

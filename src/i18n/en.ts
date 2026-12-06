@@ -4,6 +4,10 @@
 export const labels = {
   'app.title': 'Smarter Every Move',
   'app.subtitle': 'with Pip the panda',
+  'app.pageTitle': 'Smarter Every Move: checkers and chess for kids',
+  'home.parents.title': 'For grown-ups',
+  'home.parents.about': 'Smarter Every Move teaches children aged 6–10 to play checkers, then chess, on their own. Pip the panda explains each rule with a short lesson, checks every move, and then plays practice games and puzzles with them.',
+  'home.parents.promise': 'It is free and open source. No accounts, ads, tracking or reminders: progress stays in this browser.',
   'nav.home': 'Home',
   'nav.back': 'Back',
   'profiles.title': 'Who is playing?',

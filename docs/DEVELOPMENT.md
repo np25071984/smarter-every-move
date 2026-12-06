@@ -28,7 +28,8 @@ The address picks the screen: `#/` picks the game; `#/checkers`, `#/checkers/les
 - `src/voice/en/`: Pip's generated lines, one `.m4a` per line, and `voice.json`, what each was generated from.
 - `src/ui/`: the screens, the SVG board, Pip, its voice, the board's sounds and the styles.
 - `src/app/`: reading the address (`route.ts`), the router and `localStorage`.
-- `scripts/`: tools run by hand: the puzzle finder, the voice generator with each line's delivery (`voiceDirections.ts`), and the voice script. `tsconfig.scripts.json` typechecks them with Node's types.
+- `public/`: files served as they are: the link preview picture and the sitemap.
+- `scripts/`: tools run by hand: the puzzle finder, the voice generator with each line's delivery (`voiceDirections.ts`), the voice script, and the link preview's drawing (`preview.svg`). `tsconfig.scripts.json` typechecks them with Node's types.
 
 Tests sit next to the code they test, as `*.test.ts`.
 
@@ -63,3 +64,11 @@ npm run voice-script > voice-script.md   # every line, its file name, when Pip s
 `npm run voice` speaks each line with Gemini's `gemini-3.8-flash-tts` in the prebuilt voice "Puck", with the style `scripts/voiceDirections.ts` gives it, and writes `src/voice/en/<key>.m4a`: AAC at 48 kbps, converted from the model's WAV by macOS's `afconvert`, or `ffmpeg` elsewhere. `voice.json` records the text, style, voice and model behind each file, so a run generates only lines that are new or changed and deletes files of lines that are gone. Edit a line in `src/i18n/en.ts` or its delivery, run the command, and commit the files with the change.
 
 It reads the API key from `GEMINI_API_KEY` in the environment, else from the macOS keychain entry of that name (`security add-generic-password -s GEMINI_API_KEY -a "$USER" -w` stores it). The free tier allows 3 requests a minute and 10 a day: the script waits between lines, stops at the day's limit, and the next run carries on. A line without a file is read by the device's voice (`IMPLEMENTATION.md` §7).
+
+## Link preview
+
+`index.html` holds the page's description, its link preview and its structured data, each with the site's address, as does `public/sitemap.xml`; a new address changes them all. The preview picture, `public/preview.png`, is drawn in `scripts/preview.svg`, Pip as in `src/ui/panda.ts`; after a change to it:
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1200,630 --screenshot=public/preview.png "file://$PWD/scripts/preview.svg"
+```

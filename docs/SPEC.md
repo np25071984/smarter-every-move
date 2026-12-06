@@ -46,7 +46,7 @@ English. Every text the child sees lives in one file, so another language is a t
 The board answers every step, capture and crowning with a short sound, and a right move, a wrong one, a win and a loss each have their own, as does a tap on a lesson board that takes no moves. The sounds are made by the browser, with no sound files. Two switches on every screen turn off the sounds and Pip's voice, and the site remembers them on the device.
 
 ## 9. Chess
-The site teaches chess as a second game, with Pip and the same kinds of lessons, practice and puzzles as checkers. The home page lets the child pick the game, and each game has a home of its own. The rules are the standard rules of chess:
+The site teaches chess as a second game, with Pip and the same kinds of lessons, practice and puzzles as checkers. The home page lets the child pick the game, with a few lines below for a parent on what the site is, and each game has a home of its own. The rules are the standard rules of chess:
 * An 8×8 board with a light square at each player's right. Each side has a king, a queen, two rooks, two bishops, two knights and eight pawns. White moves first; the child plays white.
 * Castling, en passant, and promotion of a pawn on the last rank to a queen, rook, bishop or knight.
 * Capturing is never compulsory, unlike checkers (§1).

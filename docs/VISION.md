@@ -50,5 +50,5 @@ A parent who wants a safe, ad-free way to give a child something worthwhile to d
 
 ## 7. Open Questions & Future Ideas (not committed)
 * **Other games.** The site may later teach games beyond checkers and chess. Nothing is built for them now.
-* **Publishing.** The site goes public once tested with the children it was built for, and only if no existing site serves the same purpose with the same values.
+* **Publishing.** The site is public and open to search engines while it is tested with the children it was built for. It is announced once that testing is done, and only if no existing site serves the same purpose with the same values.
 * **The name.** The repository folder's name is not final. Search for products and trademarks named "Smarter Every Move" before release.

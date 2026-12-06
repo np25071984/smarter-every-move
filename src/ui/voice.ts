@@ -2,6 +2,7 @@
 
 import { line, type LineKey } from '../i18n/text'
 import { currentSettings, onSettingsChange } from './sounds'
+import { deviceSpeechBroken } from './speechSupport'
 
 /** The recorded lines, by key: every `src/voice/en/<key>.mp3`. */
 const RECORDINGS: Record<string, string> = Object.fromEntries(
@@ -22,7 +23,7 @@ let audio: HTMLAudioElement | null = null
  * Prefers the better-sounding voices some systems offer.
  */
 function deviceVoice(): SpeechSynthesisVoice | null {
-  if (!('speechSynthesis' in window)) return null
+  if (!('speechSynthesis' in window) || deviceSpeechBroken(navigator.userAgent)) return null
   const local = speechSynthesis.getVoices().filter((v) => v.localService && v.lang.toLowerCase().startsWith('en'))
   const rank = (v: SpeechSynthesisVoice) => (/enhanced|premium|natural/i.test(v.name) ? 2 : 0) + (v.lang === 'en-US' ? 1 : 0)
   return local.sort((a, b) => rank(b) - rank(a))[0] ?? null
@@ -72,7 +73,7 @@ function sayOnDevice(key: LineKey, done: () => void, failed: () => void): void {
   const utterance = new SpeechSynthesisUtterance(line(key))
   utterance.voice = voice
   utterance.lang = voice.lang
-  // Pitch and rate stay at the voice's defaults: Firefox on macOS ends a line at a raised pitch with a loud burst of noise.
+  // Pitch and rate stay at the voice's defaults: changed, the voice sounds strange.
   utterance.onend = done
   utterance.onerror = failed
   speechSynthesis.speak(utterance)

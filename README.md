@@ -7,5 +7,6 @@ A free, open-source website where Pip the panda teaches beginners aged 6–10 to
 - `docs/IMPLEMENTATION.md`: how the site is built.
 - `docs/DEVELOPMENT.md`: running the site and its tests, and the source layout.
 - `AGENTS.md`: conventions for coding agents.
+- `SECURITY.md`: how to report a vulnerability.
 
 Licensed under the MIT License (`LICENSE`).

@@ -72,9 +72,19 @@ describe('a chess puzzle goal', () => {
     const pos2 = applyMove(pos1, findMove(pos1, 'h1xb1'))
     expect(captured(start, [findMove(start, 'a1-b1'), findMove(pos1, 'h1xb1'), findMove(pos2, 'b7xa8=Q')])).toBe(500 - 900)
     // A pawn queened and taken at once costs a pawn: b8=Q, Kxb8, then the knight takes the rook on d7.
-    const sac = fromFen('k7/1P1r4/8/4N3/8/8/8/4K3 w - - 0')
+    const sac = fromFen('k7/1P1r4/8/4N3/8/8/7P/4K3 w - - 0')
     const s1 = applyMove(sac, findMove(sac, 'b7-b8=Q'))
     const s2 = applyMove(s1, findMove(s1, 'a8xb8'))
-    expect(captured(sac, [findMove(sac, 'b7-b8=Q'), findMove(s1, 'a8xb8'), findMove(s2, 'e5xd7')])).toBe(500 - 100)
+    const line = [findMove(sac, 'b7-b8=Q'), findMove(s1, 'a8xb8'), findMove(s2, 'e5xd7')]
+    expect(captured(sac, line)).toBe(500 - 100)
+    expect(chessGoalMet('material', sac, line)).toBe(true)
+  })
+
+  it('counts a queen black makes against white', () => {
+    // Black queens while the knight takes the rook: a rook won, a queen made, behind.
+    const start = fromFen('7k/8/8/3r4/8/4N3/p7/4K3 w - - 0')
+    const s1 = applyMove(start, findMove(start, 'e1-e2'))
+    const s2 = applyMove(s1, findMove(s1, 'a2-a1=Q'))
+    expect(captured(start, [findMove(start, 'e1-e2'), findMove(s1, 'a2-a1=Q'), findMove(s2, 'e3xd5')])).toBe(500 - 800)
   })
 })

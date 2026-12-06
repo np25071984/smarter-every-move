@@ -8,8 +8,8 @@ import { evaluate, scoreMoves } from './search'
 
 /**
  * `mate`: black is checkmated at the end of the line.
- * `material`: white captures at least `PUZZLE_GAIN` more than it loses, and keeps it after black's best reply.
- * A promotion makes a new piece but wins none, so it adds nothing.
+ * `material`: white captures at least `PUZZLE_GAIN` more than it loses, and keeps it after black's best reply
+ * (`captured`).
  */
 export type ChessPuzzleGoal = 'mate' | 'material'
 
@@ -55,16 +55,21 @@ function walk(start: Position, line: readonly Move[]): Position[] {
 }
 
 /**
- * What white captured along `line` less what it lost, by `PIECE_VALUES`. A promotion gains nothing, and a
- * piece promoted along the line is worth the pawn it was when it is taken.
+ * What white captured along `line` less what it lost, by `PIECE_VALUES`. White's promotion gains nothing,
+ * since the goal is a piece won, and a piece it promoted is worth the pawn it was when taken. Black's
+ * promotion costs white the new piece, less the pawn.
  */
-export function captured(start: Position, line: readonly Move[], positions: readonly Position[] = walk(start, line)): number {
+export const captured = (start: Position, line: readonly Move[]): number => capturedAlong(line, walk(start, line))
+
+function capturedAlong(line: readonly Move[], positions: readonly Position[]): number {
   const promoted = new Set<number>()
   return line.reduce((sum, move, i) => {
     const piece = move.capture === null ? null : positions[i]!.board[move.capture]
     const value = piece ? (promoted.has(move.capture!) ? PIECE_VALUES.pawn : PIECE_VALUES[piece.kind]) : 0
     if (move.capture !== null) promoted.delete(move.capture)
-    if (promoted.delete(move.from) || move.promotion) promoted.add(move.to)
+    const mover = positions[i]!.board[move.from]!.side
+    if (move.promotion && mover === 'black') sum -= PIECE_VALUES[move.promotion] - PIECE_VALUES.pawn
+    else if (promoted.delete(move.from) || move.promotion) promoted.add(move.to)
     return piece ? sum + (piece.side === 'white' ? -1 : 1) * value : sum
   }, 0)
 }
@@ -76,7 +81,7 @@ export function chessGoalMet(goal: ChessPuzzleGoal, start: Position, line: reado
   const result = outcome(end)
   if (result.kind === 'won') return result.winner === 'white'
   if (goal === 'mate' || result.kind === 'draw') return false
-  const gain = captured(start, line, positions)
+  const gain = capturedAlong(line, positions)
   if (gain < PUZZLE_GAIN) return false
   // Black's best reply, captures followed to the end, may win back only what the gain has to spare.
   const wonBack = evaluate(end, 'white') + Math.max(...scoreMoves(end, 0).map((s) => s.score))

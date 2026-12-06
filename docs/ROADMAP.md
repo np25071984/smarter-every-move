@@ -4,8 +4,9 @@ The remaining tasks of each milestone and their order. What each milestone is fo
 
 ## M1: Learn and play
 
-1. Play the site through with a child of 6–10 on a tablet, and fix what confuses them.
-2. Generate the rest of Pip's lines (`npm run voice`; the free tier allows 10 a day). Check Google's terms for publishing the generated audio in an open-source project, and pick the license for the audio.
+1. Profiles, so several children can share one browser (`VISION.md` §4.5). Progress already stored becomes the first profile's.
+2. Play the site through with a child of 6–10 on a tablet, and fix what confuses them.
+3. Generate the rest of Pip's lines (`npm run voice`; the free tier allows 10 a day). Check Google's terms for publishing the generated audio in an open-source project, and pick the license for the audio.
 
 ## M2: Polish
 

@@ -4,9 +4,10 @@ Orientation for coding agents working in this repository. Read this first, then 
 
 ## What Checkers with Pip is
 
-Checkers with Pip is a free, open-source website where a panda teaches children aged 6–10 to play checkers, and then chess, through lessons, practice games and puzzles. `docs/VISION.md` §1 says what it is and §1.1 what it is not. Five boundaries apply to every change:
+Checkers with Pip is a free, open-source website where a panda teaches children aged 6–10 who are new to checkers, and then chess, to play on their own, through lessons, practice games and puzzles. `docs/VISION.md` §1 says what it is and §1.1 what it is not. Six boundaries apply to every change:
 - Nothing about the child leaves the browser: no accounts, analytics, ads or requests to other hosts (`VISION.md` §2.2).
 - The rules are English checkers and standard chess, and each game's rules module is their one home: `src/rules` and `src/chess` (`VISION.md` §4.1, §4.9).
+- Nothing pulls the child back: no streaks, reminders or marks of being behind (`VISION.md` §2.2).
 - Pip speaks in one or two short sentences a 6-year-old can read, and answers a wrong move with a hint, never a scolding (`VISION.md` §2.2).
 - Every text the child sees is a key in `src/i18n/en.ts`, and each of Pip's lines is a fixed sentence spoken from one generated file, with no placeholder (`IMPLEMENTATION.md` §6). A change to a line's text or delivery runs `npm run voice` and commits the new files with it.
 - Lessons, puzzles, art and text are the project's own: nothing is copied from another site, book or game (`VISION.md` §1.1).

@@ -2,18 +2,24 @@
 
 ## 1. Executive Summary
 
-Checkers with Pip (working title) is a **free, open-source website that teaches children to play checkers.** Pip, a panda with a voice of its own, explains the game from the first move, checks each idea with a small task on the board, and then plays along through practice games and puzzles. It runs in any browser, with nothing to install and no account.
+Checkers with Pip (working title) is a **free, open-source website where a child who is new to checkers, and then chess, learns to play on their own.** Pip, a panda with a voice of its own, explains the game from the first move, checks each idea with a small task on the board, and then plays along through practice games and puzzles. It runs in any browser, with nothing to install and no account, and a parent can host it on their own computer.
+
+It is a runway for beginners: the first ideas of a game and the first practice, enough to enjoy a game with a person. A child who outgrows it moves on to a club, a book or a stronger site.
+
+It is made for a parent who can't play right now: the child gets something worth doing alone, and the parent gets time to finish their work. It never stands in for playing together. It is built first for one family's children and tested with them (§7).
 
 Its wedge:
 1. **Learning by doing.** Every rule is taught by making a move on the board, and Pip checks the move (§4.2).
 2. **Opponents a child can beat.** The practice opponents make believable mistakes, so a win is earned and within reach (§4.3).
-3. **Safe by construction.** No accounts, no ads and no tracking: nothing a child does leaves the browser (§4.5).
+3. **Playable alone.** Pip says every line aloud and every screen shows the next step, so a child who reads slowly or not yet never needs an adult to go on (§4.6).
+4. **Safe by construction.** No accounts, no ads and no tracking: nothing a child does leaves the browser (§4.5).
 
 Checkers is the first game and chess the second (§4.9, §5.4).
 
 ### 1.1 What it is not
-* **Not a strong engine.** The AI exists to be beaten by children who are learning.
-* **Not an online platform, at first.** No accounts, score boards, chat or games between players (§7).
+* **Not a school for strong players.** It teaches the rules and first ideas, with no opening theory or ratings. The AI exists to be beaten by children who are learning.
+* **Not a replacement for playing together.** It fills the time a parent is busy.
+* **Not an online platform, for now.** No accounts, score boards, chat or games between players (§7).
 * **Not a copy.** Lessons, puzzles, art and text are the project's own; nothing is taken from another site, book or game.
 
 ---
@@ -21,23 +27,24 @@ Checkers is the first game and chess the second (§4.9, §5.4).
 ## 2. Mission & Principles
 
 ### 2.1 Mission
-Give every child a patient teacher for checkers, for free.
+Give a beginner child a patient teacher for checkers and chess, one they can learn from alone, for free.
 
 ### 2.2 Principles
 1. **Short and kind.** Pip speaks in one or two short sentences a 6-year-old can read, never scolds, and answers a wrong move with a hint.
 2. **Show on the board.** An idea Pip can show with pieces is shown, not described.
-3. **No personal data.** The site collects nothing about the child and sends nothing anywhere. A feature that needs to store data about a child off the device waits for §7.
-4. **Simple first.** A feature ships only when the site doesn't work without it.
+3. **No personal data.** The site collects nothing about the child and sends nothing anywhere.
+4. **Nothing pulls the child back.** No streaks, reminders, emails, countdowns or rewards that lapse, and nothing that marks a child as behind or unfinished. The site is there when the child opens it and silent once they leave.
+5. **Simple first.** A feature ships only when the site doesn't work without it.
 
 ---
 
 ## 3. Audience
 
 ### 3.1 Children aged 6–10
-Children who can read short sentences, on a tablet, phone or computer, alone or next to a parent.
+Beginners at the game, on a tablet, phone or computer, mostly alone while a parent is busy nearby. They follow Pip by listening or by reading short sentences.
 
 ### 3.2 Parents and teachers
-Adults looking for a free, ad-free way to teach the game, who may open the site for a child or a class.
+A parent who wants a safe, ad-free way to give a child something worthwhile to do alone, and who may host the site themselves. A teacher may open it for a class.
 
 ---
 
@@ -73,6 +80,8 @@ A puzzle is a position with a goal: win the game, or win more pieces than lost, 
 ### 4.5 Progress
 The site remembers the lessons done, the puzzles solved and the wins against each friend, in the browser's storage on that device. Nothing is sent anywhere. Clearing the browser's data clears it.
 
+Several children can share one browser, each with a profile of their own: an animal picture and a name. Opening the site asks who is playing, and a child who can't read yet taps their picture. Each profile keeps its own progress; the sound switches belong to the device. Any child can add a profile, and deleting one, with its progress, asks to confirm first. Pip never says a name, since every line is a fixed recording.
+
 ### 4.6 Pip
 Pip is a panda drawn for the project. Pip greets the child, gives every instruction and hint, cheers a right move and tilts its head at a wrong one. Pip says each home page's greeting aloud once per visit; back on that page, it stays in Pip's bubble unspoken.
 
@@ -102,13 +111,10 @@ The child plays chess against the same three friends as checkers, each a level o
 ## 5. Milestones
 
 ### 5.1 M1: Learn and play
-The rules, seven lessons, three practice levels, puzzles, progress in the browser, sound and Pip's generated voice (§4).
+The rules, seven lessons, three practice levels, puzzles, progress in the browser with a profile for each child, sound and Pip's generated voice (§4).
 
 ### 5.2 M2: Polish
 More lessons on simple tactics, more puzzles, a second language, and play tested with children and adjusted to what they find hard.
-
-### 5.3 M3: Accounts and online play (not committed)
-Decided after M2 (§7).
 
 ### 5.4 Chess
 Chess as a second game (§4.9): the rules, lessons, practice levels and puzzles, built alongside M1 and M2.
@@ -125,5 +131,5 @@ Chess as a second game (§4.9): the rules, lessons, practice levels and puzzles,
 
 ## 7. Open Questions & Future Ideas (not committed)
 * **Other games.** The site may later teach games beyond checkers and chess. Nothing is built for them now.
-* **Accounts, score boards and online play.** Each needs data about children stored off their device, which brings parental consent and child-privacy law (COPPA, GDPR, the UK Age Appropriate Design Code). Accounts would belong to a parent, with the child as a profile under it; online play would have no free chat.
+* **Publishing.** The site goes public once tested with the children it was built for, and only if no existing site serves the same purpose with the same values.
 * **The name.** "Checkers with Pip" is a working title, and the repository folder's name is not final. Search for existing products and trademarks before release.

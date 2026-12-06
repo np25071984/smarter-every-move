@@ -41,6 +41,7 @@ flowchart LR
 - `scoreMoves` scores every legal move with negamax and alpha-beta to the level's depth. Past the depth only captures are searched, up to `CAPTURE_EXTENSION` plies, so a move that hangs a piece is seen even at depth 0. Each root move gets an exact score from a full window, since `pickMove` compares them all.
 - `pickMove` draws a move with weight e^((score − best) / temperature). The rng is an argument, so a test replays a game from its seed; the page seeds it from the clock.
 - `evaluate` counts material and a little shape: men advanced and men on their own back row. A side that can't move scores `-WIN + ply`, so a nearer win scores higher.
+- `warnMove` scores the child's moves at depth 0, which follows only the opponent's captures, and warns when the move scores `COACH_MARGIN` below the best, so a loss every move shares passes in silence. The screen shows the move but plays it, and records it for taking back, only once the child confirms.
 - A move of Wise Owl takes up to about 35 ms on a laptop, so the AI runs on the page's thread. A level deeper than 4 may need a Web Worker.
 
 ## 4. Lessons and puzzles

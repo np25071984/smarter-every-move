@@ -11,12 +11,14 @@ export interface Level {
    * e^(-100 / temperature) times as often. 0 always plays the best move.
    */
   temperature: number
+  /** Whether Pip warns the child before a move that gives a piece away. */
+  coach: boolean
 }
 
 export const LEVELS: readonly Level[] = [
-  { id: 'sloth', depth: 0, temperature: 90 },
-  { id: 'fox', depth: 2, temperature: 35 },
-  { id: 'owl', depth: 4, temperature: 8 },
+  { id: 'sloth', depth: 0, temperature: 160, coach: true },
+  { id: 'fox', depth: 2, temperature: 35, coach: false },
+  { id: 'owl', depth: 4, temperature: 8, coach: false },
 ]
 
 export const levelById = (id: LevelId): Level => LEVELS.find((l) => l.id === id) ?? LEVELS[0]!
@@ -28,5 +30,7 @@ export const KING_VALUE = 150
 export const ADVANCE_VALUE = 3
 /** Per man left on its own back row, which keeps the other side from crowning. */
 export const BACK_ROW_VALUE = 6
+/** How much worse than the best move, in hundredths of a man, a move must score for Pip to warn: most of a man. */
+export const COACH_MARGIN = 70
 /** Captures past the search depth are followed at most this many plies further. */
 export const CAPTURE_EXTENSION = 8

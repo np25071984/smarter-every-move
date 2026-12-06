@@ -15,6 +15,7 @@ const BY_PREFIX: [prefix: string, style: string][] = [
   ['practice.won.', 'excited and happy'],
   ['practice.lost.', 'warm and comforting'],
   ['practice.draw', 'cheerful and friendly'],
+  ['practice.careful.', 'gentle and caring, a friendly warning'],
   ['practice.', 'cheerful and friendly'],
   ['puzzle.wrong', 'kind and patient'],
   ['puzzle.good', 'pleased and encouraging'],

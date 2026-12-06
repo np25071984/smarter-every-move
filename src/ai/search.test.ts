@@ -22,7 +22,7 @@ describe('the AI', () => {
   it('doesn’t give a man away', () => {
     // c3-d4 walks into e5xc3; c3-b4 is safe.
     const pos = fromDiagram(['........', '........', '........', '....l...', '........', '..d.....', '........', '........'])
-    expect(moveName(chooseMove(pos, { id: 'owl', depth: 2, temperature: 0 }, seededRng(1)))).toBe('c3-b4')
+    expect(moveName(chooseMove(pos, { id: 'owl', depth: 2, temperature: 0, coach: false }, seededRng(1)))).toBe('c3-b4')
   })
 
   it('always plays the best move at temperature 0', () => {

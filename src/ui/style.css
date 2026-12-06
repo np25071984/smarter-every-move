@@ -101,6 +101,8 @@ h1 { margin: 0; font-size: 1.5rem; }
 .board .last { fill: #fff59a; opacity: 0.45; }
 .board .shine { fill: var(--sun); opacity: 0.75; animation: shine 1.2s ease-in-out infinite alternate; }
 @keyframes shine { from { opacity: 0.35; } to { opacity: 0.85; } }
+.board .danger { fill: #ff5a5a; opacity: 0.6; animation: shine 1.2s ease-in-out infinite alternate; }
+.board .threat { fill: #ff9f40; opacity: 0.6; }
 .board .selected { fill: #ffe066; opacity: 0.8; }
 .board .target { fill: var(--leaf-dark); opacity: 0.75; }
 .board .piece { cursor: pointer; transition: transform 0.2s ease-in-out, opacity 0.2s; }

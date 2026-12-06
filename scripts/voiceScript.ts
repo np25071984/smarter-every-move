@@ -13,6 +13,7 @@ const WHEN: [prefix: string, when: string][] = [
   ['practice.thinking.', 'While the opponent picks its move.'],
   ['practice.won.', 'When the child wins a game.'],
   ['practice.lost.', 'When the child loses a game; comforting, never sad.'],
+  ['practice.careful.', 'Before a move that gives a piece away, against an opponent Pip watches over; the board marks the danger.'],
   ['practice.', 'During a practice game.'],
   ['puzzle.', 'While the child solves a puzzle.'],
   ['lesson.complete', 'At the end of every lesson.'],

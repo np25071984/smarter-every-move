@@ -2,6 +2,7 @@
 
 import { levelById, LEVELS, type LevelId } from '../ai/levels'
 import { seededRng, type Rng } from '../ai/rng'
+import { warnMove } from '../ai/coach'
 import { chooseMove } from '../ai/search'
 import { loadProgress, updateProgress } from '../app/storage'
 import { t, type LineKey, type TextKey } from '../i18n/text'
@@ -99,11 +100,28 @@ class PracticeGame {
   private async childMoved(move: Move): Promise<void> {
     if (this.over || this.pos.turn !== 'dark') return
     const version = this.version
-    this.history.push(this.pos)
+    const warning = levelById(this.level).coach ? warnMove(this.pos, move) : null
     this.board.setInteractive(false)
     await this.board.animate(move)
     if (version !== this.version) return
-    this.pos = applyMove(this.pos, move)
+    const after = applyMove(this.pos, move)
+    if (!warning) return this.play(move, after)
+    // The move stays on the board, unplayed, with the danger marked, until the child decides.
+    this.board.show(after, { lastMove: move, danger: warning.lost, threat: [warning.reply.from] })
+    // en.test.ts checks every coached level has this line.
+    this.pip.say(`practice.careful.${this.level}` as LineKey, 'hmm', [
+      button('practice.moveAnyway', () => this.play(move, after), 'primary'),
+      button('practice.tryAnother', () => {
+        this.board.show(this.pos, { interactive: true })
+        this.pip.say('practice.yourTurn', 'happy', this.buttons())
+      }),
+    ])
+  }
+
+  /** Plays the child's move, already shown on the board, and starts the opponent's turn. */
+  private play(move: Move, after: Position): void {
+    this.history.push(this.pos)
+    this.pos = after
     this.board.show(this.pos, { lastMove: move })
     if (this.ended()) return
     this.pip.say(`practice.thinking.${this.level}`, 'hmm', this.buttons())

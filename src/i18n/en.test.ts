@@ -18,6 +18,7 @@ describe('Pip’s lines', () => {
       expect(isLineKey(`practice.lost.${level.id}`)).toBe(true)
     }
     for (const level of LEVELS.slice(1)) expect(isLineKey(`practice.won.${level.id}`)).toBe(true)
+    for (const level of LEVELS.filter((l) => l.coach)) expect(isLineKey(`practice.careful.${level.id}`)).toBe(true)
     for (const puzzle of PUZZLES) expect(isLineKey(`puzzle.goal.${puzzle.goal}.${childMoves(puzzle)}`), puzzle.id).toBe(true)
   })
 })

@@ -23,6 +23,8 @@ export class BoardView {
   private selection: Selection = NO_SELECTION
   private interactive = false
   private highlight: Square[] = []
+  private danger: readonly Square[] = []
+  private threat: readonly Square[] = []
   private lastMove: Move | null = null
   private readonly marks: SVGGElement
   private readonly pieces: SVGGElement
@@ -41,12 +43,15 @@ export class BoardView {
   }
 
   /** Shows a position. `interactive` lets the side to move be played by taps. */
-  show(pos: Position, opts: { interactive?: boolean; highlight?: readonly string[]; lastMove?: Move | null } = {}): void {
+  /** `danger` marks the child's pieces at risk, `threat` the pieces that would take them. */
+  show(pos: Position, opts: { interactive?: boolean; highlight?: readonly string[]; lastMove?: Move | null; danger?: readonly Square[]; threat?: readonly Square[] } = {}): void {
     this.pos = pos
     this.legal = legalMoves(pos)
     this.interactive = opts.interactive ?? false
     this.highlight = (opts.highlight ?? []).map(parseSquare)
     this.lastMove = opts.lastMove ?? null
+    this.danger = opts.danger ?? []
+    this.threat = opts.threat ?? []
     this.selection = NO_SELECTION
     this.drawPieces()
     this.drawMarks()
@@ -63,6 +68,8 @@ export class BoardView {
     this.selection = NO_SELECTION
     this.highlight = []
     this.lastMove = null
+    this.danger = []
+    this.threat = []
     this.drawMarks()
     const piece = this.pieces.querySelector<SVGGElement>(`[data-square="${move.from}"]`)
     if (!piece) return
@@ -110,6 +117,8 @@ export class BoardView {
     const square = (sq: Square, cls: string) => this.marks.append(svg('rect', { x: colOf(sq), y: rowOf(sq), width: 1, height: 1, class: cls }))
     if (this.lastMove) for (const sq of [this.lastMove.from, ...this.lastMove.path]) square(sq, 'last')
     for (const sq of this.highlight) square(sq, 'shine')
+    for (const sq of this.danger) square(sq, 'danger')
+    for (const sq of this.threat) square(sq, 'threat')
     const sel = this.selection
     if (sel.from === null || !this.interactive) return
     square(sel.from, 'selected')

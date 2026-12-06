@@ -73,7 +73,7 @@ stateDiagram-v2
 - Squares are drawn once. Pieces are redrawn by `show`, and `animate` moves the piece's group with a CSS transform transition, landing square by landing square, then fades the captured pieces. In an SVG, CSS pixels in a transform are viewBox units, so `translate(3.5px, 4.5px)` is the centre of column 3, row 4.
 - The marks layer sits under the pieces and takes no pointer events, so taps reach the squares and pieces.
 - A screen's `dispose` runs when the address changes. The practice screen keeps a `version` that a restart or take-back raises, so a move still animating for an old position is dropped.
-- The practice screen searches for the opponent's reply in a timeout, so the child's move is drawn first. As the reply starts to animate, it calls `prepare` with the position after it, so the child can select while the piece moves; `animate` reads the moving piece from the drawing, since the position already has it moved. A move finished early stays marked in `queued` until the animation ends, and waits again if Pip offers a draw then.
+- The practice screen searches for the opponent's reply in a timeout, so the child's move is drawn first. As the reply starts to animate, it calls `prepare` with the position after it, so the child can select while the piece moves; `animate` reads the moving piece from the drawing, since the position already has it moved. The moving piece takes no taps, since its handler names the square it left. A move finished early stays marked in `queued` until the animation ends; `afterReply` decides whether Pip's offer of a draw comes first.
 
 ## 6. Texts
 

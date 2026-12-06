@@ -96,6 +96,8 @@ export class BoardView {
     if (!piece) return
     // Read from the drawn piece: after `prepare`, the position already has it moved.
     const mover = { side: piece.classList.contains('dark') ? 'dark' : 'light', king: piece.classList.contains('king') } as const
+    // Its tap handler still names the square it left; taps go to the squares under it instead.
+    piece.style.pointerEvents = 'none'
     this.pieces.append(piece)
     for (const [i, sq] of move.path.entries()) {
       piece.style.transform = place(sq)

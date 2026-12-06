@@ -8,7 +8,8 @@ import { loadProgress, updateProgress } from '../app/storage'
 import { t, type LineKey, type TextKey } from '../i18n/text'
 import { nextLevel, recordWin } from '../progress/progress'
 import { squareName, startPosition, type Position, type Square } from '../rules/board'
-import { applyMove, drawOfferDue, outcome, type Move } from '../rules/moves'
+import { addPosition, afterReply, currentPosition, gameOutcome, startGame, takeBack, type GameRecord } from '../rules/game'
+import { applyMove, type Move } from '../rules/moves'
 import { BoardView } from './board'
 import { h } from './dom'
 import { button, page, type Screen } from './layout'
@@ -50,11 +51,7 @@ export function practiceScreen(id: string): Screen {
 
 class PracticeGame {
   readonly screen: Screen
-  private pos: Position = startPosition()
-  /** Positions at the start of each of the child's turns, for taking a move back. */
-  private history: Position[] = []
-  /** Every position of the game so far, the current one last, for the draw by repetition. */
-  private line: Position[] = []
+  private game: GameRecord = startGame(startPosition())
   /** A move the child made while the opponent's was still playing, to play once it ends. */
   private queued: Move | null = null
   /** True while the opponent's move is on its way, from the child's move to the end of the animation. */
@@ -91,7 +88,7 @@ class PracticeGame {
 
   private buttons(): HTMLElement[] {
     const undo = button('practice.undo', () => this.takeBack(), 'quiet')
-    undo.disabled = this.history.length === 0 || this.pos.turn !== 'dark'
+    undo.disabled = this.game.turns.length === 0 || this.pos.turn !== 'dark'
     const buttons = [undo, button('practice.newGame', () => this.newGame(), 'quiet')]
     if (levelById(this.level).coach && this.pos.turn === 'dark' && !this.over) {
       buttons.unshift(button('practice.help', () => this.help(), `help${this.helpGlows ? ' glow' : ''}`))
@@ -101,10 +98,16 @@ class PracticeGame {
 
   /** Starts the child's turn: Pip says so, and Help glows if the child takes a while. */
   private yourTurn(): void {
-    window.clearTimeout(this.glowTimer)
     this.helpGlows = false
     this.moving = false
     this.pip.say('practice.yourTurn', 'happy', this.buttons())
+    this.startGlow()
+  }
+
+  /** Makes Help glow if the child is still on this turn after a while. */
+  private startGlow(): void {
+    window.clearTimeout(this.glowTimer)
+    this.helpGlows = false
     if (!levelById(this.level).coach) return
     this.glowTimer = window.setTimeout(() => {
       this.helpGlows = true
@@ -127,10 +130,8 @@ class PracticeGame {
   private newGame(): void {
     this.version++
     window.clearTimeout(this.timer)
-    this.pos = startPosition()
+    this.game = startGame(startPosition())
     this.lastReply = null
-    this.history = []
-    this.line = [this.pos]
     this.queued = null
     this.replying = false
     this.over = false
@@ -139,12 +140,10 @@ class PracticeGame {
   }
 
   private takeBack(): void {
-    const previous = this.history.pop()
-    if (!previous) return
+    if (this.game.turns.length === 0) return
     this.version++
     window.clearTimeout(this.timer)
-    this.pos = previous
-    this.line = this.line.slice(0, this.line.lastIndexOf(previous) + 1)
+    this.game = takeBack(this.game)
     this.lastReply = null
     this.queued = null
     this.replying = false
@@ -185,8 +184,7 @@ class PracticeGame {
 
   /** Plays the child's move, already shown on the board, and starts the opponent's turn. */
   private play(move: Move, after: Position): void {
-    this.history.push(this.pos)
-    this.advance(after)
+    this.game = addPosition(this.game, after, true)
     this.board.show(this.pos, { lastMove: move })
     if (this.ended()) return
     this.pip.say(`practice.thinking.${this.level}`, 'hmm', this.buttons())
@@ -194,30 +192,30 @@ class PracticeGame {
     this.timer = window.setTimeout(() => void this.aiMove(), THINK_MS)
   }
 
-  private advance(pos: Position): void {
-    this.pos = pos
-    this.line.push(pos)
+  private get pos(): Position {
+    return currentPosition(this.game)
   }
 
   private async aiMove(): Promise<void> {
     const version = this.version
     const move = chooseMove(this.pos, levelById(this.level), this.rng)
-    const next = applyMove(this.pos, move)
+    const next = addPosition(this.game, applyMove(this.pos, move), false)
     // While the reply moves, the child can already pick their next move from the position after it.
     this.replying = true
-    if (outcome(next, this.line).kind === 'playing') this.board.prepare(next)
+    if (gameOutcome(next).kind === 'playing') this.board.prepare(currentPosition(next))
     await this.board.animate(move)
     if (version !== this.version) return
     this.replying = false
-    this.advance(next)
+    this.game = next
     this.lastReply = move
     const queued = this.queued
     this.queued = null
     this.board.show(this.pos, { interactive: !queued, lastMove: move, keepSelection: true, highlight: queued ? moveSquares(queued).map(squareName) : [] })
     if (this.ended()) return
     this.moving = false
-    if (drawOfferDue(this.pos)) return this.offerDraw(queued)
-    if (queued) return void this.childMoved(queued)
+    const step = afterReply(this.game, queued !== null)
+    if (step === 'offerDraw') return this.offerDraw(queued)
+    if (step === 'playQueued' && queued) return void this.childMoved(queued)
     this.yourTurn()
   }
 
@@ -228,6 +226,7 @@ class PracticeGame {
       button('practice.keepPlaying', () => (queued ? void this.childMoved(queued) : this.yourTurn())),
       ...this.buttons(),
     ])
+    if (!queued) this.startGlow()
   }
 
   /** Ends the game as a draw, with Pip saying why. */
@@ -235,12 +234,13 @@ class PracticeGame {
     window.clearTimeout(this.glowTimer)
     this.over = true
     this.board.setInteractive(false)
+    this.board.mark([])
     this.pip.say(why, 'hmm', [button('practice.newGame', () => this.newGame(), 'primary'), h('a', { class: 'btn', href: '#/play' }, t('practice.otherOpponent'))])
   }
 
   /** Shows the result once the game is over; true if it is. */
   private ended(): boolean {
-    const result = outcome(this.pos, this.line.slice(0, -1))
+    const result = gameOutcome(this.game)
     if (result.kind === 'playing') return false
     if (result.kind === 'draw') {
       this.finish(result.why === 'quiet' ? 'practice.draw' : 'practice.draw.repeat')

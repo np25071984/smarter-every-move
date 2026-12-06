@@ -68,7 +68,7 @@ The child plays a whole game against one of three of Pip's friends, each a level
 Every level sees what each move gives away at once, so its mistakes look like a person's, not like random moves. Its worse moves are chosen more often the closer they are to its best (§6). The child can take back moves. A win is counted for that friend, and Pip suggests the next one.
 
 ### 4.4 Puzzles
-A puzzle is a position with a goal: win the game, or win more pieces than lost, in a set number of the child's moves. Pip answers each right move with the reply the position forces. A wrong move is shown, then taken back to try again. On the last move, any move that reaches the goal counts. Every puzzle has one first move that works; the list marks those solved.
+A puzzle is a position with a goal: win the game, or win more pieces than lost, in a set number of the child's moves. Pip answers each right move with the reply the position forces. A wrong move is shown, then taken back to try again. On the last move, any move that reaches the goal counts. Every puzzle has one first move that works. Puzzles come easiest first. The puzzles screen offers one puzzle of the day, the first not yet solved on that device, which stays until the next day once solved, and a button for more puzzles that never runs out. It counts the puzzles solved, with no total.
 
 ### 4.5 Progress
 The site remembers the lessons done, the puzzles solved and the wins against each friend, in the browser's storage on that device. Nothing is sent anywhere. Clearing the browser's data clears it.
@@ -103,7 +103,7 @@ Decided after M2 (§7).
 * **A static website:** TypeScript, built with Vite, with the board drawn as SVG. No server: any static host serves it.
 * **A pure core.** The rules, the AI, the lessons, the puzzles and the progress are functions of values, with no page, storage or clock in them, and are tested without a browser.
 * **A weighted AI.** The AI scores every legal move with a short search, then draws one with a weight that falls with its distance from the best score. A level is its search depth and how steeply the weight falls.
-* **Puzzles found by search.** A script searches random positions for puzzles whose first move is the only one that works and whose replies are forced, and the catalog keeps the ones chosen by hand.
+* **Puzzles found by search.** A script searches random positions for puzzles whose first move is the only one that works and whose replies are forced, and the catalog keeps them easiest first.
 
 ---
 

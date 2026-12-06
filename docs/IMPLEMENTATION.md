@@ -48,8 +48,9 @@ flowchart LR
 - A lesson step without a board shows the last one set before it, else the first after it (`boardAt`), so a step that only talks shows the task that follows. A task's board is set back to its diagram on every retry.
 - `goalReached` decides a lesson task from the position before, the move and the position after.
 - A puzzle stores its solution as move names, alternating the child's moves and the forced replies. `judgeMove` takes the child's step number and their move: the solution's move continues the line; on the last move, a move that reaches the goal is right too. A `material` goal counts pieces won minus lost, a king as one, and needs the other side to have no capture at the end.
+- Progress keeps solved puzzles by id, so a puzzle keeps its id when the catalog is reordered. The puzzle of the day is stored with its date, which the screen passes in, so it stays put while the child solves more, and with whether it was solved that day, since after the last puzzle it is one solved before. Once every puzzle is solved, both picks go round the catalog again (`puzzleOfTheDay`, `morePuzzle`).
 - The puzzle tests check that every reply in a solution is the only legal move, and that the goal is reached at the end and not before.
-- `scripts/findPuzzles.ts` finds candidates: random sparse positions with no capture for either side, whose best move at depth 6 scores at least most of a man above the next, followed while every reply is forced (`DEVELOPMENT.md`, "Puzzles").
+- `scripts/findPuzzles.ts` finds candidates: random sparse positions with no capture for either side, whose best move at depth 6 scores at least most of a man above the next, followed while every reply is forced, and sorts them by the line's length, then pieces, then kings (`DEVELOPMENT.md`, "Puzzles").
 
 ## 5. The board on screen
 

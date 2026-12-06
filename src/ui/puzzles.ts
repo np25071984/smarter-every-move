@@ -1,8 +1,8 @@
-// The puzzle list and a puzzle being solved (docs/VISION.md §4.4).
+// The puzzles screen, with the puzzle of the day, and a puzzle being solved (docs/VISION.md §4.4).
 
-import { loadProgress, updateProgress } from '../app/storage'
+import { updateProgress } from '../app/storage'
 import { isLineKey, t, type LineKey } from '../i18n/text'
-import { firstNotDone, solvePuzzle } from '../progress/progress'
+import { morePuzzle, puzzleOfTheDay, solvePuzzle } from '../progress/progress'
 import { childMoves, judgeMove, puzzleById, PUZZLES, solutionLine, type Puzzle } from '../puzzles/puzzles'
 import { applyMove, type Move } from '../rules/moves'
 import { BoardView } from './board'
@@ -23,26 +23,45 @@ export function puzzleGoalLine(puzzle: Puzzle): LineKey {
   return key
 }
 
-export function puzzleListScreen(): Screen {
-  const solved = loadProgress().puzzles
-  const next = firstNotDone(
-    PUZZLES.map((p) => p.id),
-    solved,
-  )
-  const tiles = PUZZLES.map((puzzle, i) =>
-    h(
-      'a',
-      { class: `tile small${solved.includes(puzzle.id) ? ' done' : ''}${puzzle.id === next ? ' next' : ''}`, href: `#/puzzle/${puzzle.id}` },
-      h('span', { class: 'num' }, String(i + 1)),
-      solved.includes(puzzle.id) ? h('span', { class: 'tick' }, '✓') : null,
+/** The local date, `YYYY-MM-DD`, that picks the puzzle of the day. */
+function today(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+const PUZZLE_IDS = PUZZLES.map((p) => p.id)
+const puzzleTitle = (id: string): string => t('puzzle.title', { n: PUZZLE_IDS.indexOf(id) + 1 })
+
+export function puzzleHomeScreen(): Screen {
+  const progress = updateProgress((p) => puzzleOfTheDay(p, PUZZLE_IDS, today()))
+  const daily = progress.daily!.id
+  const solvedToday = progress.daily!.solved
+  const more = morePuzzle(progress, PUZZLE_IDS, daily)
+  const solvedCount = progress.puzzles.filter((id) => puzzleById(id)).length
+  return {
+    element: page(
+      t('puzzles.title'),
+      '#/',
+      `${t('puzzles.solved')}: ${solvedCount}`,
+      h(
+        'main',
+        { class: 'puzzle-home' },
+        h(
+          'a',
+          { class: `card${solvedToday ? ' done' : ' next'}`, href: `#/puzzle/${daily}` },
+          h('span', { class: 'icon', 'aria-hidden': 'true' }, solvedToday ? '⭐' : '🧩'),
+          h('b', {}, t('puzzles.today')),
+          h('span', {}, solvedToday ? t('puzzles.today.done') : puzzleTitle(daily)),
+        ),
+        link('puzzles.more', `#/puzzle/${more}`, solvedToday ? 'primary' : ''),
+      ),
     ),
-  )
-  return { element: page(t('puzzles.title'), '#/', t('puzzles.solved') + `: ${solved.filter((id) => puzzleById(id)).length}/${PUZZLES.length}`, h('div', { class: 'tiles' }, ...tiles)) }
+  }
 }
 
 export function puzzleScreen(id: string): Screen {
   const puzzle = puzzleById(id)
-  if (!puzzle) return puzzleListScreen()
+  if (!puzzle) return puzzleHomeScreen()
   return new PuzzleSolver(puzzle).screen
 }
 
@@ -60,9 +79,8 @@ class PuzzleSolver {
 
   constructor(private readonly puzzle: Puzzle) {
     this.line = solutionLine(puzzle)
-    const number = PUZZLES.indexOf(puzzle) + 1
     this.screen = {
-      element: page(t('puzzle.title', { n: number }), '#/puzzles', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element)),
+      element: page(puzzleTitle(puzzle.id), '#/puzzles', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element)),
       dispose: () => (this.alive = false),
     }
     this.restart()
@@ -103,13 +121,9 @@ class PuzzleSolver {
     }
     if (verdict.kind === 'solved') {
       const progress = updateProgress((p) => solvePuzzle(p, this.puzzle.id))
-      const next = firstNotDone(
-        PUZZLES.map((p) => p.id),
-        progress.puzzles,
-      )
-      const buttons = [next ? link('puzzle.next', `#/puzzle/${next}`, 'primary') : null, link('puzzle.toList', '#/puzzles')].filter((b) => b !== null)
+      const next = morePuzzle(progress, PUZZLE_IDS, this.puzzle.id)
       playSound('win')
-      this.pip.say([praise(), 'puzzle.solved'], 'cheer', buttons)
+      this.pip.say([praise(), 'puzzle.solved'], 'cheer', [link('puzzle.next', `#/puzzle/${next}`, 'primary')])
       return
     }
     playSound('right')

@@ -4,7 +4,7 @@ import { homeScreen } from '../ui/home'
 import type { Screen } from '../ui/layout'
 import { lessonListScreen, lessonScreen } from '../ui/lessons'
 import { opponentListScreen, practiceScreen } from '../ui/practice'
-import { puzzleListScreen, puzzleScreen } from '../ui/puzzles'
+import { puzzleHomeScreen, puzzleScreen } from '../ui/puzzles'
 import { stopSpeaking } from '../ui/voice'
 
 function screenFor(hash: string): Screen {
@@ -17,7 +17,7 @@ function screenFor(hash: string): Screen {
     case 'play':
       return id ? practiceScreen(id) : opponentListScreen()
     case 'puzzles':
-      return puzzleListScreen()
+      return puzzleHomeScreen()
     case 'puzzle':
       return puzzleScreen(id)
     default:

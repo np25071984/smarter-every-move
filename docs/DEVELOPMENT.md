@@ -38,10 +38,10 @@ Two checks keep the core (`IMPLEMENTATION.md` §1) pure:
 ## Puzzles
 
 ```bash
-npx tsx scripts/findPuzzles.ts 7 20 > candidates.txt   # seed 7, 20 candidates; takes a few minutes
+npx tsx scripts/findPuzzles.ts 7 20 > candidates.txt   # seed 7, 20 candidates, about 10 seconds each
 ```
 
-It prints catalog entries with empty ids. Set each puzzle up on the board, keep the ones a child can read, give them the next ids and add them to `src/puzzles/catalog.ts`, easiest first; `npm test` then checks each one (`IMPLEMENTATION.md` §4).
+It prints catalog entries with empty ids, easiest first, skipping boards already in the catalog. Runs with different seeds can go in parallel, one per core; their joined output needs sorting again and its repeated boards removed. Set the puzzles up on the board, keep the ones a child can read, give them the next ids and add them to `src/puzzles/catalog.ts`; `npm test` then checks each one (`IMPLEMENTATION.md` §4).
 
 ## Pip's voice
 

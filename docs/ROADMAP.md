@@ -12,6 +12,5 @@ The remaining tasks of each milestone and their order. What each milestone is fo
 ## M2: Polish
 
 1. Lessons on simple tactics: the two-for-one shot, guarding the back row, and trading when ahead.
-2. Forty puzzles or more, in groups by difficulty, found with `scripts/findPuzzles.ts`.
-3. A second language, its generated lines, and a way to pick it.
-4. Tune the three levels from play tests: how often a child of each age wins against each.
+2. A second language, its generated lines, and a way to pick it.
+3. Tune the three levels from play tests: how often a child of each age wins against each.

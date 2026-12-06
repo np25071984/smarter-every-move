@@ -3,7 +3,7 @@
 import type { Position, Square } from '../chess/board'
 import { inCheck, type Move } from '../chess/moves'
 
-export type ChessOops = 'chess.oops.notYours' | 'oops.noMoves' | 'chess.oops.check'
+export type ChessOops = 'chess.oops.notYours' | 'chess.oops.notYours.black' | 'oops.noMoves' | 'chess.oops.check'
 
 export interface ChessTap {
   /** The piece now picked up, or null. */
@@ -25,7 +25,7 @@ export function tapChess(pos: Position, legal: readonly Move[], selected: Square
   }
   const piece = pos.board[sq]
   if (!piece) return { selected: null }
-  if (piece.side !== pos.turn) return selected === null ? { selected: null, oops: 'chess.oops.notYours' } : { selected: null }
+  if (piece.side !== pos.turn) return selected === null ? { selected: null, oops: pos.turn === 'white' ? 'chess.oops.notYours' : 'chess.oops.notYours.black' } : { selected: null }
   if (legal.some((m) => m.from === sq)) return { selected: sq }
   return { selected: null, oops: inCheck(pos) ? 'chess.oops.check' : 'oops.noMoves' }
 }

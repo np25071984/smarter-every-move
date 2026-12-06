@@ -39,6 +39,14 @@ h1 { margin: 0; font-size: 1.5rem; }
 .logo { font-size: 2.4rem; margin: 16px 0 0; color: var(--leaf-dark); }
 .subtitle { margin: 0 0 8px; font-size: 1.2rem; color: var(--leaf-dark); }
 .home > .cards { margin-top: 8px; }
+/* What the site is, for a parent, below the games: a quiet panel, flat where the child's cards stand out. */
+.parents { margin: 40px auto 8px; padding: 22px 26px; max-width: 700px; text-align: left; font-size: 1.1rem; line-height: 1.6; color: #3d4b3e; background: rgba(255, 255, 255, 0.55); border: 1px solid #dfe9d4; border-radius: var(--radius); }
+.parents h2 { margin: 0 0 10px; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--leaf); }
+.parents p { margin: 0 0 10px; }
+.parents .safe { margin: 16px 0 8px; font-weight: 700; color: var(--ink); }
+.parents ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 24px; margin: 0; padding: 0; list-style: none; }
+.parents li { position: relative; padding-left: 32px; }
+.parents li::before { content: '✓'; position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%; background: #e1efd4; color: var(--leaf-dark); font-size: 0.8rem; font-weight: 800; line-height: 22px; text-align: center; }
 
 /* Cards and rows */
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }

@@ -51,6 +51,9 @@ describe('Pip’s chess warning', () => {
     expect(warnMove(guarded, findMove(guarded, 'c1-e3'))?.lost).toBe(parseSquare('e3'))
     const block = fromFen('4r1k1/8/8/8/8/8/8/3BK3 w - - 0')
     expect(warnMove(block, findMove(block, 'd1-e2'))).toBeNull()
+    // The queen blocking on e2 is taken by the pawn on d3; the king taking back wins only a pawn for her.
+    const queen = fromFen('4r1k1/8/8/8/8/3p4/8/3QK3 w - - 0')
+    expect(warnMove(queen, findMove(queen, 'd1-e2'))?.lost).toBe(parseSquare('e2'))
   })
 
   it('keeps Help away from a move that lets a pawn through, though no capture shows it', () => {

@@ -31,5 +31,7 @@ export const PAWN_ADVANCE_VALUE = 4
 export const COACH_MARGIN = 80
 /** How far Pip looks ahead to suggest a move when the child asks for help. */
 export const HELP_DEPTH = 2
+/** Moves scoring this far below the best are cut short when Pip looks for help, which keeps Help quick. */
+export const HELP_WINDOW = 300
 /** Captures past the search depth are followed at most this many plies further. */
 export const CAPTURE_EXTENSION = 4

@@ -181,12 +181,20 @@ class ChessPlay {
     // The move stays on the board, unplayed, with the danger marked, until the child decides.
     this.board.show(after, { lastMove: move, danger: [warning.lost], threat: [warning.reply.from] })
     // en.test.ts checks every coached level has this line.
+    // Either button answers once: a second tap, on either, finds the question gone.
+    const before = this.pos
+    const answer = (then: () => void) => () => {
+      if (this.pos === before && version === this.version && this.moving) then()
+    }
     this.pip.say(`practice.careful.${this.level}` as LineKey, 'hmm', [
-      button('practice.moveAnyway', () => this.play(move, after), 'primary'),
-      button('practice.tryAnother', () => {
-        this.board.show(this.pos, { interactive: true, lastMove: this.lastReply })
-        this.yourTurn()
-      }),
+      button('practice.moveAnyway', answer(() => this.play(move, after)), 'primary'),
+      button(
+        'practice.tryAnother',
+        answer(() => {
+          this.board.show(this.pos, { interactive: true, lastMove: this.lastReply })
+          this.yourTurn()
+        }),
+      ),
     ])
   }
 

@@ -22,6 +22,9 @@ describe('Pip’s chess warning', () => {
     expect(warnMove(hanging, findMove(hanging, 'd1-d2'))).toBeNull()
     const trade = fromFen('3rk3/8/8/8/8/8/8/3RK3 w - - 0')
     expect(warnMove(trade, findMove(trade, 'd1xd8'))).toBeNull()
+    // Missing the free rook on a8, or leaving the pawn on h2 to the bishop, gives nothing new away.
+    const missed = fromFen('r3k3/8/8/8/8/8/1b5P/R3K3 w - - 0')
+    expect(warnMove(missed, findMove(missed, 'e1-d1'))).toBeNull()
     const start = startPosition()
     for (const move of legalMoves(start)) expect(warnMove(start, move), moveName(move)).toBeNull()
   })
@@ -39,6 +42,20 @@ describe('Pip’s chess help', () => {
     expect(reason(startPositionFen, 'e2-e4')).toBe('safe')
     // Qd1-d5 is taken by the pawn and wins nothing back.
     expect(reason('4k3/8/4p3/8/8/8/8/3QK3 w - - 0', 'd1-d5')).toBe('least')
+    // The knight on f3 may be taken by the bishop, and the pawn on g2 takes back.
+    expect(reason('4k3/8/8/8/8/8/1b4P1/1N2K3 w - - 0', 'b1-c3')).not.toBe('trade')
+    expect(reason('4k3/8/8/7b/8/8/6P1/4K1N1 w - - 0', 'g1-f3')).toBe('trade')
+    // Ng5 next to an old capture (…Nxe4) is no trade.
+    expect(reason('r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0', 'f3-g5')).not.toBe('trade')
+    // A knight promotion is no new queen.
+    expect(reason('4k3/1P6/8/8/8/8/8/K7 w - - 0', 'b7-b8=N')).not.toBe('promote')
+    // Blocking elsewhere rescues nothing: only the piece that was attacked is rescued by moving.
+    expect(reason('4k3/8/8/3p4/4N3/8/P7/4K3 w - - 0', 'a2-a3')).not.toBe('rescue')
+  })
+
+  it('suggests the move that loses least when every move loses something', () => {
+    // The knight on d3 checks the king and attacks the queen: the king must step away and the queen falls.
+    expect(suggestMove(fromFen('k7/8/8/8/8/3n4/1Q6/4K3 w - - 0'))?.reason).toBe('least')
   })
 
   it('suggests a move that keeps the queen', () => {

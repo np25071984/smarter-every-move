@@ -10,6 +10,7 @@ import { gameProgress, nextLevel, recordWin, type GameId } from '../progress/pro
 import { squareName, startPosition, type Position, type Square } from '../rules/board'
 import { addPosition, afterReply, currentPosition, gameOutcome, startGame, takeBack, type GameRecord } from '../rules/game'
 import { applyMove, type Move } from '../rules/moves'
+import { oneAnswer } from './answer'
 import { BoardView } from './board'
 import { h } from './dom'
 import { button, page, type Screen } from './layout'
@@ -174,12 +175,16 @@ class PracticeGame {
     // The move stays on the board, unplayed, with the danger marked, until the child decides.
     this.board.show(after, { lastMove: move, danger: warning.lost, threat: [warning.reply.from] })
     // en.test.ts checks every coached level has this line.
+    const answer = oneAnswer(() => version === this.version)
     this.pip.say(`practice.careful.${this.level}` as LineKey, 'hmm', [
-      button('practice.moveAnyway', () => this.play(move, after), 'primary'),
-      button('practice.tryAnother', () => {
-        this.board.show(this.pos, { interactive: true, lastMove: this.lastReply })
-        this.yourTurn()
-      }),
+      button('practice.moveAnyway', answer(() => this.play(move, after)), 'primary'),
+      button(
+        'practice.tryAnother',
+        answer(() => {
+          this.board.show(this.pos, { interactive: true, lastMove: this.lastReply })
+          this.yourTurn()
+        }),
+      ),
     ])
   }
 

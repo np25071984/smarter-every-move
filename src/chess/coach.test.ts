@@ -25,6 +25,16 @@ describe('Pip’s chess warning', () => {
     // Missing the free rook on a8, or leaving the pawn on h2 to the bishop, gives nothing new away.
     const missed = fromFen('r3k3/8/8/8/8/8/1b5P/R3K3 w - - 0')
     expect(warnMove(missed, findMove(missed, 'e1-d1'))).toBeNull()
+    // The rook on a1 is lost to the bishop on e5 already; Ng1-f3, traded for the other bishop and taken back by g2, adds nothing.
+    const hangs = fromFen('4k3/8/8/4b2b/8/8/6P1/R3K1N1 w - - 0')
+    expect(warnMove(hangs, findMove(hangs, 'g1-f3'))).toBeNull()
+  })
+
+  it('warns when a move takes the guard from a piece', () => {
+    // The pawn on c3 guards the knight on d4 from the rook on d8.
+    const guarded = fromFen('3rk3/8/8/8/3N4/2P5/8/4K3 w - - 0')
+    expect(warnMove(guarded, findMove(guarded, 'c3-c4'))?.lost).toBe(parseSquare('d4'))
+    expect(warnMove(guarded, findMove(guarded, 'e1-e2'))).toBeNull()
     const start = startPosition()
     for (const move of legalMoves(start)) expect(warnMove(start, move), moveName(move)).toBeNull()
   })
@@ -51,6 +61,8 @@ describe('Pip’s chess help', () => {
     expect(reason('4k3/1P6/8/8/8/8/8/K7 w - - 0', 'b7-b8=N')).not.toBe('promote')
     // Blocking elsewhere rescues nothing: only the piece that was attacked is rescued by moving.
     expect(reason('4k3/8/8/3p4/4N3/8/P7/4K3 w - - 0', 'a2-a3')).not.toBe('rescue')
+    // Stepping out of check is no rescue.
+    expect(reason('4r1k1/8/8/8/8/8/8/4K3 w - - 0', 'e1-d1')).not.toBe('rescue')
   })
 
   it('suggests the move that loses least when every move loses something', () => {

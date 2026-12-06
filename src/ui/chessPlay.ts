@@ -11,6 +11,7 @@ import { chooseMove } from '../chess/search'
 import { updateProgress } from '../app/storage'
 import { t, type LineKey, type TextKey } from '../i18n/text'
 import { changeGame, nextLevel, recordWin } from '../progress/progress'
+import { oneAnswer } from './answer'
 import { ChessBoardView, glyph } from './chessBoard'
 import { h } from './dom'
 import { button, page, type Screen } from './layout'
@@ -156,14 +157,26 @@ class ChessPlay {
   private childChose(moves: Move[]): void {
     if (moves.length === 1) return void this.childMoved(moves[0]!)
     this.board.setInteractive(false)
+    // A piece picked, the move animates; Cancel then must not hand the board back.
+    const answer = oneAnswer()
     const choice = (kind: Kind) => {
       const move = moves.find((m) => m.promotion === kind)!
-      return h('button', { class: 'btn promote', type: 'button', onclick: () => void this.childMoved(move) }, h('span', { class: 'glyph', 'aria-hidden': 'true' }, glyph(kind)), ' ', t(`chess.piece.${kind}` as TextKey))
+      return h(
+        'button',
+        { class: 'btn promote', type: 'button', onclick: answer(() => void this.childMoved(move)) },
+        h('span', { class: 'glyph', 'aria-hidden': 'true' }, glyph(kind)),
+        ' ',
+        t(`chess.piece.${kind}` as TextKey),
+      )
     }
-    const cancel = button('chess.promote.cancel', () => {
-      this.board.show(this.pos, { interactive: true, lastMove: this.lastReply })
-      this.yourTurn()
-    }, 'quiet')
+    const cancel = button(
+      'chess.promote.cancel',
+      answer(() => {
+        this.board.show(this.pos, { interactive: true, lastMove: this.lastReply })
+        this.yourTurn()
+      }),
+      'quiet',
+    )
     this.pip.say('chess.promote', 'happy', [choice('queen'), choice('rook'), choice('bishop'), choice('knight'), cancel])
   }
 
@@ -181,11 +194,7 @@ class ChessPlay {
     // The move stays on the board, unplayed, with the danger marked, until the child decides.
     this.board.show(after, { lastMove: move, danger: [warning.lost], threat: [warning.reply.from] })
     // en.test.ts checks every coached level has this line.
-    // Either button answers once: a second tap, on either, finds the question gone.
-    const before = this.pos
-    const answer = (then: () => void) => () => {
-      if (this.pos === before && version === this.version && this.moving) then()
-    }
+    const answer = oneAnswer(() => version === this.version)
     this.pip.say(`practice.careful.${this.level}` as LineKey, 'hmm', [
       button('practice.moveAnyway', answer(() => this.play(move, after)), 'primary'),
       button(

@@ -26,6 +26,11 @@ export class BoardView {
   private interactive = false
   private highlight: Square[] = []
   private glow: Square[] = []
+  /** The pieces that can capture, lit after a tap on another piece; gone at the next tap. */
+  private capturers: Square[] = []
+  /** True when the board is turned round, so light's side is at the bottom. */
+  private flipped = false
+  private readonly layer: SVGGElement
   private danger: readonly Square[] = []
   private threat: readonly Square[] = []
   private lastMove: Move | null = null
@@ -42,7 +47,16 @@ export class BoardView {
     }
     this.marks = svg('g', { class: 'marks' })
     this.pieces = svg('g', { class: 'pieces' })
-    this.element.append(squares, this.marks, this.pieces)
+    this.layer = svg('g')
+    this.layer.append(squares, this.marks, this.pieces)
+    this.element.append(this.layer)
+  }
+
+  /** Turns the board round, for a child playing light; the pieces stay upright. Call before `show`. */
+  setFlipped(flipped: boolean): void {
+    this.flipped = flipped
+    if (flipped) this.layer.setAttribute('transform', 'rotate(180 4 4)')
+    else this.layer.removeAttribute('transform')
   }
 
   /** Shows a position. `interactive` lets the side to move be played by taps. */
@@ -59,7 +73,11 @@ export class BoardView {
     this.lastMove = opts.lastMove ?? null
     this.danger = opts.danger ?? []
     this.threat = opts.threat ?? []
-    if (!opts.keepSelection) this.selection = NO_SELECTION
+    // A kept selection keeps its capture glow: the reply's position is the one `prepare` gave the taps.
+    if (!opts.keepSelection) {
+      this.selection = NO_SELECTION
+      this.capturers = []
+    }
     this.drawPieces()
     this.drawMarks()
   }
@@ -96,6 +114,7 @@ export class BoardView {
     this.lastMove = null
     this.danger = []
     this.threat = []
+    this.capturers = []
     this.drawMarks()
     const piece = this.pieces.querySelector<SVGGElement>(`[data-square="${move.from}"]`)
     if (!piece) return
@@ -105,7 +124,7 @@ export class BoardView {
     piece.style.pointerEvents = 'none'
     this.pieces.append(piece)
     for (const [i, sq] of move.path.entries()) {
-      piece.style.transform = place(sq)
+      piece.style.transform = this.place(sq)
       await wait(STEP_MS)
       const captured = move.captures[i]
       // Each jump takes its piece off as it lands, with a pop.
@@ -125,6 +144,7 @@ export class BoardView {
     if (!this.interactive || !this.pos || !isPlayable(sq)) return
     const result = tapSquare(this.pos, this.legal, this.selection, sq)
     this.selection = result.selection
+    this.capturers = result.capturers ?? []
     this.drawMarks()
     if (result.oops) this.options.onOops?.(result.oops)
     if (result.move) this.options.onMove(result.move)
@@ -135,7 +155,7 @@ export class BoardView {
     this.pos?.board.forEach((p, sq) => {
       if (!p) return
       const g = svg('g', { class: `piece ${p.side}${p.king ? ' king' : ''}`, 'data-square': sq })
-      g.style.transform = place(sq)
+      g.style.transform = this.place(sq)
       g.append(svg('circle', { r: 0.4, class: 'rim' }), svg('circle', { r: 0.31, class: 'face' }))
       if (p.king) g.append(svg('path', { class: 'crown', d: 'M-0.2 0.1 L-0.22 -0.12 L-0.1 0 L0 -0.16 L0.1 0 L0.22 -0.12 L0.2 0.1 Z' }))
       g.addEventListener('pointerdown', () => this.tap(sq))
@@ -150,6 +170,7 @@ export class BoardView {
     // With pieces to glow, the squares shine once and fade, then the pieces take over.
     for (const sq of this.highlight) square(sq, this.glow.length > 0 ? 'shine brief' : 'shine')
     for (const sq of this.glow) this.marks.append(svg('circle', { cx: colOf(sq) + 0.5, cy: rowOf(sq) + 0.5, r: 0.48, class: 'halo' }))
+    for (const sq of this.capturers) this.marks.append(svg('circle', { cx: colOf(sq) + 0.5, cy: rowOf(sq) + 0.5, r: 0.48, class: 'halo now' }))
     for (const sq of this.danger) square(sq, 'danger')
     for (const sq of this.threat) square(sq, 'threat')
     const sel = this.selection
@@ -161,7 +182,9 @@ export class BoardView {
       this.marks.append(dot)
     }
   }
-}
 
-/** The CSS transform that puts a piece on a square; in an SVG, CSS pixels are viewBox units. */
-const place = (sq: Square): string => `translate(${colOf(sq) + 0.5}px, ${rowOf(sq) + 0.5}px)`
+  /** The CSS transform that puts a piece on a square; in an SVG, CSS pixels are viewBox units. On a turned board the piece turns back, so a crown stays upright. */
+  private place(sq: Square): string {
+    return `translate(${colOf(sq) + 0.5}px, ${rowOf(sq) + 0.5}px)${this.flipped ? ' rotate(180deg)' : ''}`
+  }
+}

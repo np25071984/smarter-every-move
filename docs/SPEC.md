@@ -4,10 +4,10 @@ What the site does, game by game and screen by screen. Why it exists and who it 
 
 ## 1. The rules
 English checkers (draughts), the variant with the simplest rules:
-* An 8×8 board. Each side has 12 men on the dark squares of the three rows nearest it. Dark moves first; the child plays dark.
+* An 8×8 board. Each side has 12 men on the dark squares of the three rows nearest it. Dark moves first. The child plays dark in lessons and puzzles, and a side picked at random for each practice game (§3).
 * A man moves one square diagonally forward, to an empty square.
 * A man captures by jumping over an enemy piece diagonally forward to the empty square behind it. The captured piece leaves the board.
-* **Capturing is compulsory.** With more than one capture, the player picks any one. A capture jumps on while it can, and may change direction.
+* **Capturing is compulsory.** With more than one capture, the player picks any one. A tap on a piece that can't move while a capture is on lights up every piece that can capture. A capture jumps on while it can, and may change direction.
 * A man that reaches the far row becomes a king. A man crowned during a capture stops there.
 * A king moves and captures one square diagonally in any direction.
 * A player who can't move, having no pieces or all of them blocked, loses.
@@ -24,7 +24,7 @@ The child plays a whole game against one of three of Pip's friends, each a level
 * **Curious Fox** looks at its own move only too, and picks a worse one a little less often. The child plays against it alone.
 * **Wise Owl** looks several moves ahead and seldom picks a worse move: a match for capable children and their parents. Against Owl a move can't be taken back, as in a game with a person.
 
-Every level sees what each move gives away at once, so its mistakes look like a person's, not like random moves. Its worse moves are chosen more often the closer they are to its best (`IMPLEMENTATION.md` §3). The child can pick their next move while the opponent's move is still playing, and it is played as soon as that ends. After a long stretch with nothing captured and no man moved, half way to the draw, Pip offers to call the game a draw. The child can take back moves, except against Wise Owl. A win is counted for that friend, and Pip suggests the next one.
+Each game gives the child dark or light at random, with their pieces at the bottom of the board, and Pip says which. With light, the opponent moves first. Every level sees what each move gives away at once, so its mistakes look like a person's, not like random moves. Its worse moves are chosen more often the closer they are to its best (`IMPLEMENTATION.md` §3). The child can pick their next move while the opponent's move is still playing, and it is played as soon as that ends. After a long stretch with nothing captured and no man moved, half way to the draw, Pip offers to call the game a draw. The child can take back moves, except against Wise Owl. A win is counted for that friend, and Pip suggests the next one.
 
 ## 4. Puzzles
 A puzzle is a position with a goal: win the game, or win more pieces than lost, in a set number of the child's moves. Pip answers each right move with the reply the position forces. A wrong move is shown, then taken back to try again. On the last move, any move that reaches the goal counts. Every puzzle has one first move that works. Puzzles come easiest first. The checkers home offers one puzzle of the day, the first not yet solved on that device. Once it is solved, the same card leads to more puzzles, which never run out, until the next day brings a new one. The card counts the puzzles solved, with no total.

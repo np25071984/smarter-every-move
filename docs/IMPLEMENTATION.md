@@ -33,7 +33,7 @@ flowchart LR
 
 ## 2. The board
 
-- A square is `row * 8 + col`, row 0 at the top. Only squares where `row + col` is odd are played on. The child's side, dark, starts at the bottom and moves towards row 0.
+- A square is `row * 8 + col`, row 0 at the top. Only squares where `row + col` is odd are played on. Dark starts at the bottom and moves towards row 0. For a child playing light, `BoardView.setFlipped` turns the drawing round and each piece back upright; squares and moves keep their numbers.
 - Squares are named as in chess: files a–h left to right, ranks 1–8 bottom to top, so a1 is dark's bottom-left square. A move is written `c3-d4`, or `c3xe5xc7` for a capture, with every landing square (`moveName`, `findMove`).
 - Lessons and puzzles write positions as diagrams: eight strings of eight characters, top row first, `.` empty, `d`/`D` a dark man/king, `l`/`L` a light man/king. `fromDiagram` refuses a piece on a light square and a man on its own crowning row, so a wrong diagram fails its test.
 - `Position.quiet` counts plies with no capture and no man moved, for the draw (`DRAW_QUIET_PLIES`).

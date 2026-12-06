@@ -7,8 +7,8 @@ import { chooseMove } from '../ai/search'
 import { loadProgress, updateProgress } from '../app/storage'
 import { t, type LineKey, type TextKey } from '../i18n/text'
 import { gameProgress, nextLevel, recordWin, suggestedLevel, type GameId } from '../progress/progress'
-import { squareName, startPosition, type Position, type Square } from '../rules/board'
-import { addPosition, afterReply, currentPosition, gameOutcome, startGame, takeBack, type GameRecord } from '../rules/game'
+import { squareName, startPosition, type Position, type Side, type Square } from '../rules/board'
+import { addPosition, afterReply, currentPosition, gameOutcome, opponentOpened, pickSide, startGame, takeBack, type GameRecord } from '../rules/game'
 import { applyMove, type Move } from '../rules/moves'
 import { oneAnswer } from './answer'
 import { BoardView } from './board'
@@ -19,6 +19,8 @@ import { playSound } from './sounds'
 
 /** How long the AI seems to think, so the child sees its move coming. */
 const THINK_MS = 300
+/** How long the opponent waits before opening a game, so the child sees the board first. */
+const FIRST_MOVE_MS = 1200
 /** How long the child's turn lasts before the Help button starts to glow. */
 const HELP_GLOW_MS = 10_000
 
@@ -56,6 +58,8 @@ export function practiceScreen(id: string): Screen {
 class PracticeGame {
   readonly screen: Screen
   private game: GameRecord = startGame(startPosition())
+  /** The child's side, picked at random for each game; dark moves first. */
+  private side: Side = 'dark'
   /** A move the child made while the opponent's was still playing, to play once it ends. */
   private queued: Move | null = null
   /** True while the opponent's move is on its way, from the child's move to the end of the animation. */
@@ -92,20 +96,20 @@ class PracticeGame {
 
   private buttons(): HTMLElement[] {
     const undo = button('practice.undo', () => this.takeBack(), 'quiet')
-    undo.disabled = this.game.turns.length === 0 || this.pos.turn !== 'dark'
+    undo.disabled = this.game.turns.length === 0 || this.pos.turn !== this.side
     // Wise Owl plays for real: no take-backs.
     const buttons = [...(levelById(this.level).takeBack ? [undo] : []), button('practice.newGame', () => this.newGame(), 'quiet')]
-    if (levelById(this.level).coach && this.pos.turn === 'dark' && !this.over) {
+    if (levelById(this.level).coach && this.pos.turn === this.side && !this.over) {
       buttons.unshift(button('practice.help', () => this.help(), `help${this.helpGlows ? ' glow' : ''}`))
     }
     return buttons
   }
 
   /** Starts the child's turn: Pip says so, and Help glows if the child takes a while. */
-  private yourTurn(): void {
+  private yourTurn(line: LineKey = 'practice.yourTurn'): void {
     this.helpGlows = false
     this.moving = false
-    this.pip.say('practice.yourTurn', 'happy', this.buttons())
+    this.pip.say(line, 'happy', this.buttons())
     this.startGlow()
   }
 
@@ -136,12 +140,22 @@ class PracticeGame {
     this.version++
     window.clearTimeout(this.timer)
     this.game = startGame(startPosition())
+    this.side = pickSide(this.rng())
     this.lastReply = null
     this.queued = null
     this.replying = false
+    this.moving = false
     this.over = false
-    this.board.show(this.pos, { interactive: true })
-    this.yourTurn()
+    window.clearTimeout(this.glowTimer)
+    this.board.setFlipped(this.side === 'light')
+    if (this.side === 'dark') {
+      this.board.show(this.pos, { interactive: true })
+      return this.yourTurn('practice.youFirst')
+    }
+    // Light: the opponent opens. Help and Take back stay off until the child's turn.
+    this.board.show(this.pos)
+    this.pip.say(`practice.thinking.${this.level}`, 'hmm', this.buttons())
+    this.timer = window.setTimeout(() => void this.aiMove(), FIRST_MOVE_MS)
   }
 
   private takeBack(): void {
@@ -165,7 +179,7 @@ class PracticeGame {
   }
 
   private async childMoved(move: Move): Promise<void> {
-    if (this.over || this.pos.turn !== 'dark' || this.moving) return
+    if (this.over || this.pos.turn !== this.side || this.moving) return
     this.moving = true
     window.clearTimeout(this.glowTimer)
     const version = this.version
@@ -225,7 +239,8 @@ class PracticeGame {
     const step = afterReply(this.game, queued !== null)
     if (step === 'offerDraw') return this.offerDraw(queued)
     if (step === 'playQueued' && queued) return void this.childMoved(queued)
-    this.yourTurn()
+    // After the opponent's opening move, Pip says why the child didn't start.
+    this.yourTurn(opponentOpened(this.game) ? 'practice.lightFirst' : 'practice.yourTurn')
   }
 
   /** After a long stretch with nothing captured, Pip offers to end the game as a draw; a move picked early waits for the answer. */
@@ -259,7 +274,7 @@ class PracticeGame {
     this.board.setInteractive(false)
     const again = button('practice.newGame', () => this.newGame(), 'primary')
     const other = h('a', { class: 'btn', href: '#/checkers/play' }, t('practice.otherOpponent'))
-    if (result.winner === 'dark') {
+    if (result.winner === this.side) {
       updateProgress((p) => recordWin(p, this.level))
       const next = nextLevel(this.level)
       playSound('win')

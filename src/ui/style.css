@@ -122,6 +122,7 @@ h1 { margin: 0; font-size: 1.5rem; }
 .board .dark { fill: var(--square-dark); cursor: pointer; }
 .board .marks { pointer-events: none; }
 .board .halo { fill: var(--sun); opacity: 0; animation: halo 1.2s ease-in-out 1.6s infinite alternate; }
+.board .halo.now { animation-delay: 0s; }
 @keyframes halo { from { opacity: 0.2; } to { opacity: 0.95; } }
 .board .shine.brief { animation: shine-once 1.6s ease-in-out forwards; }
 @keyframes shine-once { 0% { opacity: 0.35; } 40% { opacity: 0.85; } 100% { opacity: 0; } }

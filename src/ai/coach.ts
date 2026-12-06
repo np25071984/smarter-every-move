@@ -1,5 +1,5 @@
 // Pip watching the child's moves against a coached level: warns before a move that gives a piece away,
-// and suggests a move with its reason when asked (docs/VISION.md §4.3).
+// and suggests a move with its reason when asked (docs/SPEC.md §3).
 
 import { crownRow, rowOf, type Position, type Square } from '../rules/board'
 import { applyMove, destination, mustCapture, sameMove, type Move } from '../rules/moves'

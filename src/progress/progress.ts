@@ -1,4 +1,4 @@
-// What a child has done, kept in the browser (docs/VISION.md §4.5). Pure: the app reads and writes the stored text.
+// What a child has done, kept in the browser (docs/SPEC.md §5). Pure: the app reads and writes the stored text.
 
 import { LEVELS, type LevelId } from '../ai/levels'
 

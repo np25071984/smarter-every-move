@@ -1,4 +1,4 @@
-// Practice games against the AI's levels (docs/VISION.md §4.3).
+// Practice games against the AI's levels (docs/SPEC.md §3).
 
 import { levelById, LEVELS, type LevelId } from '../ai/levels'
 import { seededRng, type Rng } from '../ai/rng'

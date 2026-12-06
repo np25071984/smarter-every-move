@@ -1,4 +1,4 @@
-// The sound switches, kept in the browser beside the progress (docs/VISION.md §4.8).
+// The sound switches, kept in the browser beside the progress (docs/SPEC.md §8).
 
 export interface Settings {
   /** The board's sounds. */

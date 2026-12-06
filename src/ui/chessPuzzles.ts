@@ -1,4 +1,4 @@
-// The chess puzzle of the day and a chess puzzle being solved (docs/VISION.md §4.9).
+// The chess puzzle of the day and a chess puzzle being solved (docs/SPEC.md §9).
 
 import { updateProgress } from '../app/storage'
 import { chessChildMoves, chessPuzzleById, chessSolutionLine, CHESS_PUZZLES, judgeChessMove, type ChessPuzzle } from '../chess/puzzles'

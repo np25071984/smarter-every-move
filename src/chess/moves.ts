@@ -1,4 +1,4 @@
-// Chess: move generation, applying a move and the game's result (docs/VISION.md §4.9).
+// Chess: move generation, applying a move and the game's result (docs/SPEC.md §9).
 
 import { backRow, colOf, forward, isLightSquare, onBoard, opponent, rowOf, squareAt, squareName, type Kind, type Piece, type Position, type Side, type Square } from './board'
 

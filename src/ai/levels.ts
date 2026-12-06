@@ -1,4 +1,4 @@
-// The practice opponents (docs/VISION.md §4.3). Every number that sets how well the AI plays lives here.
+// The practice opponents (docs/SPEC.md §3). Every number that sets how well the AI plays lives here.
 
 export type LevelId = 'sloth' | 'fox' | 'owl'
 

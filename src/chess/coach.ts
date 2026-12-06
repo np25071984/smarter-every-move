@@ -1,5 +1,5 @@
 // Pip watching the child's chess moves against a coached level: warns before a move that gives a piece
-// away, and suggests a move with its reason when asked (docs/VISION.md §4.9).
+// away, and suggests a move with its reason when asked (docs/SPEC.md §9).
 
 import { backRow, opponent, rowOf, type Position, type Square } from './board'
 import { COACH_MARGIN, HELP_DEPTH, HELP_WINDOW, PIECE_VALUES } from './levels'

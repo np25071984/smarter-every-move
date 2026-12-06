@@ -1,4 +1,4 @@
-// The chess opponents (docs/VISION.md §4.9). Every number that sets how well the chess AI plays lives here.
+// The chess opponents (docs/SPEC.md §9). Every number that sets how well the chess AI plays lives here.
 
 import type { LevelId } from '../ai/levels'
 import type { Kind } from './board'

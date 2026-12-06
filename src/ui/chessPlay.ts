@@ -1,4 +1,4 @@
-// A chess game against one of Pip's friends (docs/VISION.md §4.9).
+// A chess game against one of Pip's friends (docs/SPEC.md §9).
 
 import type { LevelId } from '../ai/levels'
 import { seededRng, type Rng } from '../ai/rng'

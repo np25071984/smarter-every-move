@@ -1,4 +1,4 @@
-// The lesson list and the lesson player (docs/VISION.md §4.2).
+// The lesson list and the lesson player (docs/SPEC.md §2).
 
 import { loadProgress, updateProgress } from '../app/storage'
 import { t } from '../i18n/text'

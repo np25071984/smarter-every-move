@@ -1,4 +1,4 @@
-// The puzzle of the day and a puzzle being solved (docs/VISION.md §4.4).
+// The puzzle of the day and a puzzle being solved (docs/SPEC.md §4).
 
 import { updateProgress } from '../app/storage'
 import { isLineKey, t, type LineKey } from '../i18n/text'

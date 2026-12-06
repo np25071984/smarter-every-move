@@ -1,4 +1,4 @@
-// The chess lesson player (docs/VISION.md §4.9); the list is the one both games share (`lessons.ts`).
+// The chess lesson player (docs/SPEC.md §9); the list is the one both games share (`lessons.ts`).
 
 import { updateProgress } from '../app/storage'
 import { fromFen, parseSquare } from '../chess/board'

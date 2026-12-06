@@ -1,4 +1,4 @@
-// Chess puzzles: a position, a goal and the line that reaches it (docs/VISION.md §4.9).
+// Chess puzzles: a position, a goal and the line that reaches it (docs/SPEC.md §9).
 
 import { fromFen, type Position } from './board'
 import { PIECE_VALUES } from './levels'

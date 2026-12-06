@@ -26,6 +26,7 @@ flowchart LR
   storage --> progress
 ```
 
+- The site is static: TypeScript built with Vite, the board drawn as SVG, and no server, so any static host serves it.
 - The core imports nothing from `src/ui` or `src/app` and touches no page, storage, clock or timer; randomness comes from the generator passed in (`DEVELOPMENT.md`, "Core purity").
 - Every number that tunes the AI is a named constant in `src/ai/levels.ts`, or `src/chess/levels.ts` for chess. Numbers that only pace the screen, such as how long a step of a move takes, stay beside their code.
 
@@ -106,7 +107,7 @@ flowchart LR
 ## 8. Chess
 
 - `src/chess/` holds the chess rules, pure like the checkers core and with its own types; the two games share no rules code. White, the child's side, starts at the bottom, so a square is `row * 8 + col` with row 0 as rank 8, as in checkers.
-- `legalMoves` generates each piece's moves, then drops those that leave the mover's king attacked. Castling checks the king's start, path and landing square separately (`VISION.md` §4.9).
+- `legalMoves` generates each piece's moves, then drops those that leave the mover's king attacked. Castling checks the king's start, path and landing square separately (`SPEC.md` §9).
 - `moves.test.ts` counts every move sequence from the standard test positions (perft) against the published numbers, which catches errors in castling, en passant and promotion that single cases miss.
 - Positions are written as FEN in tests; the move-number field is not kept.
 - The chess AI (`src/chess/search.ts`) scores moves like the checkers one, with the same weighted draw, and its numbers live in `src/chess/levels.ts`. Past the depth it searches captures and every reply to a check, so a mate at the edge is still seen. It checks a move's legality only when it reaches it, and `chooseMove` gives a move far below the best only a bound, since the draw never picks it; without both, a depth-2 move took seconds.

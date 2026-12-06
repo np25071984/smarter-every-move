@@ -1,4 +1,4 @@
-// The home page, where the child picks a game, and each game's own home (docs/VISION.md §4.9).
+// The home page, where the child picks a game, and each game's own home (docs/SPEC.md §9).
 
 import { loadProgress } from '../app/storage'
 import { t, type LineKey } from '../i18n/text'

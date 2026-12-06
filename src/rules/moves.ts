@@ -1,4 +1,4 @@
-// English draughts: move generation, applying a move and the game's result (docs/VISION.md §4.1).
+// English draughts: move generation, applying a move and the game's result (docs/SPEC.md §1).
 
 import { colOf, crownRow, forward, onBoard, opponent, parseSquare, rowOf, squareAt, squareName, type Piece, type Position, type Side, type Square } from './board'
 

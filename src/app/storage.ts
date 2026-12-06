@@ -1,4 +1,4 @@
-// Keeps progress and settings in localStorage on this device; nothing leaves the browser (docs/VISION.md §4.5).
+// Keeps progress and settings in localStorage on this device; nothing leaves the browser (docs/SPEC.md §5).
 
 import { parseProgress, serializeProgress, type Progress } from '../progress/progress'
 import { parseSettings, type Settings } from '../progress/settings'

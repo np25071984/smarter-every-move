@@ -1,4 +1,4 @@
-// Lessons: Pip's steps, and the goals that check a child's move (docs/VISION.md §4.2).
+// Lessons: Pip's steps, and the goals that check a child's move (docs/SPEC.md §2).
 
 import type { LineKey, TextKey } from '../i18n/en'
 import { parseSquare, type Position } from '../rules/board'

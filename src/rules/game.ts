@@ -1,4 +1,4 @@
-// A game's record: every position so far, for the draw by repetition and for taking a move back (docs/VISION.md §4.1, §4.3).
+// A game's record: every position so far, for the draw by repetition and for taking a move back (docs/SPEC.md §1, §3).
 
 import type { Position } from './board'
 import { drawOfferDue, outcome, type Outcome } from './moves'

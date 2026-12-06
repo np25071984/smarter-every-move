@@ -1,4 +1,4 @@
-// Puzzles: a position, a goal and the line that reaches it (docs/VISION.md §4.4).
+// Puzzles: a position, a goal and the line that reaches it (docs/SPEC.md §4).
 
 import { countPieces, fromDiagram, type Position } from '../rules/board'
 import { applyMove, findMove, mustCapture, outcome, sameMove, type Move } from '../rules/moves'

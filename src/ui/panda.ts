@@ -1,4 +1,4 @@
-// Pip the panda and the speech bubble beside it (docs/VISION.md §4.6).
+// Pip the panda and the speech bubble beside it (docs/SPEC.md §6).
 
 import { line, t, type LineKey } from '../i18n/text'
 import { h, svg } from './dom'

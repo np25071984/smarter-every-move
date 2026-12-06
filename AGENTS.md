@@ -19,7 +19,7 @@ Smarter Every Move is a free, open-source website where Pip the panda teaches ch
 **Citations.** Documents cite each other by section number: `SPEC.md` §2, `IMPLEMENTATION.md` §3. Name the document before the number unless the citation points into the same file. Never renumber a section: a deleted one leaves a gap.
 
 **One fact, one home.** Each kind of content lives in one document, and every other document points to it by section number instead of restating it. A document is created when its first content appears:
-- `docs/VISION.md`: what the site is, who it is for, its principles, and open questions. No code, data structures, task lists or progress.
+- `docs/VISION.md`: what the site is, who it is for, and its principles. No code, data structures, task lists or progress.
 - `docs/SPEC.md`: the rules each game teaches, and how lessons, practice, puzzles, progress, Pip and sound behave. No code, data structures, task lists or progress.
 - `docs/IMPLEMENTATION.md`: how the site is built: the rules engine, the AI, lessons and puzzles, the board on screen, the texts, and sound and voice. A sentence goes in only if someone changing the code would get it wrong without it. Name a file or function only as a pointer.
 - `docs/ROADMAP.md`: the milestones, what each is for, and their remaining tasks in order, without arguing scope.
@@ -31,7 +31,7 @@ Smarter Every Move is a free, open-source website where Pip the panda teaches ch
 
 When `VISION.md` or `SPEC.md` changes a position, scan the other documents for restatements of the old position and fix each one or replace it with a pointer.
 
-**Document what exists.** When a feature or section is removed, delete its text: no "(removed)" stub, no history, no placeholder kept for a section number. Describe a changed decision as it stands today. Something that does not exist appears only as a plan (`ROADMAP.md`, `VISION.md` §7) or as much motivation as an existing feature needs.
+**Document what exists.** When a feature or section is removed, delete its text: no "(removed)" stub, no history, no placeholder kept for a section number. Describe a changed decision as it stands today. Something that does not exist appears only as a plan (`ROADMAP.md`) or as much motivation as an existing feature needs.
 
 **Draw instead of describe.** A flow, sequence, state machine or set of relations is a Mermaid diagram, followed by a few lines for what it cannot show: invariants and traps.
 

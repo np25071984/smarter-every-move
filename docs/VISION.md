@@ -6,7 +6,7 @@ Smarter Every Move is a **free, open-source website where a child who is new to 
 
 It is a runway for beginners: the first ideas of a game and the first practice, enough to enjoy a game with a person. A child who outgrows it moves on to a club, a book or a stronger site.
 
-It is made for a parent who can't play right now: the child gets something worth doing alone, and the parent gets time to finish their work. It never stands in for playing together. It is built first for one family's children and tested with them (§7).
+It is made for a parent who can't play right now: the child gets something worth doing alone, and the parent gets time to finish their work. It never stands in for playing together. It is built first for one family's children and tested with them.
 
 Its wedge:
 1. **Learning by doing.** Every rule is taught by making a move on the board, and Pip checks the move (`SPEC.md` §2).
@@ -19,7 +19,7 @@ Checkers is the first game and chess the second (`SPEC.md` §9).
 ### 1.1 What it is not
 * **Not a school for strong players.** It teaches the rules and first ideas, with no opening theory or ratings. The AI exists to be beaten by children who are learning.
 * **Not a replacement for playing together.** It fills the time a parent is busy.
-* **Not an online platform, for now.** No accounts, score boards, chat or games between players (§7).
+* **Not an online platform, for now.** No accounts, score boards, chat or games between players.
 * **Not a copy.** Lessons, puzzles, art and text are the project's own; nothing is taken from another site, book or game.
 
 ---
@@ -45,10 +45,3 @@ Beginners at the game, on a tablet, phone or computer, mostly alone while a pare
 
 ### 3.2 Parents and teachers
 A parent who wants a safe, ad-free way to give a child something worthwhile to do alone, and who may host the site themselves. A teacher may open it for a class.
-
----
-
-## 7. Open Questions & Future Ideas (not committed)
-* **Other games.** The site may later teach games beyond checkers and chess. Nothing is built for them now.
-* **Publishing.** The site is public and open to search engines while it is tested with the children it was built for. It is announced once that testing is done, and only if no existing site serves the same purpose with the same values.
-* **The name.** The repository folder's name is not final. Search for products and trademarks named "Smarter Every Move" before release.

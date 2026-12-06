@@ -23,6 +23,8 @@ describe('the chess lessons', () => {
       lesson.steps.forEach((step, i) => {
         const pos = fromFen(chessBoardAt(lesson, i))
         for (const sq of step.highlight ?? []) expect(() => parseSquare(sq)).not.toThrow()
+        // A glow points at the child's own pieces.
+        for (const sq of step.glow ?? []) expect(pos.board[parseSquare(sq)]?.side, `step ${i + 1}, ${sq}`).toBe('white')
         // The side that just moved can't have left its king in check.
         expect(inCheck({ ...pos, turn: opponent(pos.turn) }), `step ${i + 1}`).toBe(false)
         if (!step.task) return

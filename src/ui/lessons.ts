@@ -3,7 +3,7 @@
 import { loadProgress, updateProgress } from '../app/storage'
 import { t } from '../i18n/text'
 import { LESSONS, lessonById } from '../lessons/catalog'
-import { boardAt, goalReached, touchReached, type Lesson } from '../lessons/lessons'
+import { afterStep, boardAt, goalReached, touchReached, type Lesson } from '../lessons/lessons'
 import type { TextKey } from '../i18n/en'
 import { completeLesson, firstNotDone, gameProgress, type GameId } from '../progress/progress'
 import { fromDiagram, type Square } from '../rules/board'
@@ -163,7 +163,7 @@ class LessonPlayer {
   }
 
   private get isLast(): boolean {
-    return this.step === this.lesson.steps.length - 1
+    return afterStep(this.step, this.lesson.steps.length) === 'done'
   }
 
   /** A step answered: Pip cheers and offers Next, or, on the last step, the lesson is done at once. */

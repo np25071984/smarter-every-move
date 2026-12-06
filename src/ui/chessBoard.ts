@@ -30,6 +30,7 @@ export class ChessBoardView {
   private selected: Square | null = null
   private interactive = false
   private highlight: Square[] = []
+  private glow: Square[] = []
   private danger: Square[] = []
   private threat: Square[] = []
   private lastMove: Move | null = null
@@ -72,12 +73,13 @@ export class ChessBoardView {
   /** `danger` marks the child's piece at risk, `threat` the piece that would take it. */
   show(
     pos: Position,
-    opts: { interactive?: boolean; highlight?: readonly Square[]; lastMove?: Move | null; keepSelection?: boolean; danger?: readonly Square[]; threat?: readonly Square[] } = {},
+    opts: { interactive?: boolean; highlight?: readonly Square[]; glow?: readonly Square[]; lastMove?: Move | null; keepSelection?: boolean; danger?: readonly Square[]; threat?: readonly Square[] } = {},
   ): void {
     this.pos = pos
     this.legal = legalMoves(pos)
     this.interactive = opts.interactive ?? false
     this.highlight = [...(opts.highlight ?? [])]
+    this.glow = [...(opts.glow ?? [])]
     this.lastMove = opts.lastMove ?? null
     this.danger = [...(opts.danger ?? [])]
     this.threat = [...(opts.threat ?? [])]
@@ -110,6 +112,7 @@ export class ChessBoardView {
   async animate(move: Move): Promise<void> {
     if (!this.interactive) this.selected = null
     this.highlight = []
+    this.glow = []
     this.lastMove = null
     this.danger = []
     this.threat = []
@@ -160,7 +163,9 @@ export class ChessBoardView {
     this.marks.replaceChildren()
     const square = (sq: Square, cls: string) => this.marks.append(svg('rect', { x: colOf(sq), y: rowOf(sq), width: 1, height: 1, class: cls }))
     if (this.lastMove) for (const sq of [this.lastMove.from, this.lastMove.to]) square(sq, 'last')
-    for (const sq of this.highlight) square(sq, 'shine')
+    // With pieces to glow, the squares shine once and fade, then the pieces take over.
+    for (const sq of this.highlight) square(sq, this.glow.length > 0 ? 'shine brief' : 'shine')
+    for (const sq of this.glow) this.marks.append(svg('circle', { cx: colOf(sq) + 0.5, cy: rowOf(sq) + 0.5, r: 0.48, class: 'halo' }))
     for (const sq of this.danger) square(sq, 'danger')
     for (const sq of this.threat) square(sq, 'threat')
     // A king in check glows red, so the child sees why only some moves are allowed.

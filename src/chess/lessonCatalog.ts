@@ -11,7 +11,7 @@ export const CHESS_LESSONS: readonly ChessLesson[] = [
       { text: 'chess.lesson.board.1', board: START_FEN },
       { text: 'chess.lesson.board.2' },
       { text: 'chess.lesson.board.3', highlight: ['a1', 'b1', 'c1', 'd1', 'e1', 'f1', 'g1', 'h1'] },
-      { text: 'chess.lesson.board.4', highlight: ['a2', 'b2', 'c2', 'd2', 'e2', 'f2', 'g2', 'h2', 'b1', 'g1'], task: { goal: { kind: 'any' }, hint: 'chess.lesson.board.4.hint' } },
+      { text: 'chess.lesson.board.4', glow: ['a2', 'b2', 'c2', 'd2', 'e2', 'f2', 'g2', 'h2', 'b1', 'g1'], task: { goal: { kind: 'any' }, hint: 'chess.lesson.board.4.hint' } },
     ],
   },
   {
@@ -61,7 +61,7 @@ export const CHESS_LESSONS: readonly ChessLesson[] = [
     about: 'chess.lesson.knight.about',
     steps: [
       { text: 'chess.lesson.knight.1', board: 'k7/8/8/8/3N4/8/8/7K w - - 0', highlight: ['c6', 'e6', 'f5', 'f3', 'e2', 'c2', 'b3', 'b5'] },
-      { text: 'chess.lesson.knight.2', board: 'k7/8/4q3/8/2PNP3/3P4/8/7K w - - 0' },
+      { text: 'chess.lesson.knight.2', board: 'k7/8/4q3/3RB3/2PNP3/3P4/8/7K w - - 0' },
       { text: 'chess.lesson.knight.3', task: { goal: { kind: 'capture' }, hint: 'chess.lesson.knight.3.hint' } },
     ],
   },

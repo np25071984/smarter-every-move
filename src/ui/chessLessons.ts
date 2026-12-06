@@ -12,6 +12,7 @@ import { promotionChoices } from './chessPromotion'
 import type { ChessOops } from './chessSelection'
 import { h } from './dom'
 import { button, link, page, praise, type Screen } from './layout'
+import { afterStep } from '../lessons/lessons'
 import { pagePip } from './panda'
 import { playSound } from './sounds'
 
@@ -51,7 +52,7 @@ class ChessLessonPlayer {
     this.busy = false
     this.note.textContent = t('lesson.step', { n: this.step + 1, total: this.lesson.steps.length })
     this.version++
-    this.board.show(this.before, { interactive: !!step.task, highlight: step.highlight?.map(parseSquare) })
+    this.board.show(this.before, { interactive: !!step.task, highlight: step.highlight?.map(parseSquare), glow: step.glow?.map(parseSquare) })
     if (step.task) this.pip.say(step.text, 'happy', this.taskButtons())
     else this.pip.say(step.text, 'happy', [this.nextButton()])
   }
@@ -122,7 +123,7 @@ class ChessLessonPlayer {
   }
 
   private get isLast(): boolean {
-    return this.step === this.lesson.steps.length - 1
+    return afterStep(this.step, this.lesson.steps.length) === 'done'
   }
 
   /** A step answered: Pip cheers and offers Next, or, on the last step, the lesson is done at once. */

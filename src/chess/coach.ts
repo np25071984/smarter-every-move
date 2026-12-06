@@ -48,13 +48,19 @@ const passed = (pos: Position): Position => ({ ...pos, turn: opponent(pos.turn),
  * may after any move in `shallow`'s scores, so the two compare: a piece already lost costs this as much
  * as any move. Null when in check, where passing makes no sense.
  */
-export const standing = (pos: Position): number | null => weigh(pos).base
+export function standing(pos: Position): number | null {
+  if (inCheck(pos)) return null
+  const { earlier, still } = threats(passed(pos))
+  return keeps(earlier, still)
+}
+
+const keeps = (earlier: Scored, still: number): number => -Math.max(still, ...earlier.map((s) => s.score))
 
 export function weigh(pos: Position): Before {
   const scored = shallow(pos)
   if (inCheck(pos)) return { scored, base: null, earlier: null, still: evaluate(passed(pos), opponent(pos.turn)) }
   const { earlier, still } = threats(passed(pos))
-  return { scored, base: -Math.max(still, ...earlier.map((s) => s.score)), earlier, still }
+  return { scored, base: keeps(earlier, still), earlier, still }
 }
 
 /**
@@ -71,16 +77,21 @@ function givesAway(move: Move, before: Before): boolean {
 /**
  * Warns before a move that gives something away (`givesAway`), naming the capture the move made worth the
  * most more: a new one counts from standing still, one whose guard the move took from what it was worth
- * before. In check there is no before to measure from, so only a capture of the piece just moved is named.
- * No capture to name means the loss is something no mark can show, such as a pawn let through to queen,
- * so no warning; Help still keeps away from such a move (`suggestMove`).
+ * before. In check there is no before to measure from, so Pip warns only when the piece just moved can be
+ * taken for nothing (`takenFree`). No capture to name means the loss is something no mark can show, such
+ * as a pawn let through to queen, so no warning; Help still keeps away from such a move (`suggestMove`).
  */
 export function warnMove(pos: Position, move: Move, before: Before = weigh(pos)): Warning | null {
   if (!givesAway(move, before)) return null
+  const after = applyMove(pos, move)
   const earlier = before.earlier
-  const worthBefore = (m: Move) => earlier?.find((s) => sameMove(s.move, m))?.score ?? before.still
-  const best = shallow(applyMove(pos, move))
-    .filter((s) => s.move.capture !== null && (earlier !== null || s.move.capture === move.to))
+  if (earlier === null) {
+    const reply = legalMoves(after).find((m) => m.capture === move.to && takenFree(after, m))
+    return reply ? { reply, lost: move.to } : null
+  }
+  const worthBefore = (m: Move) => earlier.find((s) => sameMove(s.move, m))?.score ?? before.still
+  const best = shallow(after)
+    .filter((s) => s.move.capture !== null)
     .map((s) => ({ move: s.move, rise: s.score - Math.max(worthBefore(s.move), before.still) }))
     .sort((a, b) => b.rise - a.rise)[0]
   return best && best.rise > 0 ? { reply: best.move, lost: best.move.capture! } : null
@@ -116,6 +127,12 @@ export function suggestMove(pos: Position): ChessSuggestion | null {
   const rest = [...before.scored].sort((a, b) => b.score - a.score).filter((s) => !mated(s.move))
   const move = (exact.find(passes) ?? rest.find((s) => passes(s) && !allowsMate(pos, s.move)) ?? deep[0]!).move
   return { move, reason: helpReason(pos, move, before.scored) }
+}
+
+/** Whether `capture` takes a piece that nothing can take back. */
+function takenFree(pos: Position, capture: Move): boolean {
+  const next = applyMove(pos, capture)
+  return !legalMoves(next).some((m) => m.capture === capture.to)
 }
 
 /** Whether the opponent can checkmate at once after `move`. */

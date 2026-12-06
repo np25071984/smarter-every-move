@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { fromDiagram, parseSquare, startPosition } from '../rules/board'
+import { fromDiagram, parseSquare, START_DIAGRAM, startPosition, type Side } from '../rules/board'
 import { legalMoves, moveName } from '../rules/moves'
 import { NO_SELECTION, nextSquares, tapSquare, type Selection } from './selection'
 
-const tapAll = (diagram: string[], squares: string[]) => {
-  const pos = fromDiagram(diagram)
+const tapAll = (diagram: string[], squares: string[], turn: Side = 'dark') => {
+  const pos = fromDiagram(diagram, turn)
   const legal = legalMoves(pos)
   let sel: Selection = NO_SELECTION
   let last: ReturnType<typeof tapSquare> | undefined
@@ -41,6 +41,18 @@ describe('tapping the board', () => {
     expect(tapAll(capture, ['h2']).oops).toBe('oops.mustCapture')
     expect(tapAll(capture, ['d4']).oops).toBe('oops.notYours')
     expect(tapAll(['........', '........', '........', '........', '........', '..l.....', '.l......', 'd.......'], ['a1']).oops).toBe('oops.noMoves')
+  })
+
+  it('names the light pieces to a child playing light', () => {
+    expect(tapAll([...START_DIAGRAM], ['c3'], 'light').oops).toBe('oops.notYours.light')
+  })
+
+  it('lights up every piece that can capture when another is tapped', () => {
+    const two = ['........', '........', '........', '........', '...l.l..', '..d...d.', '........', 'd.......']
+    const r = tapAll(two, ['a1'])
+    expect(r.oops).toBe('oops.mustCapture')
+    expect(r.capturers?.map(String).sort()).toEqual(['c3', 'g3'].map((n) => String(parseSquare(n))).sort())
+    expect(tapAll(two, ['c3']).capturers).toBeUndefined()
   })
 
   it('switches to another piece before a capture has begun', () => {

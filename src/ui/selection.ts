@@ -11,12 +11,14 @@ export interface Selection {
 
 export const NO_SELECTION: Selection = { from: null, path: [] }
 
-export type Oops = 'oops.mustCapture' | 'oops.noMoves' | 'oops.notYours'
+export type Oops = 'oops.mustCapture' | 'oops.noMoves' | 'oops.notYours' | 'oops.notYours.light'
 
 export interface TapResult {
   selection: Selection
   move?: Move
   oops?: Oops
+  /** With `oops.mustCapture`, the pieces that can capture, to light up. */
+  capturers?: Square[]
 }
 
 const startsWith = (path: Square[], prefix: Square[]): boolean => prefix.every((sq, i) => path[i] === sq)
@@ -49,8 +51,9 @@ export function tapSquare(pos: Position, legal: readonly Move[], sel: Selection,
   }
   const piece = pos.board[sq]
   if (!piece) return { selection: NO_SELECTION }
-  if (piece.side !== pos.turn) return { selection: NO_SELECTION, oops: 'oops.notYours' }
+  if (piece.side !== pos.turn) return { selection: NO_SELECTION, oops: pos.turn === 'dark' ? 'oops.notYours' : 'oops.notYours.light' }
   if (legal.some((m) => m.from === sq)) return { selection: { from: sq, path: [] } }
-  const capturing = legal.some((m) => m.captures.length > 0)
-  return { selection: NO_SELECTION, oops: capturing ? 'oops.mustCapture' : 'oops.noMoves' }
+  // Moves are all captures or all steps, so any capture means only captures are legal.
+  if (legal.some((m) => m.captures.length > 0)) return { selection: NO_SELECTION, oops: 'oops.mustCapture', capturers: [...new Set(legal.map((m) => m.from))] }
+  return { selection: NO_SELECTION, oops: 'oops.noMoves' }
 }

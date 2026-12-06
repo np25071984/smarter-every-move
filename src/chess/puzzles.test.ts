@@ -39,6 +39,7 @@ describe('the chess puzzles', () => {
     })
 
     // `otherSolutions` looks two moves deep, as far as the finder's puzzles go.
+    it(`${puzzle.id}: is at most two moves long`, () => expect(puzzle.solution.length).toBeLessThanOrEqual(3))
     if (puzzle.solution.length === 3) {
       it(`${puzzle.id}: no other first move reaches the goal whatever black replies`, () => {
         const { positions, moves } = chessSolutionLine(puzzle)
@@ -70,5 +71,10 @@ describe('a chess puzzle goal', () => {
     const pos1 = applyMove(start, findMove(start, 'a1-b1'))
     const pos2 = applyMove(pos1, findMove(pos1, 'h1xb1'))
     expect(captured(start, [findMove(start, 'a1-b1'), findMove(pos1, 'h1xb1'), findMove(pos2, 'b7xa8=Q')])).toBe(500 - 900)
+    // A pawn queened and taken at once costs a pawn: b8=Q, Kxb8, then the knight takes the rook on d7.
+    const sac = fromFen('k7/1P1r4/8/4N3/8/8/8/4K3 w - - 0')
+    const s1 = applyMove(sac, findMove(sac, 'b7-b8=Q'))
+    const s2 = applyMove(s1, findMove(s1, 'a8xb8'))
+    expect(captured(sac, [findMove(sac, 'b7-b8=Q'), findMove(s1, 'a8xb8'), findMove(s2, 'e5xd7')])).toBe(500 - 100)
   })
 })

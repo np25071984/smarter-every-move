@@ -54,22 +54,29 @@ function walk(start: Position, line: readonly Move[]): Position[] {
   return positions
 }
 
-/** What white captured along `line` less what it lost, by `PIECE_VALUES`; a promotion gains nothing. */
-export function captured(start: Position, line: readonly Move[]): number {
-  const positions = walk(start, line)
+/**
+ * What white captured along `line` less what it lost, by `PIECE_VALUES`. A promotion gains nothing, and a
+ * piece promoted along the line is worth the pawn it was when it is taken.
+ */
+export function captured(start: Position, line: readonly Move[], positions: readonly Position[] = walk(start, line)): number {
+  const promoted = new Set<number>()
   return line.reduce((sum, move, i) => {
     const piece = move.capture === null ? null : positions[i]!.board[move.capture]
-    return piece ? sum + (piece.side === 'white' ? -1 : 1) * PIECE_VALUES[piece.kind] : sum
+    const value = piece ? (promoted.has(move.capture!) ? PIECE_VALUES.pawn : PIECE_VALUES[piece.kind]) : 0
+    if (move.capture !== null) promoted.delete(move.capture)
+    if (promoted.delete(move.from) || move.promotion) promoted.add(move.to)
+    return piece ? sum + (piece.side === 'white' ? -1 : 1) * value : sum
   }, 0)
 }
 
 /** Whether `line`, played from `start` and ending on the child's move, reaches the goal. */
 export function chessGoalMet(goal: ChessPuzzleGoal, start: Position, line: readonly Move[]): boolean {
-  const end = walk(start, line).pop()!
+  const positions = walk(start, line)
+  const end = positions[positions.length - 1]!
   const result = outcome(end)
   if (result.kind === 'won') return result.winner === 'white'
   if (goal === 'mate' || result.kind === 'draw') return false
-  const gain = captured(start, line)
+  const gain = captured(start, line, positions)
   if (gain < PUZZLE_GAIN) return false
   // Black's best reply, captures followed to the end, may win back only what the gain has to spare.
   const wonBack = evaluate(end, 'white') + Math.max(...scoreMoves(end, 0).map((s) => s.score))

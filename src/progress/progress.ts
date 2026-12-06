@@ -39,6 +39,12 @@ export function morePuzzle(p: Progress, ids: readonly string[], current: string)
   return open ?? ids[(ids.indexOf(current) + 1) % ids.length]!
 }
 
+/** Where the puzzle of the day's card leads: the day's puzzle, or once it is solved, the next one. */
+export function dailyCardTarget(p: Progress, ids: readonly string[]): string {
+  if (!p.daily) return firstNotDone(ids, p.puzzles) ?? ids[0]!
+  return p.daily.solved ? morePuzzle(p, ids, p.daily.id) : p.daily.id
+}
+
 /** The level after `level`, to suggest once the child has beaten it; null after the last. */
 export function nextLevel(level: LevelId): LevelId | null {
   const i = LEVELS.findIndex((l) => l.id === level)

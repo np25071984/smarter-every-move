@@ -1,8 +1,8 @@
-// The puzzles screen, with the puzzle of the day, and a puzzle being solved (docs/VISION.md §4.4).
+// The puzzle of the day and a puzzle being solved (docs/VISION.md §4.4).
 
 import { updateProgress } from '../app/storage'
 import { isLineKey, t, type LineKey } from '../i18n/text'
-import { morePuzzle, puzzleOfTheDay, solvePuzzle } from '../progress/progress'
+import { dailyCardTarget, morePuzzle, puzzleOfTheDay, solvePuzzle } from '../progress/progress'
 import { childMoves, judgeMove, puzzleById, PUZZLES, solutionLine, type Puzzle } from '../puzzles/puzzles'
 import { applyMove, type Move } from '../rules/moves'
 import { BoardView } from './board'
@@ -32,37 +32,16 @@ function today(): string {
 const PUZZLE_IDS = PUZZLES.map((p) => p.id)
 const puzzleTitle = (id: string): string => t('puzzle.title', { n: PUZZLE_IDS.indexOf(id) + 1 })
 
-export function puzzleHomeScreen(): Screen {
+/** The home page's puzzle card: where it leads, whether today's puzzle is solved, and how many are. */
+export function todaysPuzzle(): { href: string; solvedToday: boolean; solved: number } {
   const progress = updateProgress((p) => puzzleOfTheDay(p, PUZZLE_IDS, today()))
-  const daily = progress.daily!.id
-  const solvedToday = progress.daily!.solved
-  const more = morePuzzle(progress, PUZZLE_IDS, daily)
-  const solvedCount = progress.puzzles.filter((id) => puzzleById(id)).length
-  return {
-    element: page(
-      t('puzzles.title'),
-      '#/',
-      `${t('puzzles.solved')}: ${solvedCount}`,
-      h(
-        'main',
-        { class: 'puzzle-home' },
-        h(
-          'a',
-          { class: `card${solvedToday ? ' done' : ' next'}`, href: `#/puzzle/${daily}` },
-          h('span', { class: 'icon', 'aria-hidden': 'true' }, solvedToday ? '⭐' : '🧩'),
-          h('b', {}, t('puzzles.today')),
-          h('span', {}, solvedToday ? t('puzzles.today.done') : puzzleTitle(daily)),
-        ),
-        link('puzzles.more', `#/puzzle/${more}`, solvedToday ? 'primary' : ''),
-      ),
-    ),
-  }
+  return { href: `#/puzzle/${dailyCardTarget(progress, PUZZLE_IDS)}`, solvedToday: progress.daily!.solved, solved: progress.puzzles.filter((p) => puzzleById(p)).length }
 }
 
-export function puzzleScreen(id: string): Screen {
+/** The puzzle `id`, or null for an id not in the catalog. */
+export function puzzleScreen(id: string): Screen | null {
   const puzzle = puzzleById(id)
-  if (!puzzle) return puzzleHomeScreen()
-  return new PuzzleSolver(puzzle).screen
+  return puzzle ? new PuzzleSolver(puzzle).screen : null
 }
 
 class PuzzleSolver {
@@ -80,7 +59,7 @@ class PuzzleSolver {
   constructor(private readonly puzzle: Puzzle) {
     this.line = solutionLine(puzzle)
     this.screen = {
-      element: page(puzzleTitle(puzzle.id), '#/puzzles', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element)),
+      element: page(puzzleTitle(puzzle.id), '#/', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element)),
       dispose: () => (this.alive = false),
     }
     this.restart()

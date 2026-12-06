@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { completeLesson, emptyProgress, firstNotDone, morePuzzle, nextLevel, parseProgress, puzzleOfTheDay, recordWin, serializeProgress, solvePuzzle } from './progress'
+import { completeLesson, dailyCardTarget, emptyProgress, firstNotDone, morePuzzle, nextLevel, parseProgress, puzzleOfTheDay, recordWin, serializeProgress, solvePuzzle } from './progress'
 
 describe('progress', () => {
   it('records each lesson and puzzle once and counts wins', () => {
@@ -48,6 +48,14 @@ describe('progress', () => {
     expect(morePuzzle(fresh, ids, 'p01')).toBe('p02')
     expect(morePuzzle(solvePuzzle(fresh, 'p02'), ids, 'p01')).toBe('p03')
     expect(morePuzzle({ ...fresh, puzzles: ids }, ids, 'p03')).toBe('p01')
+  })
+
+  it('leads the card to the puzzle of the day, then past it once solved', () => {
+    const ids = ['p01', 'p02', 'p03']
+    const p = puzzleOfTheDay(emptyProgress(), ids, '2026-12-05')
+    expect(dailyCardTarget(p, ids)).toBe('p01')
+    expect(dailyCardTarget(solvePuzzle(p, 'p01'), ids)).toBe('p02')
+    expect(dailyCardTarget(solvePuzzle(solvePuzzle(p, 'p01'), 'p02'), ids)).toBe('p03')
   })
 
   it('keeps an unsolved puzzle of the day for its own card', () => {

@@ -55,9 +55,6 @@ h1 { margin: 0; font-size: 1.5rem; }
 .tile.done { background: #e6f4dc; }
 .tile .tick { color: var(--leaf-dark); font-weight: 700; }
 
-.puzzle-home { display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 420px; margin: 0 auto; }
-.puzzle-home .card { align-self: stretch; }
-.card.done { background: #e6f4dc; }
 
 /* Buttons */
 .btn { display: inline-block; font: inherit; font-weight: 700; padding: 10px 20px; border: none; border-radius: 14px; background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none; box-shadow: 0 3px 0 #cfdcc4; }

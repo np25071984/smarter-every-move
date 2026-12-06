@@ -32,13 +32,15 @@ function ordered(pos: Position, moves: Move[]): Move[] {
 }
 
 /**
- * Negamax with alpha-beta, from the view of the side to move. Past `depth`, only captures are searched,
+ * Negamax with alpha-beta, from the view of the side to move. Past `depth`, only captures and promotions are searched,
  * and every reply to a check, so a mate at the edge is still seen. A move's legality is checked only
  * when it is reached, so moves after a cut-off cost nothing.
  */
 function search(pos: Position, depth: number, alpha: number, beta: number, ply: number): number {
-  if (pos.quiet >= DRAW_QUIET_PLIES || insufficientMaterial(pos)) return 0
+  if (insufficientMaterial(pos)) return 0
   const checked = inCheck(pos)
+  // Mate comes before the fifty-move draw, as in `outcome`: a mate on the last quiet ply still wins.
+  if (pos.quiet >= DRAW_QUIET_PLIES) return legalMoves(pos).length === 0 && checked ? -WIN + ply : 0
   const capturesOnly = depth <= 0 && !checked
   let best = -Infinity
   if (capturesOnly) {
@@ -49,7 +51,8 @@ function search(pos: Position, depth: number, alpha: number, beta: number, ply: 
   }
   let legal = false
   for (const move of ordered(pos, pseudoMoves(pos))) {
-    if (capturesOnly && move.capture === null) continue
+    // Promotions count with captures: a pawn queening just past the depth changes the game as much.
+    if (capturesOnly && move.capture === null && !move.promotion) continue
     const next = applyMove(pos, move)
     if (inCheck(next, pos.turn)) continue
     legal = true

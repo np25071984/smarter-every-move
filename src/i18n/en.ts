@@ -49,6 +49,7 @@ export const labels = {
   'chess.piece.rook': 'Rook',
   'chess.piece.bishop': 'Bishop',
   'chess.piece.knight': 'Knight',
+  'chess.promote.cancel': 'Another move',
   'puzzle.title': 'Puzzle {n}',
   'puzzle.next': 'Next puzzle',
   'puzzle.retry': 'Start again',

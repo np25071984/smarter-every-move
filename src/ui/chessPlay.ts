@@ -41,6 +41,8 @@ class ChessPlay {
   private version = 0
   /** True while the opponent's move is on its way; a move the child makes then waits in `queued`. */
   private replying = false
+  /** True from the child's move until it is on the board, so a second tap can't play another. */
+  private moving = false
   private queued: Move[] | null = null
   private readonly rng: Rng = seededRng(Date.now())
   private readonly pip = createPip()
@@ -88,6 +90,7 @@ class ChessPlay {
     this.game = game
     this.over = false
     this.replying = false
+    this.moving = false
     this.queued = null
     this.board.show(this.pos, { interactive: true })
     this.yourTurn()
@@ -108,16 +111,22 @@ class ChessPlay {
       const move = moves.find((m) => m.promotion === kind)!
       return h('button', { class: 'btn promote', type: 'button', onclick: () => void this.childMoved(move) }, h('span', { class: 'glyph', 'aria-hidden': 'true' }, glyph(kind)), ' ', t(`chess.piece.${kind}` as TextKey))
     }
-    this.pip.say('chess.promote', 'happy', [choice('queen'), choice('rook'), choice('bishop'), choice('knight')])
+    const cancel = button('chess.promote.cancel', () => {
+      this.board.show(this.pos, { interactive: true })
+      this.yourTurn()
+    }, 'quiet')
+    this.pip.say('chess.promote', 'happy', [choice('queen'), choice('rook'), choice('bishop'), choice('knight'), cancel])
   }
 
   private async childMoved(move: Move): Promise<void> {
-    if (this.over || this.pos.turn !== 'white') return
+    if (this.over || this.pos.turn !== 'white' || this.moving) return
+    this.moving = true
     const version = this.version
     this.board.setInteractive(false)
     await this.board.animate(move)
     if (version !== this.version) return
     this.game = addPosition(this.game, applyMove(this.pos, move), true)
+    this.moving = false
     this.board.show(this.pos, { lastMove: move })
     if (this.ended()) return
     this.pip.say(`practice.thinking.${this.level}`, 'hmm', this.buttons())

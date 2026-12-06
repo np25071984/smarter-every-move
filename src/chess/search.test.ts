@@ -32,6 +32,12 @@ describe('the chess AI', () => {
     expect(best('6k1/5ppp/8/8/8/8/8/R5K1 w - - 0', 0)).toBe('a1-a8')
   })
 
+  it('mates on the last quiet ply and sees a promotion past its depth', () => {
+    expect(scoreMoves({ ...fromFen('6k1/5ppp/8/8/8/8/8/R5K1 w - - 0'), quiet: 99 }, 0).some((s) => s.score > 50_000)).toBe(true)
+    // At depth 0, a7-a8=Q is a quiet move; it must still beat the king's step.
+    expect(best('7k/P7/8/8/8/8/8/K7 w - - 0', 0)).toBe('a7-a8=Q')
+  })
+
   it('doesn’t give its queen away', () => {
     // Qd1-d5?? is taken by the pawn on e6.
     expect(best('4k3/8/4p3/8/8/8/8/3QK3 w - - 0', 0)).not.toBe('d1-d5')

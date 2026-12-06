@@ -46,6 +46,9 @@ describe('Pip’s chess warning', () => {
     const guarded = fromFen('3rk3/8/8/8/3N4/2P5/8/4K3 w - - 0')
     expect(warnMove(guarded, findMove(guarded, 'c3-c4'))?.lost).toBe(parseSquare('d4'))
     expect(warnMove(guarded, findMove(guarded, 'e1-e2'))).toBeNull()
+    // With a pawn on b5 to take c4, the knight is still the piece c3-c4 gives away.
+    const both = fromFen('3rk3/8/8/1p6/3N4/2P5/8/4K3 w - - 0')
+    expect(warnMove(both, findMove(both, 'c3-c4'))?.lost).toBe(parseSquare('d4'))
     const start = startPosition()
     for (const move of legalMoves(start)) expect(warnMove(start, move), moveName(move)).toBeNull()
   })

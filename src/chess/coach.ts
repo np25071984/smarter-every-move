@@ -4,7 +4,7 @@
 import { backRow, opponent, rowOf, type Position, type Square } from './board'
 import { COACH_MARGIN, HELP_DEPTH, HELP_WINDOW } from './levels'
 import { applyMove, inCheck, legalMoves, sameMove, type Move } from './moves'
-import { evaluate, scoreMoves, WIN } from './search'
+import { evaluate, scoreMoves } from './search'
 
 export interface Warning {
   /** The opponent's capture in reply. */
@@ -47,12 +47,16 @@ export function warnMove(pos: Position, move: Move, scored: Scored = shallow(pos
   const mine = scored.find((s) => sameMove(s.move, move))
   const limit = base ?? Math.max(...scored.map((s) => s.score))
   if (!mine || mine.score > limit - COACH_MARGIN) return null
-  // Mark the capture the move made possible, else the best capture there is.
-  const before = targets(pos)
-  const captures = shallow(applyMove(pos, move))
+  // Mark the capture the move made worth the most more: a new one counts from standing still, one
+  // whose guard the move took from what it was worth before.
+  const flipped: Position = { ...pos, turn: opponent(pos.turn), enPassant: null }
+  const earlier = shallow(flipped)
+  const still = evaluate(flipped, flipped.turn)
+  const worthBefore = (m: Move) => earlier.find((s) => s.move.from === m.from && s.move.to === m.to)?.score ?? still
+  const reply = shallow(applyMove(pos, move))
     .filter((s) => s.move.capture !== null)
-    .sort((a, b) => b.score - a.score)
-  const reply = (captures.find((s) => s.move.capture === move.to || !before.has(s.move.capture!)) ?? captures[0])?.move
+    .map((s) => ({ move: s.move, rise: s.score - Math.max(worthBefore(s.move), still) }))
+    .sort((a, b) => b.rise - a.rise)[0]?.move
   return reply ? { reply, lost: reply.capture! } : null
 }
 
@@ -73,7 +77,7 @@ export interface ChessSuggestion {
 /**
  * The best move at `HELP_DEPTH` among those `warnMove` lets pass, since a sacrifice can't be explained in a
  * line. Past `HELP_WINDOW` the deep scores are only bounds, so there the shallow scores pick instead,
- * among moves the deep search hasn't seen lose to a mate.
+ * among moves that don't allow a mate in one.
  */
 export function suggestMove(pos: Position): ChessSuggestion | null {
   const deep = scoreMoves(pos, HELP_DEPTH, HELP_WINDOW).sort((a, b) => b.score - a.score)
@@ -82,10 +86,18 @@ export function suggestMove(pos: Position): ChessSuggestion | null {
   const base = standing(pos)
   const passes = (s: { move: Move }) => !warnMove(pos, s.move, scored, base)
   const exact = deep.filter((s) => s.score > deep[0]!.score - HELP_WINDOW)
-  const mated = deep.filter((s) => s.score < -WIN / 2)
-  const rest = scored.filter((s) => !mated.some((m) => sameMove(m.move, s.move))).sort((a, b) => b.score - a.score)
-  const move = (exact.find(passes) ?? rest.find(passes) ?? deep[0]!).move
+  const rest = [...scored].sort((a, b) => b.score - a.score)
+  const move = (exact.find(passes) ?? rest.find((s) => passes(s) && !allowsMate(pos, s.move)) ?? deep[0]!).move
   return { move, reason: helpReason(pos, move, scored) }
+}
+
+/** Whether the opponent can checkmate at once after `move`. */
+function allowsMate(pos: Position, move: Move): boolean {
+  const after = applyMove(pos, move)
+  return legalMoves(after).some((reply) => {
+    const next = applyMove(after, reply)
+    return inCheck(next) && legalMoves(next).length === 0
+  })
 }
 
 export function helpReason(pos: Position, move: Move, scored: Scored = shallow(pos)): ChessHelpReason {

@@ -21,6 +21,8 @@ export interface ChessStep {
   board?: string
   /** Squares that shine, to point at something. */
   highlight?: readonly string[]
+  /** Pieces that glow once the squares have shone, to point at them next. */
+  glow?: readonly string[]
   /** A step with a task waits for the child's move. */
   task?: { goal: ChessGoal; hint: LineKey }
 }

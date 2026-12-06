@@ -61,6 +61,9 @@ export function touchReached(want: Touch, pos: Position, sq: Square): boolean {
   return want === 'light' ? !isPlayable(sq) : isPlayable(sq) && pos.board[sq] === null
 }
 
+/** Where a step leads once answered or explained, in a lesson of `steps` steps: the next step, or the lesson's end. */
+export const afterStep = (step: number, steps: number): 'next' | 'done' => (step < steps - 1 ? 'next' : 'done')
+
 /** The board a step shows: its own, else the last one set before it, else the first one after it. */
 export function boardAt(lesson: Lesson, step: number): readonly string[] {
   for (let i = step; i >= 0; i--) {

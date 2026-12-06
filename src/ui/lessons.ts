@@ -3,7 +3,7 @@
 import { loadProgress, updateProgress } from '../app/storage'
 import { t } from '../i18n/text'
 import { LESSONS, lessonById } from '../lessons/catalog'
-import { boardAt, goalReached, touchReached, type Lesson } from '../lessons/lessons'
+import { afterStep, boardAt, goalReached, touchReached, type Lesson } from '../lessons/lessons'
 import type { TextKey } from '../i18n/en'
 import { completeLesson, firstNotDone, gameProgress, type GameId } from '../progress/progress'
 import { fromDiagram, type Square } from '../rules/board'
@@ -97,8 +97,7 @@ class LessonPlayer {
   private next: HTMLElement | null = null
 
   private nextButton(): HTMLElement {
-    const last = this.step === this.lesson.steps.length - 1
-    const b = button(last ? 'lesson.finish' : 'lesson.next', () => (last ? this.finish() : this.advance()), 'primary after-pip')
+    const b = button('lesson.next', () => (this.isLast ? this.finish() : this.advance()), 'primary after-pip')
     // Once the bounce ends, the glow comes back.
     b.addEventListener('animationend', (e) => {
       if (e.animationName === 'nudge') b.classList.remove('nudge')
@@ -116,8 +115,7 @@ class LessonPlayer {
     if (touchReached(touch.want, fromDiagram(boardAt(this.lesson, this.step), 'dark'), sq)) {
       this.busy = true
       this.board.mark([sq])
-      playSound('right')
-      this.pip.say(praise(), 'cheer', [this.nextButton()])
+      this.solved()
     } else {
       playSound('wrong')
       this.pip.say(touch.hint, 'hmm')
@@ -157,12 +155,22 @@ class LessonPlayer {
     if (version !== this.version) return
     this.board.show(after, { lastMove: move })
     if (goalReached(task.goal, before, move, after)) {
-      playSound('right')
-      this.pip.say(praise(), 'cheer', [this.nextButton()])
+      this.solved()
     } else {
       playSound('wrong')
       this.pip.say(task.hint, 'hmm', [button('lesson.again', () => this.showStep(), 'primary')])
     }
+  }
+
+  private get isLast(): boolean {
+    return afterStep(this.step, this.lesson.steps.length) === 'done'
+  }
+
+  /** A step answered: Pip cheers and offers Next, or, on the last step, the lesson is done at once. */
+  private solved(): void {
+    if (this.isLast) return this.finish()
+    playSound('right')
+    this.pip.say(praise(), 'cheer', [this.nextButton()])
   }
 
   private finish(): void {

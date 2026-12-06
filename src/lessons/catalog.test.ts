@@ -3,7 +3,16 @@ import { labels, lines } from '../i18n/en'
 import { fromDiagram, parseSquare, squareAt, START_DIAGRAM } from '../rules/board'
 import { applyMove, legalMoves } from '../rules/moves'
 import { LESSONS } from './catalog'
-import { boardAt, goalReached, touchReached } from './lessons'
+import { afterStep, boardAt, goalReached, touchReached } from './lessons'
+
+describe('a step answered or explained', () => {
+  it('leads to the next step, and the last one to the lesson\'s end', () => {
+    expect(afterStep(0, 3)).toBe('next')
+    expect(afterStep(1, 3)).toBe('next')
+    expect(afterStep(2, 3)).toBe('done')
+    expect(afterStep(0, 1)).toBe('done')
+  })
+})
 
 describe('the lessons', () => {
   it('have unique ids and texts that exist', () => {

@@ -1,7 +1,6 @@
 import { loadProgress } from '../app/storage'
 import { t } from '../i18n/text'
 import { LESSONS } from '../lessons/catalog'
-import { firstNotDone } from '../progress/progress'
 import { h } from './dom'
 import { soundSwitches } from './switches'
 import type { Screen } from './layout'
@@ -10,7 +9,8 @@ import { todaysPuzzle } from './puzzles'
 
 export function homeScreen(): Screen {
   const progress = loadProgress()
-  const started = progress.lessons.length > 0 && firstNotDone(LESSONS.map((l) => l.id), progress.lessons) !== null
+  const lessonsDone = LESSONS.filter((l) => progress.lessons.includes(l.id)).length
+  const started = lessonsDone > 0 && lessonsDone < LESSONS.length
   const pip = createPip()
   pip.say(started ? 'home.greeting.next' : 'home.greeting')
   const puzzle = todaysPuzzle()
@@ -26,7 +26,13 @@ export function homeScreen(): Screen {
       h(
         'nav',
         { class: 'cards' },
-        card('#/lessons', '📖', t('home.lessons'), t('home.lessons.about')),
+        card(
+          '#/lessons',
+          lessonsDone === LESSONS.length ? '⭐' : '📖',
+          t('home.lessons'),
+          t('home.lessons.about'),
+          h('span', { class: 'wins' }, lessonsDone === LESSONS.length ? t('home.lessons.allDone') : t('home.lessons.progress', { n: lessonsDone, total: LESSONS.length })),
+        ),
         card('#/play', '🎲', t('home.practice'), t('home.practice.about')),
         card(
           puzzle.href,

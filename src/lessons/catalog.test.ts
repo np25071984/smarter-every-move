@@ -10,6 +10,7 @@ describe('the lessons', () => {
     expect(new Set(LESSONS.map((l) => l.id)).size).toBe(LESSONS.length)
     for (const lesson of LESSONS) {
       expect(labels[lesson.title]).toBeTruthy()
+      expect(labels[lesson.about]).toBeTruthy()
       for (const step of lesson.steps) {
         expect(lines[step.text]).toBeTruthy()
         if (step.task) expect(lines[step.task.hint]).toBeTruthy()

@@ -6,6 +6,7 @@ export const LESSONS: readonly Lesson[] = [
   {
     id: 'board',
     title: 'lesson.board.title',
+    about: 'lesson.board.about',
     steps: [
       { text: 'lesson.board.1', board: START_DIAGRAM },
       { text: 'lesson.board.2' },
@@ -16,6 +17,7 @@ export const LESSONS: readonly Lesson[] = [
   {
     id: 'moving',
     title: 'lesson.moving.title',
+    about: 'lesson.moving.about',
     steps: [
       {
         text: 'lesson.moving.1',
@@ -34,6 +36,7 @@ export const LESSONS: readonly Lesson[] = [
   {
     id: 'capture',
     title: 'lesson.capture.title',
+    about: 'lesson.capture.about',
     steps: [
       {
         text: 'lesson.capture.1',
@@ -55,6 +58,7 @@ export const LESSONS: readonly Lesson[] = [
   {
     id: 'must',
     title: 'lesson.must.title',
+    about: 'lesson.must.about',
     steps: [
       { text: 'lesson.must.1' },
       {
@@ -73,6 +77,7 @@ export const LESSONS: readonly Lesson[] = [
   {
     id: 'double',
     title: 'lesson.double.title',
+    about: 'lesson.double.about',
     steps: [
       { text: 'lesson.double.1' },
       {
@@ -90,6 +95,7 @@ export const LESSONS: readonly Lesson[] = [
   {
     id: 'king',
     title: 'lesson.king.title',
+    about: 'lesson.king.about',
     steps: [
       { text: 'lesson.king.1' },
       {
@@ -112,6 +118,7 @@ export const LESSONS: readonly Lesson[] = [
   {
     id: 'win',
     title: 'lesson.win.title',
+    about: 'lesson.win.about',
     steps: [
       { text: 'lesson.win.1' },
       {

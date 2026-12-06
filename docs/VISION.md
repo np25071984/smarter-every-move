@@ -57,7 +57,7 @@ English checkers (draughts), the variant with the simplest rules:
 ### 4.2 Lessons
 A lesson is a short sequence of steps. In each step Pip says one thing and the board shows it. Some steps are tasks: the child makes a move, and Pip checks it against the step's goal: any move, reaching a square, capturing a number of pieces, crowning a man, or winning. A move that misses the goal gets a hint and the board is set back to try again. A lesson is done when its last step is.
 
-The lessons teach, in order: the board, moving, capturing, compulsory capture, capturing again, kings, and how to win. Each is open from the start; the list marks those done and the next one.
+The lessons teach, in order: the board, moving, capturing, compulsory capture, capturing again, kings, and how to win. Each is open from the start. The list shows each lesson on its own row with a few words on what it teaches, and marks those done and the next one. The home page counts the lessons done and shows when all are.
 
 ### 4.3 Practice
 The child plays a whole game against one of three of Pip's friends, each a level of the AI:

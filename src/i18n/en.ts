@@ -16,6 +16,8 @@ export const labels = {
   'home.puzzle.solved': 'Solved: {n}',
   'lessons.title': 'Lessons',
   'lessons.done': 'Done',
+  'home.lessons.progress': 'Done: {n} of {total}',
+  'home.lessons.allDone': 'All done!',
   'lesson.next': 'Next',
   'lesson.again': 'Try again',
   'lesson.finish': 'Finish',
@@ -41,12 +43,19 @@ export const labels = {
   'settings.voice': 'Pip’s voice',
   'pip.again': 'Hear Pip again',
   'lesson.board.title': 'Meet the board',
+  'lesson.board.about': 'Where the pieces stand and who goes first',
   'lesson.moving.title': 'Moving',
+  'lesson.moving.about': 'How a piece steps forward',
   'lesson.capture.title': 'Capturing',
+  'lesson.capture.about': 'Jump over a piece to take it',
   'lesson.must.title': 'You must capture',
+  'lesson.must.about': 'When you can capture, you must',
   'lesson.double.title': 'Jump again',
+  'lesson.double.about': 'Keep jumping in one move',
   'lesson.king.title': 'Kings',
+  'lesson.king.about': 'Reach the far side to get a king',
   'lesson.win.title': 'How to win',
+  'lesson.win.about': 'Take or block all the other pieces',
 } as const
 
 /**

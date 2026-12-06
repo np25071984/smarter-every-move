@@ -39,7 +39,7 @@ h1 { margin: 0; font-size: 1.5rem; }
 .logo { font-size: 2.4rem; margin: 16px 0 8px; color: var(--leaf-dark); }
 .home .pip { max-width: 560px; margin: 0 auto 20px; }
 
-/* Cards and tiles */
+/* Cards and rows */
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 .card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 16px; background: var(--card); border-radius: var(--radius); text-decoration: none; box-shadow: 0 4px 0 #d9e5cf; transition: transform 0.1s; }
 .card:hover, .card:focus-visible { transform: translateY(-3px); }
@@ -47,13 +47,16 @@ h1 { margin: 0; font-size: 1.5rem; }
 .card b { font-size: 1.4rem; }
 .card span { color: var(--muted); }
 .card .wins { margin-top: 4px; font-weight: 700; color: var(--leaf-dark); }
-.card.next, .tile.next { outline: 4px solid var(--sun); }
+.card.next, .row.next { outline: 4px solid var(--sun); }
 
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
-.tile { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 16px; background: var(--card); border-radius: var(--radius); text-decoration: none; box-shadow: 0 4px 0 #d9e5cf; }
-.tile .num { font-size: 2rem; font-weight: 800; color: var(--leaf); }
-.tile.done { background: #e6f4dc; }
-.tile .tick { color: var(--leaf-dark); font-weight: 700; }
+.rows { display: flex; flex-direction: column; gap: 12px; max-width: 640px; margin: 0 auto; }
+.row { display: flex; align-items: center; gap: 16px; padding: 14px 18px; background: var(--card); border-radius: var(--radius); text-decoration: none; box-shadow: 0 4px 0 #d9e5cf; }
+.row .num { flex: none; width: 2.4rem; text-align: center; font-size: 2rem; font-weight: 800; color: var(--leaf); }
+.row .text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.row .text b { font-size: 1.2rem; }
+.row .text span { color: var(--muted); }
+.row.done { background: #e6f4dc; }
+.row .tick { flex: none; color: var(--leaf-dark); font-weight: 700; }
 
 
 /* Buttons */

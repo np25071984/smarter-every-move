@@ -28,6 +28,8 @@ export interface Step {
 export interface Lesson {
   id: string
   title: TextKey
+  /** What the lesson teaches, in a few words, for the lesson list. */
+  about: TextKey
   steps: readonly Step[]
 }
 

@@ -23,13 +23,13 @@ export function lessonListScreen(): Screen {
   const items = LESSONS.map((lesson, i) =>
     h(
       'a',
-      { class: `tile${done.includes(lesson.id) ? ' done' : ''}${lesson.id === next ? ' next' : ''}`, href: `#/lesson/${lesson.id}` },
+      { class: `row${done.includes(lesson.id) ? ' done' : ''}${lesson.id === next ? ' next' : ''}`, href: `#/lesson/${lesson.id}` },
       h('span', { class: 'num' }, String(i + 1)),
-      h('b', {}, t(lesson.title)),
+      h('span', { class: 'text' }, h('b', {}, t(lesson.title)), h('span', {}, t(lesson.about))),
       done.includes(lesson.id) ? h('span', { class: 'tick' }, '✓ ', t('lessons.done')) : null,
     ),
   )
-  return { element: page(t('lessons.title'), '#/', null, h('div', { class: 'tiles' }, ...items)) }
+  return { element: page(t('lessons.title'), '#/', null, h('div', { class: 'rows' }, ...items)) }
 }
 
 export function lessonScreen(id: string): Screen {

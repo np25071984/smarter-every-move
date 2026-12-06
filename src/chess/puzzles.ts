@@ -1,8 +1,8 @@
 // Chess puzzles: a position, a goal and the line that reaches it (docs/VISION.md §4.9).
 
-import { fromFen, type Position, type Side } from './board'
+import { fromFen, type Kind, type Position, type Side } from './board'
 import { PIECE_VALUES } from './levels'
-import { applyMove, findMove, outcome, sameMove, type Move } from './moves'
+import { applyMove, findMove, legalMoves, outcome, sameMove, type Move } from './moves'
 import { CHESS_PUZZLES } from './puzzleCatalog'
 import { evaluate, scoreMoves } from './search'
 
@@ -22,8 +22,11 @@ export interface ChessPuzzle {
   solution: readonly string[]
 }
 
-/** How much a `material` puzzle must win, in hundredths of a pawn: a knight or bishop, less a little. */
-export const PUZZLE_GAIN = 250
+/**
+ * How much a `material` puzzle must win, in hundredths of a pawn: two pawns, so a knight won keeps room for
+ * the position bonuses `evaluate` adds to what black wins back.
+ */
+export const PUZZLE_GAIN = 200
 
 export { CHESS_PUZZLES }
 
@@ -43,15 +46,24 @@ export function chessSolutionLine(puzzle: ChessPuzzle): { positions: Position[];
   return { positions, moves }
 }
 
-/** A side's pieces, by `PIECE_VALUES`. */
-export function material(pos: Position, side: Side): number {
-  return pos.board.reduce((sum, p) => (p?.side === side ? sum + PIECE_VALUES[p.kind] : sum), 0)
+const KINDS = Object.keys(PIECE_VALUES) as Kind[]
+const count = (pos: Position, side: Side, kind: Kind): number => pos.board.filter((p) => p?.side === side && p.kind === kind).length
+
+/** What a side lost between two positions, by `PIECE_VALUES`. A pawn promoted is not lost, and its new piece not gained. */
+function lost(start: Position, end: Position, side: Side): number {
+  let value = 0
+  let promoted = 0
+  for (const kind of KINDS) {
+    const change = count(start, side, kind) - count(end, side, kind)
+    if (change > 0) value += change * PIECE_VALUES[kind]
+    else if (kind !== 'pawn') promoted -= change
+  }
+  const pawnsGone = Math.max(0, count(start, side, 'pawn') - count(end, side, 'pawn'))
+  return value - Math.min(promoted, pawnsGone) * PIECE_VALUES.pawn
 }
 
 /** What white captured between two positions less what it lost; a promotion gains nothing. */
-export function captured(start: Position, end: Position): number {
-  return material(start, 'black') - material(end, 'black') - Math.max(0, material(start, 'white') - material(end, 'white'))
-}
+export const captured = (start: Position, end: Position): number => lost(start, end, 'black') - lost(start, end, 'white')
 
 /** Whether `end`, with black to move after the child's move, reaches the goal set at `start`. */
 export function chessGoalMet(goal: ChessPuzzleGoal, start: Position, end: Position): boolean {
@@ -63,6 +75,23 @@ export function chessGoalMet(goal: ChessPuzzleGoal, start: Position, end: Positi
   // Black's best reply, captures followed to the end, may win back only what the gain has to spare.
   const wonBack = evaluate(end, 'white') + Math.max(...scoreMoves(end, 0).map((s) => s.score))
   return gain - wonBack >= PUZZLE_GAIN
+}
+
+/**
+ * The first moves, other than `key`, that reach the goal in two moves whatever black replies: a second
+ * solution, which a two-move puzzle must not have, since only the solution's first move is accepted.
+ */
+export function otherSolutions(goal: ChessPuzzleGoal, start: Position, key: Move): Move[] {
+  return legalMoves(start).filter((first) => {
+    if (sameMove(first, key)) return false
+    const after = applyMove(start, first)
+    if (chessGoalMet(goal, start, after)) return true
+    const replies = legalMoves(after)
+    return replies.length > 0 && replies.every((reply) => {
+      const next = applyMove(after, reply)
+      return legalMoves(next).some((m) => chessGoalMet(goal, start, applyMove(next, m)))
+    })
+  })
 }
 
 export type ChessPuzzleVerdict = { kind: 'continue'; reply: Move } | { kind: 'solved' } | { kind: 'wrong' }

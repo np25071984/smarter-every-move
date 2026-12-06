@@ -48,7 +48,7 @@ It prints catalog entries with empty ids, easiest first, skipping boards already
 npx tsx scripts/findChessPuzzles.ts 7 1500 > candidates.txt   # chess: seed 7, 1500 candidates, about 20 seconds in all
 ```
 
-It sets a few pieces at random and prints, easiest first, every position where exactly one move mates or wins a piece, or exactly one move leaves black a single reply after which one does. Most candidates win a piece in one move; keep a mix, and add them to `src/chess/puzzleCatalog.ts` with ids `c01` on.
+It sets a few pieces at random and prints, easiest first, every position where exactly one move mates or wins a piece, or exactly one move leaves black a single reply after which one does and no other first move gets there whatever black replies. Most candidates win a piece in one move; keep a mix, and add them to `src/chess/puzzleCatalog.ts` with ids `c01` on.
 
 ## Pip's voice
 

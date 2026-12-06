@@ -5,7 +5,7 @@
 import { seededRng, type Rng } from '../src/ai/rng'
 import { colOf, opponent, rowOf, toFen, type Kind, type Piece, type Position, type Side } from '../src/chess/board'
 import { applyMove, inCheck, legalMoves, moveName, outcome, type Move } from '../src/chess/moves'
-import { CHESS_PUZZLES, chessGoalMet, type ChessPuzzleGoal } from '../src/chess/puzzles'
+import { CHESS_PUZZLES, chessGoalMet, otherSolutions, type ChessPuzzleGoal } from '../src/chess/puzzles'
 
 const seed = Number(process.argv[2] ?? 1)
 const wanted = Number(process.argv[3] ?? 10)
@@ -61,7 +61,8 @@ function inTwo(pos: Position, goal: ChessPuzzleGoal): Move[] | null {
     const finish = reaching(goal, pos, next)
     if (finish.length > 0) lines.push([key, replies[0]!, finish[0]!])
   }
-  return lines.length === 1 ? lines[0]! : null
+  if (lines.length !== 1 || otherSolutions(goal, pos, lines[0]![0]!).length > 0) return null
+  return lines[0]!
 }
 
 function findPuzzle(pos: Position): { goal: ChessPuzzleGoal; moves: Move[] } | null {

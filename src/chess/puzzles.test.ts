@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { isLineKey } from '../i18n/text'
 import { fromFen } from './board'
-import { applyMove, findMove, legalMoves, sameMove } from './moves'
-import { captured, chessChildMoves, CHESS_PUZZLES, chessGoalMet, chessSolutionLine, judgeChessMove } from './puzzles'
+import { applyMove, findMove, legalMoves, moveName, sameMove } from './moves'
+import { captured, chessChildMoves, CHESS_PUZZLES, chessGoalMet, chessSolutionLine, judgeChessMove, otherSolutions } from './puzzles'
 
 describe('the chess puzzles', () => {
   it('have unique ids and boards', () => {
@@ -37,6 +37,13 @@ describe('the chess puzzles', () => {
         expect(judgeChessMove(puzzle, 0, other).kind).toBe('wrong')
       }
     })
+
+    if (puzzle.solution.length > 1) {
+      it(`${puzzle.id}: no other first move reaches the goal whatever black replies`, () => {
+        const { positions, moves } = chessSolutionLine(puzzle)
+        expect(otherSolutions(puzzle.goal, positions[0]!, moves[0]!).map(moveName)).toEqual([])
+      })
+    }
   }
 })
 
@@ -54,8 +61,10 @@ describe('a chess puzzle goal', () => {
     expect(chessGoalMet('material', guarded.start, guarded.end)).toBe(false)
   })
 
-  it('counts no gain for a new queen', () => {
+  it('counts no gain for a new queen, nor lets it hide a piece lost', () => {
     const promoted = after('4k3/P7/8/8/8/8/8/4K3 w - - 0', 'a7-a8=Q')
     expect(captured(promoted.start, promoted.end)).toBe(0)
+    // White lost a rook and took a knight while queening: behind, not ahead.
+    expect(captured(fromFen('1n2k3/P7/8/8/8/8/8/R3K3 w - - 0'), fromFen('1Q2k3/8/8/8/8/8/8/4K3 b - - 0'))).toBe(300 - 500)
   })
 })

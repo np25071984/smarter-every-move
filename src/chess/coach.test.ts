@@ -48,6 +48,13 @@ describe('Pip’s chess warning', () => {
     expect(suggestMove(checked)).not.toBeNull()
   })
 
+  it('keeps Help away from a move that lets a pawn through, though no capture shows it', () => {
+    // The rook on h1 guards a1 from the pawn on a2; stepping up to h2 lets it queen.
+    const pos = fromFen('6k1/8/8/8/8/7K/p7/7R w - - 0')
+    expect(warnMove(pos, findMove(pos, 'h1-h2'))).toBeNull()
+    expect(moveName(suggestMove(pos)!.move)).not.toBe('h1-h2')
+  })
+
   it('warns when a move takes the guard from a piece', () => {
     // The pawn on c3 guards the knight on d4 from the rook on d8.
     const guarded = fromFen('3rk3/8/8/8/3N4/2P5/8/4K3 w - - 0')

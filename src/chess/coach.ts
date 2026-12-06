@@ -30,27 +30,37 @@ export interface Before {
   scored: Scored
   /** What passing keeps (`standing`); null in check. */
   base: number | null
-  /** The opponent's captures and promotions, were it its turn, scored; none in check, where its turn would take the king. */
+  /** The opponent's captures and promotions, were it its turn, scored; in check, after the best way out. */
   earlier: Scored
   /** The opponent's score, were it its turn, standing still. */
   still: number
 }
 
-export function weigh(pos: Position): Before {
-  const flipped: Position = { ...pos, turn: opponent(pos.turn), enPassant: null }
-  const still = evaluate(flipped, flipped.turn)
-  const scored = shallow(pos)
-  if (inCheck(pos)) return { scored, base: null, earlier: [], still }
-  const earlier = shallow(flipped).filter((s) => s.move.capture !== null || s.move.promotion)
-  return { scored, base: -Math.max(still, ...earlier.map((s) => s.score)), earlier, still }
+/** The opponent's captures and promotions in `pos`, where it is to move, scored, and its score standing still. */
+function threats(pos: Position): { earlier: Scored; still: number } {
+  return { earlier: shallow(pos).filter((s) => s.move.capture !== null || s.move.promotion), still: evaluate(pos, pos.turn) }
 }
+
+const passed = (pos: Position): Position => ({ ...pos, turn: opponent(pos.turn), enPassant: null })
 
 /**
  * What the side to move would keep if it could pass. The opponent may then stand still or capture, as it
  * may after any move in `shallow`'s scores, so the two compare: a piece already lost costs this as much
  * as any move. Null when in check, where passing makes no sense.
  */
-export const standing = (pos: Position): number | null => weigh(pos).base
+export function standing(pos: Position): number | null {
+  if (inCheck(pos)) return null
+  const { earlier, still } = threats(passed(pos))
+  return -Math.max(still, ...earlier.map((s) => s.score))
+}
+
+/** In check, what the opponent threatens is measured after the best way out, since passing would leave the king to be taken. */
+export function weigh(pos: Position): Before {
+  const scored = shallow(pos)
+  if (!inCheck(pos)) return { scored, base: standing(pos), ...threats(passed(pos)) }
+  const best = [...scored].sort((a, b) => b.score - a.score)[0]
+  return { scored, base: null, ...(best ? threats(applyMove(pos, best.move)) : { earlier: [], still: 0 }) }
+}
 
 /**
  * Whether `move` scores at least `COACH_MARGIN` below `standing`: the move itself gives something away, by
@@ -66,7 +76,8 @@ function givesAway(move: Move, before: Before): boolean {
 /**
  * Warns before a move that gives something away (`givesAway`), naming the capture the move made worth the
  * most more: a new one counts from standing still, one whose guard the move took from what it was worth
- * before. No capture risen in worth means the loss is something no mark can show, so no warning.
+ * before. No capture risen in worth means the loss is something no mark can show, such as a pawn let
+ * through to queen, so no warning; Help still keeps away from such a move (`suggestMove`).
  */
 export function warnMove(pos: Position, move: Move, before: Before = weigh(pos)): Warning | null {
   if (!givesAway(move, before)) return null
@@ -93,9 +104,9 @@ export interface ChessSuggestion {
 }
 
 /**
- * The best move at `HELP_DEPTH` among those `warnMove` lets pass, since a sacrifice can't be explained in a
- * line. Past `HELP_WINDOW` the deep scores are only bounds, so there the shallow scores pick instead,
- * among moves that don't allow a mate in one.
+ * The best move at `HELP_DEPTH` among those that give nothing away (`givesAway`), since a sacrifice can't
+ * be explained in a line. Past `HELP_WINDOW` the deep scores are only bounds, so there the shallow scores
+ * pick instead, among moves neither the deep search sees mated nor that allow a mate in one.
  */
 export function suggestMove(pos: Position): ChessSuggestion | null {
   const deep = scoreMoves(pos, HELP_DEPTH, HELP_WINDOW).sort((a, b) => b.score - a.score)

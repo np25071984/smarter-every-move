@@ -54,7 +54,7 @@ class ChessPlay {
 
   constructor(private readonly level: LevelId) {
     this.screen = {
-      element: page(`${ICONS[level]} ${levelName(level)}`, '#/chess', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element)),
+      element: page(`${ICONS[level]} ${levelName(level)}`, '#/chess/play', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element)),
       dispose: () => window.clearTimeout(this.timer),
     }
     this.newGame()
@@ -151,7 +151,7 @@ class ChessPlay {
     this.over = true
     this.board.setInteractive(false)
     const again = button('practice.newGame', () => this.newGame(), 'primary')
-    const other = h('a', { class: 'btn', href: '#/chess' }, t('practice.otherOpponent'))
+    const other = h('a', { class: 'btn', href: '#/chess/play' }, t('practice.otherOpponent'))
     if (result.kind === 'draw') this.pip.say(DRAW_LINE[result.why], 'hmm', [again, other])
     else if (result.winner === 'white') {
       updateProgress((p) => changeGame(p, 'chess', (g) => recordWin(g, this.level)))

@@ -35,7 +35,7 @@ const puzzleTitle = (id: string): string => t('puzzle.title', { n: PUZZLE_IDS.in
 /** The home page's puzzle card: where it leads, whether today's puzzle is solved, and how many are. */
 export function todaysPuzzle(): { href: string; solvedToday: boolean; solved: number } {
   const progress = updateProgress((p) => puzzleOfTheDay(p, PUZZLE_IDS, today()))
-  return { href: `#/puzzle/${dailyCardTarget(progress, PUZZLE_IDS)}`, solvedToday: progress.daily!.solved, solved: progress.puzzles.filter((p) => puzzleById(p)).length }
+  return { href: `#/checkers/puzzle/${dailyCardTarget(progress, PUZZLE_IDS)}`, solvedToday: progress.daily!.solved, solved: progress.puzzles.filter((p) => puzzleById(p)).length }
 }
 
 /** The puzzle `id`, or null for an id not in the catalog. */
@@ -59,7 +59,7 @@ class PuzzleSolver {
   constructor(private readonly puzzle: Puzzle) {
     this.line = solutionLine(puzzle)
     this.screen = {
-      element: page(puzzleTitle(puzzle.id), '#/', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element)),
+      element: page(puzzleTitle(puzzle.id), '#/checkers', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element)),
       dispose: () => (this.alive = false),
     }
     this.restart()
@@ -102,7 +102,7 @@ class PuzzleSolver {
       const progress = updateProgress((p) => solvePuzzle(p, this.puzzle.id))
       const next = morePuzzle(progress, PUZZLE_IDS, this.puzzle.id)
       playSound('win')
-      this.pip.say([praise(), 'puzzle.solved'], 'cheer', [link('puzzle.next', `#/puzzle/${next}`, 'primary')])
+      this.pip.say([praise(), 'puzzle.solved'], 'cheer', [link('puzzle.next', `#/checkers/puzzle/${next}`, 'primary')])
       return
     }
     playSound('right')

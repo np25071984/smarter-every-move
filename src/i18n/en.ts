@@ -2,10 +2,14 @@
 
 /** What the screens show: titles, buttons and notes. */
 export const labels = {
-  'app.title': 'Checkers with Pip',
+  'app.title': 'Checkers and Chess with Pip',
   'app.tagline': 'Learn checkers with Pip the panda!',
   'nav.home': 'Home',
   'nav.back': 'Back',
+  'home.checkers': 'Checkers',
+  'home.checkers.about': 'Jump, capture and crown a king',
+  'home.chess': 'Chess',
+  'home.chess.about': 'Kings, queens, knights and more',
   'home.lessons': 'Lessons',
   'home.lessons.about': 'Learn the rules, step by step',
   'home.practice': 'Play',
@@ -74,6 +78,8 @@ export const labels = {
 export const lines = {
   'home.greeting': 'Hi! I’m Pip. What shall we do today?',
   'home.greeting.next': 'Hi again! Ready for the next lesson?',
+  'checkers.hello': 'Let’s play checkers! What shall we do?',
+  'chess.hello': 'Let’s play chess! What shall we do?',
   'lesson.complete': 'You finished the lesson! Hooray!',
   'praise.1': 'Well done!',
   'praise.2': 'Great move!',

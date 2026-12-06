@@ -23,13 +23,13 @@ export function lessonListScreen(): Screen {
   const items = LESSONS.map((lesson, i) =>
     h(
       'a',
-      { class: `row${done.includes(lesson.id) ? ' done' : ''}${lesson.id === next ? ' next' : ''}`, href: `#/lesson/${lesson.id}` },
+      { class: `row${done.includes(lesson.id) ? ' done' : ''}${lesson.id === next ? ' next' : ''}`, href: `#/checkers/lesson/${lesson.id}` },
       h('span', { class: 'num' }, String(i + 1)),
       h('span', { class: 'text' }, h('b', {}, t(lesson.title)), h('span', {}, t(lesson.about))),
       done.includes(lesson.id) ? h('span', { class: 'tick' }, '✓ ', t('lessons.done')) : null,
     ),
   )
-  return { element: page(t('lessons.title'), '#/', null, h('div', { class: 'rows' }, ...items)) }
+  return { element: page(t('lessons.title'), '#/checkers', null, h('div', { class: 'rows' }, ...items)) }
 }
 
 export function lessonScreen(id: string): Screen {
@@ -47,7 +47,7 @@ class LessonPlayer {
   private readonly note = h('span', { class: 'note' })
 
   constructor(private readonly lesson: Lesson) {
-    const element = page(t(lesson.title), '#/lessons', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element))
+    const element = page(t(lesson.title), '#/checkers/lessons', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element))
     element.querySelector('.top .note')!.replaceWith(this.note)
     this.screen = { element }
     this.showStep()
@@ -112,7 +112,7 @@ class LessonPlayer {
       LESSONS.map((l) => l.id),
       progress.lessons,
     )
-    const buttons = [next ? link('lesson.nextLesson', `#/lesson/${next}`, 'primary') : link('home.practice', '#/play', 'primary'), link('lesson.toList', '#/lessons')]
+    const buttons = [next ? link('lesson.nextLesson', `#/checkers/lesson/${next}`, 'primary') : link('home.practice', '#/checkers/play', 'primary'), link('lesson.toList', '#/checkers/lessons')]
     playSound('win')
     this.pip.say('lesson.complete', 'cheer', buttons)
   }

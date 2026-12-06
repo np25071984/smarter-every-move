@@ -43,7 +43,11 @@ h1 { margin: 0; font-size: 1.5rem; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 .card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 16px; background: var(--card); border-radius: var(--radius); text-decoration: none; box-shadow: 0 4px 0 #d9e5cf; transition: transform 0.1s; }
 .card:hover, .card:focus-visible { transform: translateY(-3px); }
-.card .icon { font-size: 3rem; }
+.card .icon { font-size: 3rem; line-height: 1; }
+.card .card-piece { width: 3rem; height: 3rem; }
+.card .card-piece .rim { fill: var(--piece-dark); stroke: #22222e; stroke-width: 0.08; }
+.card .card-piece .face { fill: var(--piece-dark-face); stroke: #22222e; stroke-width: 0.05; }
+.card .chess-icon { color: var(--piece-dark); }
 .card b { font-size: 1.4rem; }
 .card span { color: var(--muted); }
 .card .wins { margin-top: 4px; font-weight: 700; color: var(--leaf-dark); }

@@ -6,7 +6,7 @@ import { suggestMove, warnMove } from '../ai/coach'
 import { chooseMove } from '../ai/search'
 import { loadProgress, updateProgress } from '../app/storage'
 import { t, type LineKey, type TextKey } from '../i18n/text'
-import { nextLevel, recordWin } from '../progress/progress'
+import { gameProgress, nextLevel, recordWin, type GameId } from '../progress/progress'
 import { squareName, startPosition, type Position, type Square } from '../rules/board'
 import { addPosition, afterReply, currentPosition, gameOutcome, startGame, takeBack, type GameRecord } from '../rules/game'
 import { applyMove, type Move } from '../rules/moves'
@@ -27,25 +27,26 @@ export const WON_LINE: Record<LevelId, LineKey> = { sloth: 'practice.won.fox', f
 export const levelName = (id: LevelId): string => t(`practice.level.${id}` as TextKey)
 const moveSquares = (move: Move): Square[] => [move.from, ...move.path]
 
-export function opponentListScreen(): Screen {
-  const wins = loadProgress().wins
+/** The friends to play against in `game`, with the wins against each. */
+export function opponentListScreen(game: GameId): Screen {
+  const wins = gameProgress(loadProgress(), game).wins
   // Suggest the first level not yet beaten.
   const suggested = LEVELS.find((l) => wins[l.id] === 0)?.id
   const cards = LEVELS.map((level) =>
     h(
       'a',
-      { class: `card opponent${level.id === suggested ? ' next' : ''}`, href: `#/play/${level.id}` },
+      { class: `card opponent${level.id === suggested ? ' next' : ''}`, href: `#/${game}/play/${level.id}` },
       h('span', { class: 'icon', 'aria-hidden': 'true' }, ICONS[level.id]),
       h('b', {}, levelName(level.id)),
       h('span', {}, t(`practice.level.${level.id}.about` as TextKey)),
       h('span', { class: 'wins' }, t('practice.wins', { n: wins[level.id] })),
     ),
   )
-  return { element: page(t('practice.title'), '#/', null, h('p', { class: 'lead' }, t('practice.choose')), h('nav', { class: 'cards' }, ...cards)) }
+  return { element: page(t('practice.title'), `#/${game}`, null, h('p', { class: 'lead' }, t('practice.choose')), h('nav', { class: 'cards' }, ...cards)) }
 }
 
 export function practiceScreen(id: string): Screen {
-  if (!LEVELS.some((l) => l.id === id)) return opponentListScreen()
+  if (!LEVELS.some((l) => l.id === id)) return opponentListScreen('checkers')
   return new PracticeGame(id as LevelId).screen
 }
 
@@ -77,7 +78,7 @@ class PracticeGame {
   constructor(private readonly level: LevelId) {
     const name = `${ICONS[level]} ${levelName(level)}`
     this.screen = {
-      element: page(name, '#/play', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element)),
+      element: page(name, '#/checkers/play', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element)),
       dispose: () => {
         window.clearTimeout(this.timer)
         window.clearTimeout(this.glowTimer)
@@ -235,7 +236,7 @@ class PracticeGame {
     this.over = true
     this.board.setInteractive(false)
     this.board.mark([])
-    this.pip.say(why, 'hmm', [button('practice.newGame', () => this.newGame(), 'primary'), h('a', { class: 'btn', href: '#/play' }, t('practice.otherOpponent'))])
+    this.pip.say(why, 'hmm', [button('practice.newGame', () => this.newGame(), 'primary'), h('a', { class: 'btn', href: '#/checkers/play' }, t('practice.otherOpponent'))])
   }
 
   /** Shows the result once the game is over; true if it is. */
@@ -249,12 +250,12 @@ class PracticeGame {
     this.over = true
     this.board.setInteractive(false)
     const again = button('practice.newGame', () => this.newGame(), 'primary')
-    const other = h('a', { class: 'btn', href: '#/play' }, t('practice.otherOpponent'))
+    const other = h('a', { class: 'btn', href: '#/checkers/play' }, t('practice.otherOpponent'))
     if (result.winner === 'dark') {
       updateProgress((p) => recordWin(p, this.level))
       const next = nextLevel(this.level)
       playSound('win')
-      const buttons = next ? [h('a', { class: 'btn primary', href: `#/play/${next}` }, `${ICONS[next]} ${levelName(next)}`), again] : [again, other]
+      const buttons = next ? [h('a', { class: 'btn primary', href: `#/checkers/play/${next}` }, `${ICONS[next]} ${levelName(next)}`), again] : [again, other]
       this.pip.say(WON_LINE[this.level], 'cheer', buttons)
     } else {
       playSound('lose')

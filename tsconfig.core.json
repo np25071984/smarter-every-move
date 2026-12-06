@@ -4,6 +4,6 @@
     "lib": ["ES2023"],
     "types": []
   },
-  "include": ["src/rules", "src/ai", "src/lessons", "src/puzzles", "src/progress", "src/i18n"],
+  "include": ["src/rules", "src/chess", "src/ai", "src/lessons", "src/puzzles", "src/progress", "src/i18n"],
   "exclude": ["src/**/*.test.ts"]
 }

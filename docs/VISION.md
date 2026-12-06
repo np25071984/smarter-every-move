@@ -9,10 +9,10 @@ Its wedge:
 2. **Opponents a child can beat.** The practice opponents make believable mistakes, so a win is earned and within reach (§4.3).
 3. **Safe by construction.** No accounts, no ads and no tracking: nothing a child does leaves the browser (§4.5).
 
-Checkers is the first game. The site may host other games later (§7).
+Checkers is the first game, and chess is being built as the second (§4.9, §5.4).
 
 ### 1.1 What it is not
-* **Not a strong checkers engine.** The AI exists to be beaten by children who are learning.
+* **Not a strong engine.** The AI exists to be beaten by children who are learning.
 * **Not an online platform, at first.** No accounts, score boards, chat or games between players (§7).
 * **Not a copy.** Lessons, puzzles, art and text are the project's own; nothing is taken from another site, book or game.
 
@@ -84,6 +84,13 @@ English. Every text the child sees lives in one file, so another language is a t
 ### 4.8 Sound
 The board answers every step, capture and crowning with a short sound, and a right move, a wrong one, a win and a loss each have their own. The sounds are made by the browser, with no sound files. Two switches on every screen turn off the sounds and Pip's voice, and the site remembers them on the device.
 
+### 4.9 Chess
+The site teaches chess as a second game, with Pip and the same kinds of lessons, practice and puzzles as checkers; the home page lets the child pick the game. The rules are the standard rules of chess:
+* An 8×8 board with a light square at each player's right. Each side has a king, a queen, two rooks, two bishops, two knights and eight pawns. White moves first; the child plays white.
+* Castling, en passant, and promotion of a pawn on the last rank to a queen, rook, bishop or knight.
+* A king may never be left in check. A player in check with no move loses: checkmate.
+* A game is drawn by stalemate, when neither side has enough pieces left to checkmate, after fifty moves each with no capture and no pawn moved, or when the same position comes up for the third time.
+
 ---
 
 ## 5. Milestones
@@ -97,6 +104,9 @@ More lessons on simple tactics, more puzzles, a second language, and play tested
 ### 5.3 M3: Accounts and online play (not committed)
 Decided after M2 (§7).
 
+### 5.4 Chess
+Chess as a second game (§4.9): first the rules, the board and a game against a simple opponent, then lessons, practice levels and puzzles. Built alongside M1 and M2.
+
 ---
 
 ## 6. Technical Direction
@@ -108,6 +118,6 @@ Decided after M2 (§7).
 ---
 
 ## 7. Open Questions & Future Ideas (not committed)
-* **Other games.** The site may later teach other games, such as chess. Nothing is built for them now.
+* **Other games.** The site may later teach games beyond checkers and chess. Nothing is built for them now.
 * **Accounts, score boards and online play.** Each needs data about children stored off their device, which brings parental consent and child-privacy law (COPPA, GDPR, the UK Age Appropriate Design Code). Accounts would belong to a parent, with the child as a profile under it; online play would have no free chat.
 * **The name.** "Checkers with Pip" is a working title, and the repository folder's name is not final. Search for existing products and trademarks before release.

@@ -15,6 +15,7 @@ flowchart LR
   screens --> storage[src/app/storage.ts: localStorage]
   subgraph core[pure core]
     rules[src/rules] 
+    chess[src/chess]
     ai[src/ai] --> rules
     lessons[src/lessons] --> rules
     puzzles[src/puzzles] --> rules
@@ -101,3 +102,10 @@ flowchart LR
 - Firefox on macOS follows every line its device speech says with a burst of noise far past full scale, about 10 ms at 11 kHz, whatever the voice, pitch or rate; voice files it plays are clean. There `deviceSpeechBroken` turns the device voice off, and unrecorded lines are silent, until [bug 2098798](https://bugzilla.mozilla.org/show_bug.cgi?id=2098798) is fixed.
 - Some browsers refuse audio before the page's first user gesture, so `play()` can reject; Pip then stays quiet and the mouth stops.
 - Each sound is a few oscillator notes with a short fade in and out, so none clicks. The `AudioContext` is made on the first sound, which always follows a tap.
+
+## 8. Chess
+
+- `src/chess/` holds the chess rules, pure like the checkers core and with its own types; the two games share no rules code. White, the child's side, starts at the bottom, so a square is `row * 8 + col` with row 0 as rank 8, as in checkers.
+- `legalMoves` generates each piece's moves, then drops those that leave the mover's king attacked. Castling is checked separately for the king's start, path and landing square, since the king may not castle out of or through check.
+- `moves.test.ts` counts every move sequence from the standard test positions (perft) against the published numbers, which catches errors in castling, en passant and promotion that single cases miss.
+- Positions are written as FEN in tests; the move-number field is not kept.

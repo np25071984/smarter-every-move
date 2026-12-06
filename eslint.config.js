@@ -1,8 +1,8 @@
 import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
 
-// The pure core: rules, AI, lessons, puzzles, progress and the texts (docs/IMPLEMENTATION.md §1).
-const core = ['src/rules/**/*.ts', 'src/ai/**/*.ts', 'src/lessons/**/*.ts', 'src/puzzles/**/*.ts', 'src/progress/**/*.ts', 'src/i18n/**/*.ts']
+// The pure core: the checkers and chess rules, AI, lessons, puzzles, progress and the texts (docs/IMPLEMENTATION.md §1).
+const core = ['src/rules/**/*.ts', 'src/chess/**/*.ts', 'src/ai/**/*.ts', 'src/lessons/**/*.ts', 'src/puzzles/**/*.ts', 'src/progress/**/*.ts', 'src/i18n/**/*.ts']
 
 export default tseslint.config(
   { ignores: ['dist', 'node_modules'] },

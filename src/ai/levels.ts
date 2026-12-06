@@ -11,7 +11,7 @@ export interface Level {
    * e^(-100 / temperature) times as often. 0 always plays the best move.
    */
   temperature: number
-  /** Whether Pip warns the child before a move that gives a piece away. */
+  /** Whether Pip warns the child before a move that gives a piece away, and offers help. */
   coach: boolean
 }
 
@@ -32,5 +32,7 @@ export const ADVANCE_VALUE = 3
 export const BACK_ROW_VALUE = 6
 /** How much worse than the best move, in hundredths of a man, a move must score for Pip to warn: most of a man. */
 export const COACH_MARGIN = 70
+/** How far Pip looks ahead to suggest a move when the child asks for help. */
+export const HELP_DEPTH = 4
 /** Captures past the search depth are followed at most this many plies further. */
 export const CAPTURE_EXTENSION = 8

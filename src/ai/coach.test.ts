@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { fromDiagram, parseSquare, startPosition } from '../rules/board'
-import { findMove, legalMoves } from '../rules/moves'
-import { warnMove } from './coach'
+import { findMove, legalMoves, moveName } from '../rules/moves'
+import { helpReason, suggestMove, warnMove } from './coach'
 
 describe('Pip’s warning', () => {
   // c3-d4 walks into e5xc3; c3-b4 is safe.
@@ -34,3 +34,41 @@ describe('Pip’s warning', () => {
     for (const move of legalMoves(start)) expect(warnMove(start, move)).toBeNull()
   })
 })
+
+describe('Pip’s help', () => {
+  const reason = (rows: string[], name: string) => {
+    const pos = fromDiagram(rows)
+    return helpReason(pos, findMove(pos, name))
+  }
+
+  it('gives the reason a move is good', () => {
+    // Dark c3, light d4: c3xe5 captures.
+    expect(reason(['........', '........', '........', '........', '...l....', '..d.....', '........', '........'], 'c3xe5')).toBe('capture')
+    // Dark a7 crowns on b8.
+    expect(reason(['........', 'd.......', '........', '........', '........', '........', '.......l', '........'], 'a7-b8')).toBe('crown')
+    // Light e5 threatens to take d4 by landing on c3, and f6 stops d4 taking e5; d4-c5 steps out of it.
+    expect(reason(['........', '........', '.....l..', '....l...', '...d....', '........', '........', '........'], 'd4-c5')).toBe('rescue')
+    expect(reason(['........', '........', '........', '........', '........', '..d.....', '.......l', '........'], 'c3-b4')).toBe('forward')
+    expect(reason(['........', '........', '........', '........', '........', '..D.....', '.......l', '........'], 'c3-d2')).toBe('safe')
+    // c3-d4 is taken by e5xc3 and b2xd4 takes back; a1 stops light jumping on.
+    expect(reason(['........', '........', '........', '....l...', '........', '..d.....', '.d......', 'd.......'], 'c3-d4')).toBe('trade')
+    expect(reason(['........', '........', '........', '....l...', '........', '..d.....', '........', '........'], 'c3-d4')).toBe('least')
+  })
+
+  it('never praises a crowning that costs a piece', () => {
+    // d4 is stuck and e5xc3 takes it whatever dark does; a7-b8 is the only move.
+    expect(reason(['........', 'd.......', '.l...l..', '..l.l...', '...d....', '........', '........', '........'], 'a7-b8')).toBe('least')
+  })
+
+  it('suggests a safe move over one that gives a piece away', () => {
+    expect(moveName(suggestMove(pos())!.move)).toBe('c3-b4')
+  })
+
+  it('suggests a move in the opening', () => {
+    expect(suggestMove(startPosition())?.reason).toBe('forward')
+  })
+})
+
+function pos() {
+  return fromDiagram(['........', '........', '........', '....l...', '........', '..d.....', '........', '........'])
+}

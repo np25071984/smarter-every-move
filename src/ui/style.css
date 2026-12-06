@@ -64,6 +64,9 @@ h1 { margin: 0; font-size: 1.5rem; }
 .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #cfdcc4; }
 .btn.primary { background: var(--leaf); color: white; box-shadow: 0 3px 0 var(--leaf-dark); }
 .btn.quiet { background: #eef3e8; font-weight: 600; }
+.btn.help { background: #fff3c4; }
+.btn.help.glow { animation: glow 1.4s ease-in-out infinite alternate; }
+@keyframes glow { from { box-shadow: 0 3px 0 #cfdcc4, 0 0 0 0 var(--sun); } to { box-shadow: 0 3px 0 #cfdcc4, 0 0 0 8px var(--sun); } }
 .btn:disabled { opacity: 0.4; cursor: default; }
 
 /* Playing screens: the board beside Pip, or above Pip on a narrow screen */

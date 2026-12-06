@@ -2,12 +2,12 @@
 
 import { levelById, LEVELS, type LevelId } from '../ai/levels'
 import { seededRng, type Rng } from '../ai/rng'
-import { warnMove } from '../ai/coach'
+import { suggestMove, warnMove } from '../ai/coach'
 import { chooseMove } from '../ai/search'
 import { loadProgress, updateProgress } from '../app/storage'
 import { t, type LineKey, type TextKey } from '../i18n/text'
 import { nextLevel, recordWin } from '../progress/progress'
-import { startPosition, type Position } from '../rules/board'
+import { squareName, startPosition, type Position } from '../rules/board'
 import { applyMove, outcome, type Move } from '../rules/moves'
 import { BoardView } from './board'
 import { h } from './dom'
@@ -17,6 +17,8 @@ import { playSound } from './sounds'
 
 /** How long the AI seems to think, so the child sees its move coming. */
 const THINK_MS = 700
+/** How long the child's turn lasts before the Help button starts to glow. */
+const HELP_GLOW_MS = 10_000
 
 const ICONS: Record<LevelId, string> = { sloth: '🦥', fox: '🦊', owl: '🦉' }
 /** What Pip says after a win against each level: the suggestion of the next one. */
@@ -51,6 +53,13 @@ class PracticeGame {
   /** Positions at the start of each of the child's turns, for taking a move back. */
   private history: Position[] = []
   private timer: number | undefined
+  private glowTimer: number | undefined
+  /** The opponent's last move, kept marked while the child thinks. */
+  private lastReply: Move | null = null
+  /** True from the child's move until it is played or taken back, so Help and a second move wait. */
+  private moving = false
+  /** Whether Help glows: the child has been on this turn for a while. */
+  private helpGlows = false
   private over = false
   /** Counts restarts and take-backs, so a move still animating for an old position is dropped. */
   private version = 0
@@ -65,7 +74,10 @@ class PracticeGame {
     const name = `${ICONS[level]} ${levelName(level)}`
     this.screen = {
       element: page(name, '#/play', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element)),
-      dispose: () => window.clearTimeout(this.timer),
+      dispose: () => {
+        window.clearTimeout(this.timer)
+        window.clearTimeout(this.glowTimer)
+      },
     }
     this.newGame()
   }
@@ -73,17 +85,47 @@ class PracticeGame {
   private buttons(): HTMLElement[] {
     const undo = button('practice.undo', () => this.takeBack(), 'quiet')
     undo.disabled = this.history.length === 0 || this.pos.turn !== 'dark'
-    return [undo, button('practice.newGame', () => this.newGame(), 'quiet')]
+    const buttons = [undo, button('practice.newGame', () => this.newGame(), 'quiet')]
+    if (levelById(this.level).coach && this.pos.turn === 'dark' && !this.over) {
+      buttons.unshift(button('practice.help', () => this.help(), `help${this.helpGlows ? ' glow' : ''}`))
+    }
+    return buttons
+  }
+
+  /** Starts the child's turn: Pip says so, and Help glows if the child takes a while. */
+  private yourTurn(): void {
+    window.clearTimeout(this.glowTimer)
+    this.helpGlows = false
+    this.moving = false
+    this.pip.say('practice.yourTurn', 'happy', this.buttons())
+    if (!levelById(this.level).coach) return
+    this.glowTimer = window.setTimeout(() => {
+      this.helpGlows = true
+      this.screen.element.querySelector('.btn.help')?.classList.add('glow')
+    }, HELP_GLOW_MS)
+  }
+
+  /** Lights up the move Pip suggests and says why; the child still plays it. */
+  private help(): void {
+    if (this.moving) return
+    const suggestion = suggestMove(this.pos)
+    if (!suggestion) return
+    window.clearTimeout(this.glowTimer)
+    this.helpGlows = false
+    const { move, reason } = suggestion
+    this.board.show(this.pos, { interactive: true, lastMove: this.lastReply, highlight: [move.from, ...move.path].map(squareName) })
+    this.pip.say(`help.${reason}`, 'happy', this.buttons())
   }
 
   private newGame(): void {
     this.version++
     window.clearTimeout(this.timer)
     this.pos = startPosition()
+    this.lastReply = null
     this.history = []
     this.over = false
     this.board.show(this.pos, { interactive: true })
-    this.pip.say('practice.yourTurn', 'happy', this.buttons())
+    this.yourTurn()
   }
 
   private takeBack(): void {
@@ -92,13 +134,16 @@ class PracticeGame {
     this.version++
     window.clearTimeout(this.timer)
     this.pos = previous
+    this.lastReply = null
     this.over = false
     this.board.show(this.pos, { interactive: true })
-    this.pip.say('practice.yourTurn', 'happy', this.buttons())
+    this.yourTurn()
   }
 
   private async childMoved(move: Move): Promise<void> {
-    if (this.over || this.pos.turn !== 'dark') return
+    if (this.over || this.pos.turn !== 'dark' || this.moving) return
+    this.moving = true
+    window.clearTimeout(this.glowTimer)
     const version = this.version
     const warning = levelById(this.level).coach ? warnMove(this.pos, move) : null
     this.board.setInteractive(false)
@@ -112,8 +157,8 @@ class PracticeGame {
     this.pip.say(`practice.careful.${this.level}` as LineKey, 'hmm', [
       button('practice.moveAnyway', () => this.play(move, after), 'primary'),
       button('practice.tryAnother', () => {
-        this.board.show(this.pos, { interactive: true })
-        this.pip.say('practice.yourTurn', 'happy', this.buttons())
+        this.board.show(this.pos, { interactive: true, lastMove: this.lastReply })
+        this.yourTurn()
       }),
     ])
   }
@@ -134,8 +179,9 @@ class PracticeGame {
     await this.board.animate(move)
     if (version !== this.version) return
     this.pos = applyMove(this.pos, move)
+    this.lastReply = move
     this.board.show(this.pos, { interactive: true, lastMove: move })
-    if (!this.ended()) this.pip.say('practice.yourTurn', 'happy', this.buttons())
+    if (!this.ended()) this.yourTurn()
   }
 
   /** Shows the result once the game is over; true if it is. */

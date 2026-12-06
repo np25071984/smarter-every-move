@@ -72,6 +72,7 @@ describe('a chess puzzle goal', () => {
     const pos2 = applyMove(pos1, findMove(pos1, 'h1xb1'))
     expect(captured(start, [findMove(start, 'a1-b1'), findMove(pos1, 'h1xb1'), findMove(pos2, 'b7xa8=Q')])).toBe(500 - 900)
     // A pawn queened and taken at once costs a pawn: b8=Q, Kxb8, then the knight takes the rook on d7.
+    // The h-pawn keeps the end from a bare-knight draw, which no goal reaches.
     const sac = fromFen('k7/1P1r4/8/4N3/8/8/7P/4K3 w - - 0')
     const s1 = applyMove(sac, findMove(sac, 'b7-b8=Q'))
     const s2 = applyMove(s1, findMove(s1, 'a8xb8'))
@@ -85,6 +86,13 @@ describe('a chess puzzle goal', () => {
     const start = fromFen('7k/8/8/3r4/8/4N3/p7/4K3 w - - 0')
     const s1 = applyMove(start, findMove(start, 'e1-e2'))
     const s2 = applyMove(s1, findMove(s1, 'a2-a1=Q'))
-    expect(captured(start, [findMove(start, 'e1-e2'), findMove(s1, 'a2-a1=Q'), findMove(s2, 'e3xd5')])).toBe(500 - 800)
+    const line = [findMove(start, 'e1-e2'), findMove(s1, 'a2-a1=Q'), findMove(s2, 'e3xd5')]
+    expect(captured(start, line)).toBe(500 - 800)
+    expect(chessGoalMet('material', start, line)).toBe(false)
+    // Taken at once, the new queen nets white the pawn it was.
+    const r = fromFen('7k/8/8/8/8/8/p7/1R2K3 w - - 0')
+    const r1 = applyMove(r, findMove(r, 'e1-e2'))
+    const r2 = applyMove(r1, findMove(r1, 'a2-a1=Q'))
+    expect(captured(r, [findMove(r, 'e1-e2'), findMove(r1, 'a2-a1=Q'), findMove(r2, 'b1xa1')])).toBe(100)
   })
 })

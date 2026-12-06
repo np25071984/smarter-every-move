@@ -67,8 +67,7 @@ function capturedAlong(line: readonly Move[], positions: readonly Position[]): n
     const piece = move.capture === null ? null : positions[i]!.board[move.capture]
     const value = piece ? (promoted.has(move.capture!) ? PIECE_VALUES.pawn : PIECE_VALUES[piece.kind]) : 0
     if (move.capture !== null) promoted.delete(move.capture)
-    const mover = positions[i]!.board[move.from]!.side
-    if (move.promotion && mover === 'black') sum -= PIECE_VALUES[move.promotion] - PIECE_VALUES.pawn
+    if (move.promotion && positions[i]!.turn === 'black') sum -= PIECE_VALUES[move.promotion] - PIECE_VALUES.pawn
     else if (promoted.delete(move.from) || move.promotion) promoted.add(move.to)
     return piece ? sum + (piece.side === 'white' ? -1 : 1) * value : sum
   }, 0)

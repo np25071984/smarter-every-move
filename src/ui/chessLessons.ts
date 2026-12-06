@@ -12,7 +12,6 @@ import { promotionChoices } from './chessPromotion'
 import type { ChessOops } from './chessSelection'
 import { h } from './dom'
 import { button, link, page, praise, type Screen } from './layout'
-import { answerTap } from './lessonTap'
 import { pagePip } from './panda'
 import { playSound } from './sounds'
 
@@ -53,7 +52,6 @@ class ChessLessonPlayer {
     this.note.textContent = t('lesson.step', { n: this.step + 1, total: this.lesson.steps.length })
     this.version++
     this.board.show(this.before, { interactive: !!step.task, highlight: step.highlight?.map(parseSquare) })
-    this.next = null
     if (step.task) this.pip.say(step.text, 'happy', this.taskButtons())
     else this.pip.say(step.text, 'happy', [this.nextButton()])
   }
@@ -65,8 +63,6 @@ class ChessLessonPlayer {
 
   /** The Next button on show, if any; it glows once Pip has finished speaking. */
   private next: HTMLElement | null = null
-  /** When the Next button on show appeared, from `performance.now()`. */
-  private nextAt = 0
 
   private nextButton(): HTMLElement {
     const last = this.step === this.lesson.steps.length - 1
@@ -77,16 +73,13 @@ class ChessLessonPlayer {
     })
     queueMicrotask(() => b.focus())
     this.next = b
-    this.nextAt = performance.now()
     return b
   }
 
-  /** A tap on the board while Next is on show: once Pip has finished, it goes on like Next; before, it knocks and points to Next. */
+  /** A tap on the board while it takes no moves: Pip tilts its head and Next bounces, to show where to go. */
   private nudge(): void {
     const next = this.next
-    const answer = answerTap({ nextShown: !!next?.isConnected, pipFinished: this.pip.finished(), shownForMs: performance.now() - this.nextAt })
-    if (!next || answer === 'nothing') return
-    if (answer === 'goOn') return next.click()
+    if (this.current.task || !next?.isConnected) return
     playSound('nudge')
     this.pip.react('hmm')
     next.classList.remove('nudge')

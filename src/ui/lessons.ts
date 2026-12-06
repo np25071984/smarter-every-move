@@ -12,7 +12,6 @@ import { BoardView } from './board'
 import { h } from './dom'
 import { button, link, page, praise, type Screen } from './layout'
 import { nextStepButton } from './home'
-import { answerTap } from './lessonTap'
 import { pagePip } from './panda'
 import type { Oops } from './selection'
 import { playSound } from './sounds'
@@ -96,8 +95,6 @@ class LessonPlayer {
 
   /** The Next button on show, if any; it glows once Pip has finished speaking. */
   private next: HTMLElement | null = null
-  /** When the Next button on show appeared, from `performance.now()`. */
-  private nextAt = 0
 
   private nextButton(): HTMLElement {
     const last = this.step === this.lesson.steps.length - 1
@@ -108,7 +105,6 @@ class LessonPlayer {
     })
     queueMicrotask(() => b.focus())
     this.next = b
-    this.nextAt = performance.now()
     return b
   }
 
@@ -128,12 +124,10 @@ class LessonPlayer {
     }
   }
 
-  /** A tap on the board while Next is on show: once Pip has finished, it goes on like Next; before, it knocks and points to Next. */
+  /** A tap on the board on a step that only explains: Pip tilts its head and Next bounces, to show where to go. */
   private nudge(): void {
     const next = this.next
-    const answer = answerTap({ nextShown: !!next?.isConnected, pipFinished: this.pip.finished(), shownForMs: performance.now() - this.nextAt })
-    if (!next || answer === 'nothing') return
-    if (answer === 'goOn') return next.click()
+    if (!next?.isConnected) return
     playSound('nudge')
     this.pip.react('hmm')
     next.classList.remove('nudge')

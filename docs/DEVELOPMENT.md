@@ -17,7 +17,7 @@ The address picks the screen: `#/` picks the game; `#/checkers`, `#/checkers/les
 ## Source layout
 
 - `src/rules/`: the board, positions and diagrams (`board.ts`), move generation and results (`moves.ts`), and a game's record for take-backs and repetition (`game.ts`).
-- `src/chess/`: the chess rules: the board, positions and FEN (`board.ts`), move generation and results (`moves.ts`) and a game's record (`game.ts`); and the chess AI (`search.ts`) with its levels (`levels.ts`).
+- `src/chess/`: the chess rules: the board, positions and FEN (`board.ts`), move generation and results (`moves.ts`) and a game's record (`game.ts`); the chess AI (`search.ts`) with its levels (`levels.ts`), and Pip's warnings and help (`coach.ts`).
 - `src/ai/`: the AI's search and move choice (`search.ts`), its levels and weights (`levels.ts`), and the seeded generator.
 - `src/lessons/`: the lesson and goal types (`lessons.ts`) and the lessons (`catalog.ts`).
 - `src/puzzles/`: the puzzle types and judging (`puzzles.ts`) and the puzzles (`catalog.ts`).

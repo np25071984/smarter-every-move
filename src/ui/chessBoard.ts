@@ -26,6 +26,8 @@ export class ChessBoardView {
   private selected: Square | null = null
   private interactive = false
   private highlight: Square[] = []
+  private danger: Square[] = []
+  private threat: Square[] = []
   private lastMove: Move | null = null
   private readonly marks: SVGGElement
   private readonly pieces: SVGGElement
@@ -44,12 +46,18 @@ export class ChessBoardView {
   }
 
   /** Shows a position. `interactive` lets the side to move be played by taps. */
-  show(pos: Position, opts: { interactive?: boolean; highlight?: readonly Square[]; lastMove?: Move | null; keepSelection?: boolean } = {}): void {
+  /** `danger` marks the child's piece at risk, `threat` the piece that would take it. */
+  show(
+    pos: Position,
+    opts: { interactive?: boolean; highlight?: readonly Square[]; lastMove?: Move | null; keepSelection?: boolean; danger?: readonly Square[]; threat?: readonly Square[] } = {},
+  ): void {
     this.pos = pos
     this.legal = legalMoves(pos)
     this.interactive = opts.interactive ?? false
     this.highlight = [...(opts.highlight ?? [])]
     this.lastMove = opts.lastMove ?? null
+    this.danger = [...(opts.danger ?? [])]
+    this.threat = [...(opts.threat ?? [])]
     if (!opts.keepSelection) this.selected = null
     this.drawPieces()
     this.drawMarks()
@@ -80,6 +88,8 @@ export class ChessBoardView {
     if (!this.interactive) this.selected = null
     this.highlight = []
     this.lastMove = null
+    this.danger = []
+    this.threat = []
     this.drawMarks()
     const at = (sq: Square) => this.pieces.querySelector<SVGGElement>(`[data-square="${sq}"]`)
     const slide = (piece: SVGGElement | null, to: Square) => {
@@ -127,6 +137,8 @@ export class ChessBoardView {
     const square = (sq: Square, cls: string) => this.marks.append(svg('rect', { x: colOf(sq), y: rowOf(sq), width: 1, height: 1, class: cls }))
     if (this.lastMove) for (const sq of [this.lastMove.from, this.lastMove.to]) square(sq, 'last')
     for (const sq of this.highlight) square(sq, 'shine')
+    for (const sq of this.danger) square(sq, 'danger')
+    for (const sq of this.threat) square(sq, 'threat')
     // A king in check glows red, so the child sees why only some moves are allowed.
     if (this.pos && inCheck(this.pos)) square(kingSquare(this.pos, this.pos.turn), 'check')
     if (this.selected === null || !this.interactive || !this.pos) return

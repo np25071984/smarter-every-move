@@ -9,12 +9,14 @@ export interface ChessLevel {
   depth: number
   /** How freely it picks a worse move: a move a pawn worse than the best is chosen e^(-100 / temperature) times as often. */
   temperature: number
+  /** Whether Pip warns the child before a move that gives a piece away, and offers help. */
+  coach: boolean
 }
 
 export const CHESS_LEVELS: readonly ChessLevel[] = [
-  { id: 'sloth', depth: 0, temperature: 120 },
-  { id: 'fox', depth: 1, temperature: 60 },
-  { id: 'owl', depth: 2, temperature: 15 },
+  { id: 'sloth', depth: 0, temperature: 200, coach: true },
+  { id: 'fox', depth: 1, temperature: 70, coach: false },
+  { id: 'owl', depth: 2, temperature: 15, coach: false },
 ]
 
 export const chessLevelById = (id: LevelId): ChessLevel => CHESS_LEVELS.find((l) => l.id === id) ?? CHESS_LEVELS[0]!
@@ -25,5 +27,9 @@ export const PIECE_VALUES: Record<Kind, number> = { pawn: 100, knight: 300, bish
 export const CENTRE_VALUE = 6
 /** Per row a pawn has advanced, so pawns march towards promotion. */
 export const PAWN_ADVANCE_VALUE = 4
+/** How much worse than the best move, in hundredths of a pawn, a move must score for Pip to warn: most of a pawn. */
+export const COACH_MARGIN = 80
+/** How far Pip looks ahead to suggest a move when the child asks for help. */
+export const HELP_DEPTH = 2
 /** Captures past the search depth are followed at most this many plies further. */
 export const CAPTURE_EXTENSION = 4

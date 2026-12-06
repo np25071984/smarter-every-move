@@ -42,7 +42,9 @@ h1 { margin: 0; font-size: 1.5rem; }
 /* What the site is, for a parent, below the games. */
 .parents { margin: 32px 0 8px; font-size: 0.95rem; color: #5b6a5c; }
 .parents h2 { font-size: 1.05rem; margin: 0 0 4px; color: var(--ink); }
-.parents p { margin: 0 0 6px; }
+.parents p, .parents ul { margin: 0 0 6px; }
+.parents ul { padding: 0; list-style: none; }
+.parents li::before { content: '✓ '; color: var(--leaf); font-weight: 700; }
 
 /* Cards and rows */
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }

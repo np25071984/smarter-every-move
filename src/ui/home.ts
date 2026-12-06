@@ -80,7 +80,7 @@ export function homeScreen(): Screen {
         card('#/checkers', checkersIcon(), t('home.checkers'), t('home.checkers.about')),
         card('#/chess', h('span', { class: 'chess-icon' }, '♞︎'), t('home.chess'), t('home.chess.about')),
       ),
-      h('section', { class: 'parents' }, h('h2', {}, t('home.parents.title')), h('p', {}, t('home.parents.about')), h('p', {}, t('home.parents.promise'))),
+      h('section', { class: 'parents' }, h('h2', {}, t('home.parents.title')), h('p', {}, t('home.parents.about')), h('ul', {}, h('li', {}, t('home.parents.free')), h('li', {}, t('home.parents.private')), h('li', {}, t('home.parents.local')))),
     ),
   }
 }

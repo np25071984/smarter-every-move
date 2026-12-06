@@ -4,7 +4,7 @@
 import { backRow, opponent, rowOf, type Position, type Square } from './board'
 import { COACH_MARGIN, HELP_DEPTH, HELP_WINDOW } from './levels'
 import { applyMove, inCheck, legalMoves, sameMove, type Move } from './moves'
-import { evaluate, scoreMoves } from './search'
+import { evaluate, scoreMoves, WIN } from './search'
 
 export interface Warning {
   /** The opponent's capture in reply. */
@@ -24,40 +24,58 @@ function targets(pos: Position): Set<Square> {
 /** Scores every move by following only the captures after it: how a piece is given away at once. */
 const shallow = (pos: Position): Scored => scoreMoves(pos, 0)
 
+/** What the position offers before the child moves, worked out once for every move weighed against it. */
+export interface Before {
+  /** Every move, scored by `shallow`. */
+  scored: Scored
+  /** What passing keeps (`standing`); null in check. */
+  base: number | null
+  /** The opponent's captures and promotions, were it its turn, scored; none in check, where its turn would take the king. */
+  earlier: Scored
+  /** The opponent's score, were it its turn, standing still. */
+  still: number
+}
+
+export function weigh(pos: Position): Before {
+  const flipped: Position = { ...pos, turn: opponent(pos.turn), enPassant: null }
+  const still = evaluate(flipped, flipped.turn)
+  const scored = shallow(pos)
+  if (inCheck(pos)) return { scored, base: null, earlier: [], still }
+  const earlier = shallow(flipped).filter((s) => s.move.capture !== null || s.move.promotion)
+  return { scored, base: -Math.max(still, ...earlier.map((s) => s.score)), earlier, still }
+}
+
 /**
  * What the side to move would keep if it could pass. The opponent may then stand still or capture, as it
  * may after any move in `shallow`'s scores, so the two compare: a piece already lost costs this as much
  * as any move. Null when in check, where passing makes no sense.
  */
-export function standing(pos: Position): number | null {
-  if (inCheck(pos)) return null
-  const flipped: Position = { ...pos, turn: opponent(pos.turn), enPassant: null }
-  const gains = shallow(flipped)
-    .filter((s) => s.move.capture !== null || s.move.promotion)
-    .map((s) => s.score)
-  return -Math.max(evaluate(flipped, flipped.turn), ...gains)
+export const standing = (pos: Position): number | null => weigh(pos).base
+
+/**
+ * Whether `move` scores at least `COACH_MARGIN` below `standing`: the move itself gives something away, by
+ * leaving a piece where it can be taken or by taking a guard from one. A piece already lost, or a better
+ * move missed, is not: in chess no capture is forced. In check, the move is compared with the best.
+ */
+function givesAway(move: Move, before: Before): boolean {
+  const mine = before.scored.find((s) => sameMove(s.move, move))
+  const limit = before.base ?? Math.max(...before.scored.map((s) => s.score))
+  return !!mine && mine.score <= limit - COACH_MARGIN
 }
 
 /**
- * Warns when `move` scores at least `COACH_MARGIN` below `standing`: the move itself gives something away,
- * by leaving a piece where it can be taken or by taking a guard from one. A piece already lost, or a better
- * move missed, is no warning: in chess no capture is forced. In check, the move is compared with the best.
+ * Warns before a move that gives something away (`givesAway`), naming the capture the move made worth the
+ * most more: a new one counts from standing still, one whose guard the move took from what it was worth
+ * before. No capture risen in worth means the loss is something no mark can show, so no warning.
  */
-export function warnMove(pos: Position, move: Move, scored: Scored = shallow(pos), base: number | null = standing(pos)): Warning | null {
-  const mine = scored.find((s) => sameMove(s.move, move))
-  const limit = base ?? Math.max(...scored.map((s) => s.score))
-  if (!mine || mine.score > limit - COACH_MARGIN) return null
-  // Mark the capture the move made worth the most more: a new one counts from standing still, one
-  // whose guard the move took from what it was worth before.
-  const flipped: Position = { ...pos, turn: opponent(pos.turn), enPassant: null }
-  const earlier = shallow(flipped)
-  const still = evaluate(flipped, flipped.turn)
-  const worthBefore = (m: Move) => earlier.find((s) => s.move.from === m.from && s.move.to === m.to)?.score ?? still
-  const reply = shallow(applyMove(pos, move))
+export function warnMove(pos: Position, move: Move, before: Before = weigh(pos)): Warning | null {
+  if (!givesAway(move, before)) return null
+  const worthBefore = (m: Move) => before.earlier.find((s) => sameMove(s.move, m))?.score ?? before.still
+  const best = shallow(applyMove(pos, move))
     .filter((s) => s.move.capture !== null)
-    .map((s) => ({ move: s.move, rise: s.score - Math.max(worthBefore(s.move), still) }))
-    .sort((a, b) => b.rise - a.rise)[0]?.move
-  return reply ? { reply, lost: reply.capture! } : null
+    .map((s) => ({ move: s.move, rise: s.score - Math.max(worthBefore(s.move), before.still) }))
+    .sort((a, b) => b.rise - a.rise)[0]
+  return best && best.rise > 0 ? { reply: best.move, lost: best.move.capture! } : null
 }
 
 /**
@@ -82,17 +100,18 @@ export interface ChessSuggestion {
 export function suggestMove(pos: Position): ChessSuggestion | null {
   const deep = scoreMoves(pos, HELP_DEPTH, HELP_WINDOW).sort((a, b) => b.score - a.score)
   if (deep.length === 0) return null
-  const scored = shallow(pos)
-  const base = standing(pos)
-  const passes = (s: { move: Move }) => !warnMove(pos, s.move, scored, base)
+  const before = weigh(pos)
+  const passes = (s: { move: Move }) => !givesAway(s.move, before)
   const exact = deep.filter((s) => s.score > deep[0]!.score - HELP_WINDOW)
-  const rest = [...scored].sort((a, b) => b.score - a.score)
+  // A deep bound below a mate's score is a mate found, bound or not.
+  const mated = (m: Move) => deep.some((s) => sameMove(s.move, m) && s.score < -WIN / 2)
+  const rest = [...before.scored].sort((a, b) => b.score - a.score).filter((s) => !mated(s.move))
   const move = (exact.find(passes) ?? rest.find((s) => passes(s) && !allowsMate(pos, s.move)) ?? deep[0]!).move
-  return { move, reason: helpReason(pos, move, scored) }
+  return { move, reason: helpReason(pos, move, before.scored) }
 }
 
 /** Whether the opponent can checkmate at once after `move`. */
-function allowsMate(pos: Position, move: Move): boolean {
+export function allowsMate(pos: Position, move: Move): boolean {
   const after = applyMove(pos, move)
   return legalMoves(after).some((reply) => {
     const next = applyMove(after, reply)

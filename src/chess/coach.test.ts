@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fromFen, parseSquare, startPosition } from './board'
-import { helpReason, standing, suggestMove, warnMove } from './coach'
+import { allowsMate, helpReason, standing, suggestMove, warnMove } from './coach'
 import { findMove, legalMoves, moveName } from './moves'
 
 const reason = (fen: string, name: string) => {
@@ -41,6 +41,13 @@ describe('Pip’s chess warning', () => {
     expect(standing(fromFen('4r1k1/8/8/8/8/8/8/4K3 w - - 0'))).toBeNull()
   })
 
+  it('weighs a move made in check without passing', () => {
+    // The rook on e8 checks; the queen steps into the e-file at e5, where the rook takes it.
+    const checked = fromFen('4r1k1/8/8/8/8/8/8/Q3K3 w - - 0')
+    expect(warnMove(checked, findMove(checked, 'a1-e5'))?.lost).toBe(parseSquare('e5'))
+    expect(suggestMove(checked)).not.toBeNull()
+  })
+
   it('warns when a move takes the guard from a piece', () => {
     // The pawn on c3 guards the knight on d4 from the rook on d8.
     const guarded = fromFen('3rk3/8/8/8/3N4/2P5/8/4K3 w - - 0')
@@ -77,6 +84,14 @@ describe('Pip’s chess help', () => {
     expect(reason('4k3/8/8/3p4/4N3/8/P7/4K3 w - - 0', 'a2-a3')).not.toBe('rescue')
     // Stepping out of check is no rescue.
     expect(reason('4r1k1/8/8/8/8/8/8/4K3 w - - 0', 'e1-d1')).not.toBe('rescue')
+  })
+
+  it('sees a mate in one a move allows', () => {
+    // The knight on e3 can block Ra1+ on d1 or f1, and from c2 it guards a1; from g4 it does neither.
+    const pos = fromFen('r5k1/8/8/8/8/4N3/5PPP/6K1 w - - 0')
+    expect(allowsMate(pos, findMove(pos, 'e3-g4'))).toBe(true)
+    expect(allowsMate(pos, findMove(pos, 'h2-h3'))).toBe(false)
+    expect(allowsMate(pos, findMove(pos, 'e3-c2'))).toBe(false)
   })
 
   it('suggests the move that loses least when every move loses something', () => {

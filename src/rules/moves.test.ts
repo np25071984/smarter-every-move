@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fromDiagram, parseSquare, startPosition, toDiagram } from './board'
-import { applyMove, DRAW_QUIET_PLIES, findMove, legalMoves, moveName, outcome } from './moves'
+import { applyMove, DRAW_OFFER_PLIES, DRAW_QUIET_PLIES, drawOfferDue, findMove, legalMoves, moveName, outcome } from './moves'
 
 const names = (diagram: string[], turn: 'dark' | 'light' = 'dark') => legalMoves(fromDiagram(diagram, turn)).map(moveName).sort()
 
@@ -65,7 +65,21 @@ describe('outcome', () => {
 
   it('draws after forty quiet moves each', () => {
     const pos = { ...fromDiagram(['.......L', '........', '........', '........', '........', '........', '........', 'D.......']), quiet: DRAW_QUIET_PLIES }
-    expect(outcome(pos)).toEqual({ kind: 'draw' })
+    expect(outcome(pos)).toEqual({ kind: 'draw', why: 'quiet' })
+  })
+
+  it('offers a draw once, half way to the quiet-moves draw', () => {
+    const kings = fromDiagram(['.......L', '........', '........', '........', '........', '........', '........', 'D.......'])
+    const due = (quiet: number) => drawOfferDue({ ...kings, quiet })
+    expect([DRAW_OFFER_PLIES - 1, DRAW_OFFER_PLIES, DRAW_OFFER_PLIES + 1, DRAW_OFFER_PLIES + 2].map(due)).toEqual([false, true, true, false])
+  })
+
+  it('draws when a position comes up for the third time', () => {
+    const start = fromDiagram(['.......L', '........', '........', '........', '........', '........', '........', 'D.......'])
+    const line = [start]
+    for (const name of ['a1-b2', 'h8-g7', 'b2-a1', 'g7-h8', 'a1-b2', 'h8-g7', 'b2-a1', 'g7-h8']) line.push(applyMove(line[line.length - 1]!, findMove(line[line.length - 1]!, name)))
+    expect(outcome(line[4]!, line.slice(0, 4)).kind).toBe('playing')
+    expect(outcome(line[8]!, line.slice(0, 8))).toEqual({ kind: 'draw', why: 'repeat' })
   })
 
   it('counts only king moves without a capture as quiet', () => {

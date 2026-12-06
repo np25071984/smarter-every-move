@@ -7,8 +7,8 @@ import { chooseMove } from '../ai/search'
 import { loadProgress, updateProgress } from '../app/storage'
 import { t, type LineKey, type TextKey } from '../i18n/text'
 import { nextLevel, recordWin } from '../progress/progress'
-import { squareName, startPosition, type Position } from '../rules/board'
-import { applyMove, outcome, type Move } from '../rules/moves'
+import { squareName, startPosition, type Position, type Square } from '../rules/board'
+import { applyMove, drawOfferDue, outcome, type Move } from '../rules/moves'
 import { BoardView } from './board'
 import { h } from './dom'
 import { button, page, type Screen } from './layout'
@@ -16,7 +16,7 @@ import { createPip } from './panda'
 import { playSound } from './sounds'
 
 /** How long the AI seems to think, so the child sees its move coming. */
-const THINK_MS = 700
+const THINK_MS = 300
 /** How long the child's turn lasts before the Help button starts to glow. */
 const HELP_GLOW_MS = 10_000
 
@@ -24,6 +24,7 @@ const ICONS: Record<LevelId, string> = { sloth: '🦥', fox: '🦊', owl: '🦉'
 /** What Pip says after a win against each level: the suggestion of the next one. */
 const WON_LINE: Record<LevelId, LineKey> = { sloth: 'practice.won.fox', fox: 'practice.won.owl', owl: 'practice.won.last' }
 const levelName = (id: LevelId): string => t(`practice.level.${id}` as TextKey)
+const moveSquares = (move: Move): Square[] => [move.from, ...move.path]
 
 export function opponentListScreen(): Screen {
   const wins = loadProgress().wins
@@ -52,6 +53,12 @@ class PracticeGame {
   private pos: Position = startPosition()
   /** Positions at the start of each of the child's turns, for taking a move back. */
   private history: Position[] = []
+  /** Every position of the game so far, the current one last, for the draw by repetition. */
+  private line: Position[] = []
+  /** A move the child made while the opponent's was still playing, to play once it ends. */
+  private queued: Move | null = null
+  /** True while the opponent's move is on its way, from the child's move to the end of the animation. */
+  private replying = false
   private timer: number | undefined
   private glowTimer: number | undefined
   /** The opponent's last move, kept marked while the child thinks. */
@@ -65,7 +72,7 @@ class PracticeGame {
   private version = 0
   private readonly rng: Rng = seededRng(Date.now())
   private readonly pip = createPip()
-  private readonly board = new BoardView({ onMove: (m) => void this.childMoved(m), onOops: (o) => {
+  private readonly board = new BoardView({ onMove: (m) => this.boardMove(m), onOops: (o) => {
       playSound('wrong')
       this.pip.say(o, 'hmm', this.buttons())
     }, })
@@ -113,7 +120,7 @@ class PracticeGame {
     window.clearTimeout(this.glowTimer)
     this.helpGlows = false
     const { move, reason } = suggestion
-    this.board.show(this.pos, { interactive: true, lastMove: this.lastReply, highlight: [move.from, ...move.path].map(squareName) })
+    this.board.show(this.pos, { interactive: true, lastMove: this.lastReply, highlight: moveSquares(move).map(squareName) })
     this.pip.say(`help.${reason}`, 'happy', this.buttons())
   }
 
@@ -123,6 +130,9 @@ class PracticeGame {
     this.pos = startPosition()
     this.lastReply = null
     this.history = []
+    this.line = [this.pos]
+    this.queued = null
+    this.replying = false
     this.over = false
     this.board.show(this.pos, { interactive: true })
     this.yourTurn()
@@ -134,10 +144,20 @@ class PracticeGame {
     this.version++
     window.clearTimeout(this.timer)
     this.pos = previous
+    this.line = this.line.slice(0, this.line.lastIndexOf(previous) + 1)
     this.lastReply = null
+    this.queued = null
+    this.replying = false
     this.over = false
     this.board.show(this.pos, { interactive: true })
     this.yourTurn()
+  }
+
+  private boardMove(move: Move): void {
+    if (!this.replying) return void this.childMoved(move)
+    this.queued = move
+    this.board.setInteractive(false)
+    this.board.mark(moveSquares(move))
   }
 
   private async childMoved(move: Move): Promise<void> {
@@ -166,34 +186,71 @@ class PracticeGame {
   /** Plays the child's move, already shown on the board, and starts the opponent's turn. */
   private play(move: Move, after: Position): void {
     this.history.push(this.pos)
-    this.pos = after
+    this.advance(after)
     this.board.show(this.pos, { lastMove: move })
     if (this.ended()) return
     this.pip.say(`practice.thinking.${this.level}`, 'hmm', this.buttons())
+    // In a timeout, so the page draws the child's move before the search runs.
     this.timer = window.setTimeout(() => void this.aiMove(), THINK_MS)
+  }
+
+  private advance(pos: Position): void {
+    this.pos = pos
+    this.line.push(pos)
   }
 
   private async aiMove(): Promise<void> {
     const version = this.version
     const move = chooseMove(this.pos, levelById(this.level), this.rng)
+    const next = applyMove(this.pos, move)
+    // While the reply moves, the child can already pick their next move from the position after it.
+    this.replying = true
+    if (outcome(next, this.line).kind === 'playing') this.board.prepare(next)
     await this.board.animate(move)
     if (version !== this.version) return
-    this.pos = applyMove(this.pos, move)
+    this.replying = false
+    this.advance(next)
     this.lastReply = move
-    this.board.show(this.pos, { interactive: true, lastMove: move })
-    if (!this.ended()) this.yourTurn()
+    const queued = this.queued
+    this.queued = null
+    this.board.show(this.pos, { interactive: !queued, lastMove: move, keepSelection: true, highlight: queued ? moveSquares(queued).map(squareName) : [] })
+    if (this.ended()) return
+    this.moving = false
+    if (drawOfferDue(this.pos)) return this.offerDraw(queued)
+    if (queued) return void this.childMoved(queued)
+    this.yourTurn()
+  }
+
+  /** After a long stretch with nothing captured, Pip offers to end the game as a draw; a move picked early waits for the answer. */
+  private offerDraw(queued: Move | null): void {
+    this.pip.say('practice.offerDraw', 'hmm', [
+      button('practice.acceptDraw', () => this.finish('practice.draw'), 'primary'),
+      button('practice.keepPlaying', () => (queued ? void this.childMoved(queued) : this.yourTurn())),
+      ...this.buttons(),
+    ])
+  }
+
+  /** Ends the game as a draw, with Pip saying why. */
+  private finish(why: LineKey): void {
+    window.clearTimeout(this.glowTimer)
+    this.over = true
+    this.board.setInteractive(false)
+    this.pip.say(why, 'hmm', [button('practice.newGame', () => this.newGame(), 'primary'), h('a', { class: 'btn', href: '#/play' }, t('practice.otherOpponent'))])
   }
 
   /** Shows the result once the game is over; true if it is. */
   private ended(): boolean {
-    const result = outcome(this.pos)
+    const result = outcome(this.pos, this.line.slice(0, -1))
     if (result.kind === 'playing') return false
+    if (result.kind === 'draw') {
+      this.finish(result.why === 'quiet' ? 'practice.draw' : 'practice.draw.repeat')
+      return true
+    }
     this.over = true
     this.board.setInteractive(false)
     const again = button('practice.newGame', () => this.newGame(), 'primary')
     const other = h('a', { class: 'btn', href: '#/play' }, t('practice.otherOpponent'))
-    if (result.kind === 'draw') this.pip.say('practice.draw', 'hmm', [again, other])
-    else if (result.winner === 'dark') {
+    if (result.winner === 'dark') {
       updateProgress((p) => recordWin(p, this.level))
       const next = nextLevel(this.level)
       playSound('win')

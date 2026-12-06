@@ -115,5 +115,5 @@ h1 { margin: 0; font-size: 1.5rem; }
 .board .piece.light .rim { fill: var(--piece-light); stroke: #c9b48c; }
 .board .piece.light .face { fill: var(--piece-light-face); }
 .board .piece .crown { fill: var(--sun); stroke: #b8860b; stroke-width: 0.025; }
-.board .piece.captured { opacity: 0; }
+.board .piece.captured { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .board .piece { transition: none; } .board .shine { animation: none; } }

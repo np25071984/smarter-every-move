@@ -39,6 +39,7 @@ flowchart LR
 ## 3. The AI
 
 - `scoreMoves` scores every legal move with negamax and alpha-beta to the level's depth. Past the depth only captures are searched, up to `CAPTURE_EXTENSION` plies, so a move that hangs a piece is seen even at depth 0. Each root move gets an exact score from a full window, since `pickMove` compares them all.
+- The search knows nothing of the game's earlier positions, so it can't see a draw by repetition coming.
 - `pickMove` draws a move with weight e^((score − best) / temperature). The rng is an argument, so a test replays a game from its seed; the page seeds it from the clock.
 - `evaluate` counts material and a little shape: men advanced and men on their own back row. A side that can't move scores `-WIN + ply`, so a nearer win scores higher.
 - `warnMove` scores the child's moves at depth 0, which follows only the opponent's captures, and warns when the move scores `COACH_MARGIN` below the best, so a loss every move shares passes in silence. The screen shows the move but plays it, and records it for taking back, only once the child confirms.
@@ -72,6 +73,7 @@ stateDiagram-v2
 - Squares are drawn once. Pieces are redrawn by `show`, and `animate` moves the piece's group with a CSS transform transition, landing square by landing square, then fades the captured pieces. In an SVG, CSS pixels in a transform are viewBox units, so `translate(3.5px, 4.5px)` is the centre of column 3, row 4.
 - The marks layer sits under the pieces and takes no pointer events, so taps reach the squares and pieces.
 - A screen's `dispose` runs when the address changes. The practice screen keeps a `version` that a restart or take-back raises, so a move still animating for an old position is dropped.
+- The practice screen searches for the opponent's reply in a timeout, so the child's move is drawn first. As the reply starts to animate, it calls `prepare` with the position after it, so the child can select while the piece moves; `animate` reads the moving piece from the drawing, since the position already has it moved. A move finished early stays marked in `queued` until the animation ends, and waits again if Pip offers a draw then.
 
 ## 6. Texts
 

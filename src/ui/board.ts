@@ -44,7 +44,10 @@ export class BoardView {
 
   /** Shows a position. `interactive` lets the side to move be played by taps. */
   /** `danger` marks the child's pieces at risk, `threat` the pieces that would take them. */
-  show(pos: Position, opts: { interactive?: boolean; highlight?: readonly string[]; lastMove?: Move | null; danger?: readonly Square[]; threat?: readonly Square[] } = {}): void {
+  show(
+    pos: Position,
+    opts: { interactive?: boolean; highlight?: readonly string[]; lastMove?: Move | null; danger?: readonly Square[]; threat?: readonly Square[]; keepSelection?: boolean } = {},
+  ): void {
     this.pos = pos
     this.legal = legalMoves(pos)
     this.interactive = opts.interactive ?? false
@@ -52,8 +55,26 @@ export class BoardView {
     this.lastMove = opts.lastMove ?? null
     this.danger = opts.danger ?? []
     this.threat = opts.threat ?? []
-    this.selection = NO_SELECTION
+    if (!opts.keepSelection) this.selection = NO_SELECTION
     this.drawPieces()
+    this.drawMarks()
+  }
+
+  /**
+   * Lets the child pick from `next`, the position after the move about to be animated, while its piece
+   * is on the way. Call `show(next, { keepSelection: true })` once the animation ends.
+   */
+  prepare(next: Position): void {
+    this.pos = next
+    this.legal = legalMoves(next)
+    this.interactive = true
+    this.selection = NO_SELECTION
+    this.drawMarks()
+  }
+
+  /** Lights up squares without redrawing the pieces, as during an animation. */
+  mark(squares: readonly Square[]): void {
+    this.highlight = [...squares]
     this.drawMarks()
   }
 
@@ -63,9 +84,9 @@ export class BoardView {
     this.drawMarks()
   }
 
-  /** Moves the piece along its path, then fades the captured pieces. Call `show` with the new position after. */
+  /** Moves the piece along its path, then fades the captured pieces. Call `show` with the new position after. A selection made after `prepare` stays. */
   async animate(move: Move): Promise<void> {
-    this.selection = NO_SELECTION
+    if (!this.interactive) this.selection = NO_SELECTION
     this.highlight = []
     this.lastMove = null
     this.danger = []
@@ -73,7 +94,8 @@ export class BoardView {
     this.drawMarks()
     const piece = this.pieces.querySelector<SVGGElement>(`[data-square="${move.from}"]`)
     if (!piece) return
-    const mover = this.pos?.board[move.from]
+    // Read from the drawn piece: after `prepare`, the position already has it moved.
+    const mover = { side: piece.classList.contains('dark') ? 'dark' : 'light', king: piece.classList.contains('king') } as const
     this.pieces.append(piece)
     for (const [i, sq] of move.path.entries()) {
       piece.style.transform = place(sq)
@@ -84,7 +106,7 @@ export class BoardView {
       playSound(captured === undefined ? 'move' : 'capture')
     }
     const to = move.path[move.path.length - 1]!
-    if (mover && !mover.king && rowOf(to) === crownRow(mover.side)) {
+    if (!mover.king && rowOf(to) === crownRow(mover.side)) {
       playSound('crown')
     }
     await wait(STEP_MS)

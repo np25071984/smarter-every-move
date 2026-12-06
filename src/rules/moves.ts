@@ -12,6 +12,9 @@ export interface Move {
 
 /** Plies with no capture and no man moved after which the game is a draw: forty moves each. */
 export const DRAW_QUIET_PLIES = 80
+/** Pip offers a draw at half that, on the one turn of the child's that reaches it. */
+export const DRAW_OFFER_PLIES = 40
+export const drawOfferDue = (pos: Position): boolean => pos.quiet === DRAW_OFFER_PLIES || pos.quiet === DRAW_OFFER_PLIES + 1
 
 const DIAGONALS: readonly [number, number][] = [
   [-1, -1],
@@ -92,12 +95,21 @@ export function applyMove(pos: Position, move: Move): Position {
   return { board, turn: opponent(pos.turn), quiet: progress ? 0 : pos.quiet + 1 }
 }
 
-export type Outcome = { kind: 'playing' } | { kind: 'won'; winner: Side } | { kind: 'draw' }
+/** A draw is `quiet` after forty quiet moves each, `repeat` when a position comes up for the third time. */
+export type Outcome = { kind: 'playing' } | { kind: 'won'; winner: Side } | { kind: 'draw'; why: 'quiet' | 'repeat' }
 
-/** A side that cannot move loses, which includes having no pieces left. */
-export function outcome(pos: Position): Outcome {
+/** Same pieces on the same squares, with the same side to move. */
+export const samePosition = (a: Position, b: Position): boolean =>
+  a.turn === b.turn && a.board.every((p, sq) => (p === null ? b.board[sq] === null : b.board[sq]?.side === p.side && b.board[sq]?.king === p.king))
+
+/**
+ * A side that cannot move loses, which includes having no pieces left. `earlier` holds the game's
+ * positions before `pos`, for the draw when a position comes up for the third time.
+ */
+export function outcome(pos: Position, earlier: readonly Position[] = []): Outcome {
   if (legalMoves(pos).length === 0) return { kind: 'won', winner: opponent(pos.turn) }
-  if (pos.quiet >= DRAW_QUIET_PLIES) return { kind: 'draw' }
+  if (pos.quiet >= DRAW_QUIET_PLIES) return { kind: 'draw', why: 'quiet' }
+  if (earlier.filter((e) => samePosition(e, pos)).length >= 2) return { kind: 'draw', why: 'repeat' }
   return { kind: 'playing' }
 }
 

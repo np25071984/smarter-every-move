@@ -52,7 +52,7 @@ English checkers (draughts), the variant with the simplest rules:
 * A man that reaches the far row becomes a king. A man crowned during a capture stops there.
 * A king moves and captures one square diagonally in any direction.
 * A player who can't move, having no pieces or all of them blocked, loses.
-* A game is drawn after forty moves each with no capture and no man moved.
+* A game is drawn after forty moves each with no capture and no man moved, or when the same position comes up for the third time with the same side to move.
 
 ### 4.2 Lessons
 A lesson is a short sequence of steps. In each step Pip says one thing and the board shows it. Some steps are tasks: the child makes a move, and Pip checks it against the step's goal: any move, reaching a square, capturing a number of pieces, crowning a man, or winning. A move that misses the goal gets a hint and the board is set back to try again. A lesson is done when its last step is.
@@ -65,7 +65,7 @@ The child plays a whole game against one of three of Pip's friends, each a level
 * **Curious Fox** looks at its own move only too, and picks a worse one a little less often. The child plays against it alone.
 * **Wise Owl** looks several moves ahead and seldom picks a worse move: a match for capable children and their parents.
 
-Every level sees what each move gives away at once, so its mistakes look like a person's, not like random moves. Its worse moves are chosen more often the closer they are to its best (§6). The child can take back moves. A win is counted for that friend, and Pip suggests the next one.
+Every level sees what each move gives away at once, so its mistakes look like a person's, not like random moves. Its worse moves are chosen more often the closer they are to its best (§6). The child can pick their next move while the opponent's move is still playing, and it is played as soon as that ends. After twenty moves each with nothing captured and no man moved, Pip offers to call the game a draw. The child can take back moves. A win is counted for that friend, and Pip suggests the next one.
 
 ### 4.4 Puzzles
 A puzzle is a position with a goal: win the game, or win more pieces than lost, in a set number of the child's moves. Pip answers each right move with the reply the position forces. A wrong move is shown, then taken back to try again. On the last move, any move that reaches the goal counts. Every puzzle has one first move that works. Puzzles come easiest first. The home page offers one puzzle of the day, the first not yet solved on that device. Once it is solved, the same card leads to more puzzles, which never run out, until the next day brings a new one. The card counts the puzzles solved, with no total.

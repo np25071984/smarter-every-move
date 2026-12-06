@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { labels, lines } from '../i18n/en'
 import { fromFen, opponent, parseSquare } from './board'
 import { CHESS_LESSONS } from './lessonCatalog'
-import { chessBoardAt, chessGoalReached } from './lessons'
+import { chessBoardAt, chessGoalReached, showsCoordinates } from './lessons'
 import { applyMove, findMove, inCheck, legalMoves } from './moves'
 
 describe('the chess lessons', () => {
@@ -48,5 +48,16 @@ describe('a chess lesson goal', () => {
     expect(met('4k3/8/8/3p4/4P3/8/8/4K3 w - - 0', 'e4xd5', { kind: 'enPassant' })).toBe(false)
     expect(met('k7/8/1K6/8/8/8/8/2Q5 w - - 0', 'c1-c8', { kind: 'mate' })).toBe(true)
     expect(met('k7/8/1K6/8/8/8/8/2Q5 w - - 0', 'c1-c7', { kind: 'mate' })).toBe(false)
+  })
+})
+
+describe('the squares’ names on the board', () => {
+  const lesson = CHESS_LESSONS.find((l) => l.coordinates)!
+
+  it('show in the lesson that teaches them, and everywhere once it is done', () => {
+    expect(showsCoordinates(CHESS_LESSONS, [])).toBe(false)
+    expect(showsCoordinates(CHESS_LESSONS, ['rook', 'mate'], CHESS_LESSONS[0])).toBe(false)
+    expect(showsCoordinates(CHESS_LESSONS, [], lesson)).toBe(true)
+    expect(showsCoordinates(CHESS_LESSONS, [lesson.id])).toBe(true)
   })
 })

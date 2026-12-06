@@ -31,6 +31,8 @@ export interface ChessLesson {
   /** What the lesson teaches, in a few words, for the lesson list. */
   about: TextKey
   steps: readonly ChessStep[]
+  /** The lesson that teaches the squares' names; once it is done, every chess board shows them. */
+  coordinates?: true
 }
 
 export function chessGoalReached(goal: ChessGoal, move: Move, after: Position): boolean {
@@ -54,6 +56,11 @@ export function chessGoalReached(goal: ChessGoal, move: Move, after: Position): 
     case 'promote':
       return move.promotion !== undefined
   }
+}
+
+/** Whether a chess board shows the squares' names: in the lesson that teaches them, and everywhere once it is done. */
+export function showsCoordinates(lessons: readonly ChessLesson[], done: readonly string[], current?: ChessLesson): boolean {
+  return !!current?.coordinates || lessons.some((l) => l.coordinates && done.includes(l.id))
 }
 
 /** The board a step shows: its own, else the last one set before it, else the first one after it. */

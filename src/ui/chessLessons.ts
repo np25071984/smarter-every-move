@@ -1,9 +1,9 @@
 // The chess lesson player (docs/SPEC.md §9); the list is the one both games share (`lessons.ts`).
 
-import { updateProgress } from '../app/storage'
+import { loadProgress, updateProgress } from '../app/storage'
 import { fromFen, parseSquare } from '../chess/board'
 import { CHESS_LESSONS, chessLessonById } from '../chess/lessonCatalog'
-import { chessBoardAt, chessGoalReached, type ChessLesson } from '../chess/lessons'
+import { chessBoardAt, chessGoalReached, showsCoordinates, type ChessLesson } from '../chess/lessons'
 import { applyMove, type Move } from '../chess/moves'
 import { t } from '../i18n/text'
 import { changeGame, completeLesson, firstNotDone } from '../progress/progress'
@@ -27,10 +27,11 @@ class ChessLessonPlayer {
   /** Counts the times a step is set up, so a move still animating after "Again" is dropped. */
   private version = 0
   private readonly pip = createPip()
-  private readonly board = new ChessBoardView({ onMove: (moves) => this.chose(moves), onOops: (o) => this.oops(o) })
+  private readonly board: ChessBoardView
   private readonly note = h('span', { class: 'note' })
 
   constructor(private readonly lesson: ChessLesson) {
+    this.board = new ChessBoardView({ onMove: (moves) => this.chose(moves), onOops: (o) => this.oops(o), coordinates: showsCoordinates(CHESS_LESSONS, loadProgress().chess.lessons, lesson) })
     const element = page(t(lesson.title), '#/chess/lessons', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element), this.pip.element))
     element.querySelector('.top .note')!.replaceWith(this.note)
     this.screen = { element }

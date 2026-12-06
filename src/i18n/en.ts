@@ -95,6 +95,8 @@ export const labels = {
   'chess.lesson.enpassant.about': 'A pawn’s special capture',
   'chess.lesson.draws.title': 'Draws',
   'chess.lesson.draws.about': 'When nobody wins',
+  'chess.lesson.coordinates.title': 'Square names',
+  'chess.lesson.coordinates.about': 'A letter and a number for every square',
 } as const
 
 /**
@@ -259,6 +261,13 @@ export const lines = {
   'chess.lesson.draws.2': 'It is a draw too when only the two kings are left, or the same position comes three times.',
   'chess.lesson.draws.3': 'Checkmate my king, but don’t leave him stuck without check!',
   'chess.lesson.draws.3.hint': 'Put the queen on my king’s row, so he is in check.',
+  'chess.lesson.coordinates.1': 'Every square has a name. Letters run along the bottom, numbers up the side.',
+  'chess.lesson.coordinates.2': 'A square’s name is its letter, then its number. This one is e4.',
+  'chess.lesson.coordinates.3': 'Move the rook to d5!',
+  'chess.lesson.coordinates.3.hint': 'Find d along the bottom and 5 up the side. Where they meet is d5.',
+  'chess.lesson.coordinates.4': 'Now move the knight to f3!',
+  'chess.lesson.coordinates.4.hint': 'Find f along the bottom and 3 up the side.',
+  'chess.lesson.coordinates.5': 'Now you know every square’s name. The names stay on your board!',
 } as const
 
 export type TextKey = keyof typeof labels

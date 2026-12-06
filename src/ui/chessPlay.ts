@@ -8,7 +8,9 @@ import { chessLevelById, CHESS_LEVELS } from '../chess/levels'
 import { applyMove, inCheck, type DrawReason, type Move } from '../chess/moves'
 import { suggestMove, warnMove, type ChessHelpReason } from '../chess/coach'
 import { chooseMove } from '../chess/search'
-import { updateProgress } from '../app/storage'
+import { loadProgress, updateProgress } from '../app/storage'
+import { CHESS_LESSONS } from '../chess/lessonCatalog'
+import { showsCoordinates } from '../chess/lessons'
 import { t, type LineKey } from '../i18n/text'
 import { changeGame, nextLevel, recordWin } from '../progress/progress'
 import { oneAnswer } from './answer'
@@ -70,6 +72,7 @@ class ChessPlay {
   private readonly pip = createPip()
   private readonly board = new ChessBoardView({
     onMove: (moves) => this.boardMove(moves),
+    coordinates: showsCoordinates(CHESS_LESSONS, loadProgress().chess.lessons),
     onOops: (oops) => {
       playSound('wrong')
       this.pip.say(oops, 'hmm', this.buttons())

@@ -52,7 +52,7 @@ The site teaches chess as a second game, with Pip and the same kinds of lessons,
 * A king may never be left in check. A player in check with no move loses: checkmate.
 * A game is drawn by stalemate, when neither side has enough pieces left to checkmate, after fifty moves each with no capture and no pawn moved, or when the same position comes up for the third time.
 
-The chess lessons teach, in order: the board, the rook, the bishop, the queen, the king, the knight, the pawn, promotion, check, checkmate, castling, en passant and the draws. They work as the checkers lessons do (§2), each on its own row of the chess lesson list, and the chess home counts those done.
+The chess lessons teach, in order: the board, the rook, the bishop, the queen, the king, the knight, the pawn, promotion, check, checkmate, castling, en passant, the draws and the squares' names. They work as the checkers lessons do (§2), each on its own row of the chess lesson list, and the chess home counts those done. The last lesson writes each file's letter and each rank's number in the corners of the board's edge squares; once the child has done it, every chess board shows them.
 
 Chess puzzles work as the checkers ones do (§4), with a puzzle of the day on the chess home. A puzzle asks for checkmate, or for winning a piece, in one or two of the child's moves; a piece is won when it can't be taken back at once, and a new queen from a pawn wins none. Each of Pip's replies is black's only legal move.
 

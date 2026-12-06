@@ -1,6 +1,8 @@
 // The chess puzzle of the day and a chess puzzle being solved (docs/SPEC.md §9).
 
-import { updateProgress } from '../app/storage'
+import { loadProgress, updateProgress } from '../app/storage'
+import { CHESS_LESSONS } from '../chess/lessonCatalog'
+import { showsCoordinates } from '../chess/lessons'
 import { chessChildMoves, chessPuzzleById, chessSolutionLine, CHESS_PUZZLES, judgeChessMove, type ChessPuzzle } from '../chess/puzzles'
 import { applyMove, type Move } from '../chess/moves'
 import { isLineKey, t, type LineKey } from '../i18n/text'
@@ -51,6 +53,7 @@ class ChessPuzzleSolver {
   private readonly pip = createPip()
   private readonly board = new ChessBoardView({
     onMove: (moves) => this.chose(moves),
+    coordinates: showsCoordinates(CHESS_LESSONS, loadProgress().chess.lessons),
     onOops: (o) => {
       playSound('wrong')
       this.pip.say(o, 'hmm', this.buttons())

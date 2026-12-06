@@ -41,6 +41,13 @@ export const isLightSquare = (sq: Square): boolean => (rowOf(sq) + colOf(sq)) % 
 
 export const squareName = (sq: Square): string => 'abcdefgh'[colOf(sq)]! + String(8 - rowOf(sq))
 
+/** The coordinates written on the board's edge squares: each file's letter on rank 1, each rank's number on the a-file. */
+export function edgeLabels(): { sq: Square; text: string; edge: 'file' | 'rank' }[] {
+  const files = [0, 1, 2, 3, 4, 5, 6, 7].map((col) => ({ sq: squareAt(7, col), text: 'abcdefgh'[col]!, edge: 'file' as const }))
+  const ranks = [0, 1, 2, 3, 4, 5, 6, 7].map((row) => ({ sq: squareAt(row, 0), text: String(8 - row), edge: 'rank' as const }))
+  return [...files, ...ranks]
+}
+
 export function parseSquare(name: string): Square {
   const col = 'abcdefgh'.indexOf(name[0] ?? '')
   const rank = Number(name.slice(1))

@@ -1,6 +1,6 @@
 // The chess board on screen: an SVG of squares and pieces that takes taps and plays moves (docs/IMPLEMENTATION.md §8).
 
-import { colOf, isLightSquare, rowOf, squareAt, type Kind, type Position, type Square } from '../chess/board'
+import { colOf, edgeLabels, isLightSquare, rowOf, squareAt, type Kind, type Position, type Square } from '../chess/board'
 import { inCheck, kingSquare, legalMoves, type Move } from '../chess/moves'
 import { chessTargets, tapChess, type ChessOops } from './chessSelection'
 import { svg, wait } from './dom'
@@ -17,6 +17,8 @@ export interface ChessBoardOptions {
   /** Called with the move made, or a pawn's four promotions for the child to choose from. */
   onMove: (moves: Move[]) => void
   onOops?: (oops: ChessOops) => void
+  /** Whether the squares' names are written on the board (`showsCoordinates`). */
+  coordinates: boolean
 }
 
 export class ChessBoardView {
@@ -29,6 +31,7 @@ export class ChessBoardView {
   private danger: Square[] = []
   private threat: Square[] = []
   private lastMove: Move | null = null
+  private readonly coords: SVGGElement
   private readonly marks: SVGGElement
   private readonly pieces: SVGGElement
 
@@ -40,9 +43,27 @@ export class ChessBoardView {
       rect.addEventListener('pointerdown', () => this.tap(sq))
       squares.append(rect)
     }
+    this.coords = svg('g', { class: 'coords' })
     this.marks = svg('g', { class: 'marks' })
     this.pieces = svg('g', { class: 'pieces' })
-    this.element.append(squares, this.marks, this.pieces)
+    // Above the pieces, so a piece on an edge square can't hide its label.
+    this.element.append(squares, this.marks, this.pieces, this.coords)
+    if (options.coordinates) this.drawCoordinates()
+  }
+
+  /** Writes the squares' names in the corners of the edge squares. */
+  private drawCoordinates(): void {
+    for (const { sq, text, edge } of edgeLabels()) {
+      const file = edge === 'file'
+      const attrs = {
+        x: colOf(sq) + (file ? 0.94 : 0.06),
+        y: rowOf(sq) + (file ? 0.94 : 0.06),
+        'text-anchor': file ? 'end' : 'start',
+        'dominant-baseline': file ? 'auto' : 'hanging',
+        class: `coord ${isLightSquare(sq) ? 'on-light' : 'on-dark'}`,
+      }
+      this.coords.append(svg('text', attrs, document.createTextNode(text)))
+    }
   }
 
   /** Shows a position. `interactive` lets the side to move be played by taps. */

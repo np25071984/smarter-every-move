@@ -136,6 +136,19 @@ export const CHESS_LESSONS: readonly ChessLesson[] = [
       { text: 'chess.lesson.draws.3', board: 'k7/8/1K6/8/8/8/8/2Q5 w - - 0', task: { goal: { kind: 'mate' }, hint: 'chess.lesson.draws.3.hint' } },
     ],
   },
+  {
+    id: 'coordinates',
+    title: 'chess.lesson.coordinates.title',
+    about: 'chess.lesson.coordinates.about',
+    coordinates: true,
+    steps: [
+      { text: 'chess.lesson.coordinates.1', board: 'k7/8/8/8/8/8/8/7K w - - 0' },
+      { text: 'chess.lesson.coordinates.2', highlight: ['e4'] },
+      { text: 'chess.lesson.coordinates.3', board: 'k7/8/8/1R6/8/8/8/7K w - - 0', task: { goal: { kind: 'reach', square: 'd5' }, hint: 'chess.lesson.coordinates.3.hint' } },
+      { text: 'chess.lesson.coordinates.4', board: 'k7/8/8/8/8/8/8/6NK w - - 0', task: { goal: { kind: 'reach', square: 'f3' }, hint: 'chess.lesson.coordinates.4.hint' } },
+      { text: 'chess.lesson.coordinates.5' },
+    ],
+  },
 ]
 
 export const chessLessonById = (id: string): ChessLesson | undefined => CHESS_LESSONS.find((l) => l.id === id)

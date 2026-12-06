@@ -106,6 +106,9 @@ h1 { margin: 0; font-size: 1.5rem; }
 .board .light { fill: var(--square-light); }
 .board .dark { fill: var(--square-dark); cursor: pointer; }
 .board .marks { pointer-events: none; }
+.board .coord { pointer-events: none; font-size: 0.22px; font-weight: 700; }
+.board .coord.on-light { fill: var(--square-dark); }
+.board .coord.on-dark { fill: var(--square-light); }
 .board .last { fill: #fff59a; opacity: 0.45; }
 .board .shine { fill: var(--sun); opacity: 0.75; animation: shine 1.2s ease-in-out infinite alternate; }
 @keyframes shine { from { opacity: 0.35; } to { opacity: 0.85; } }

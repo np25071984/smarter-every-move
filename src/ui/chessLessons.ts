@@ -65,8 +65,7 @@ class ChessLessonPlayer {
   private next: HTMLElement | null = null
 
   private nextButton(): HTMLElement {
-    const last = this.step === this.lesson.steps.length - 1
-    const b = button(last ? 'lesson.finish' : 'lesson.next', () => (last ? this.finish() : this.advance()), 'primary after-pip')
+    const b = button('lesson.next', () => (this.isLast ? this.finish() : this.advance()), 'primary after-pip')
     // Once the bounce ends, the glow comes back.
     b.addEventListener('animationend', (e) => {
       if (e.animationName === 'nudge') b.classList.remove('nudge')
@@ -115,12 +114,22 @@ class ChessLessonPlayer {
     if (version !== this.version) return
     this.board.show(after, { lastMove: move })
     if (chessGoalReached(task.goal, move, after)) {
-      playSound('right')
-      this.pip.say(praise(), 'cheer', [this.nextButton()])
+      this.solved()
     } else {
       playSound('wrong')
       this.pip.say(task.hint, 'hmm', [button('lesson.again', () => this.showStep(), 'primary')])
     }
+  }
+
+  private get isLast(): boolean {
+    return this.step === this.lesson.steps.length - 1
+  }
+
+  /** A step answered: Pip cheers and offers Next, or, on the last step, the lesson is done at once. */
+  private solved(): void {
+    if (this.isLast) return this.finish()
+    playSound('right')
+    this.pip.say(praise(), 'cheer', [this.nextButton()])
   }
 
   private finish(): void {

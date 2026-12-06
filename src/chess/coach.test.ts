@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fromFen, parseSquare, startPosition } from './board'
-import { helpReason, suggestMove, warnMove } from './coach'
+import { helpReason, standing, suggestMove, warnMove } from './coach'
 import { findMove, legalMoves, moveName } from './moves'
 
 const reason = (fen: string, name: string) => {
@@ -22,12 +22,23 @@ describe('Pip’s chess warning', () => {
     expect(warnMove(hanging, findMove(hanging, 'd1-d2'))).toBeNull()
     const trade = fromFen('3rk3/8/8/8/8/8/8/3RK3 w - - 0')
     expect(warnMove(trade, findMove(trade, 'd1xd8'))).toBeNull()
-    // Missing the free rook on a8, or leaving the pawn on h2 to the bishop, gives nothing new away.
+    // Missing the free rook on a8, or leaving the rook on a1 to the bishop as it already was, gives nothing new away.
     const missed = fromFen('r3k3/8/8/8/8/8/1b5P/R3K3 w - - 0')
     expect(warnMove(missed, findMove(missed, 'e1-d1'))).toBeNull()
     // The rook on a1 is lost to the bishop on e5 already; Ng1-f3, traded for the other bishop and taken back by g2, adds nothing.
     const hangs = fromFen('4k3/8/8/4b2b/8/8/6P1/R3K1N1 w - - 0')
     expect(warnMove(hangs, findMove(hangs, 'g1-f3'))).toBeNull()
+  })
+
+  it('weighs a move against passing, where the opponent may capture or stand still', () => {
+    // The pawn on h2 is lost to the bishop on d6 whatever white does: passing keeps no more than having no pawn.
+    const lost = standing(fromFen('r3k3/8/3b4/8/8/8/7P/4K3 w - - 0'))!
+    expect(Math.abs(lost - standing(fromFen('r3k3/8/3b4/8/8/8/8/4K3 w - - 0'))!)).toBeLessThan(50)
+    // A quiet knight check that forks king and rook is no capture: passing doesn't count it, so a queen hung still warns.
+    const fork = fromFen('4k3/8/8/8/8/2n5/8/R3K2Q w - - 0')
+    expect(warnMove(fork, findMove(fork, 'h1-h5'))).toBeNull()
+    expect(warnMove(fork, findMove(fork, 'h1-e4'))?.lost).toBe(parseSquare('e4'))
+    expect(standing(fromFen('4r1k1/8/8/8/8/8/8/4K3 w - - 0'))).toBeNull()
   })
 
   it('warns when a move takes the guard from a piece', () => {

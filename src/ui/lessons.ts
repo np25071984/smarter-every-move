@@ -51,6 +51,8 @@ class LessonPlayer {
   readonly screen: Screen
   private step = 0
   private busy = false
+  /** Counts the times a step is set up, so a move still animating after "Again" is dropped. */
+  private version = 0
   private readonly pip = createPip()
   private readonly board = new BoardView({ onMove: (m) => void this.moved(m), onOops: (o) => this.oops(o) })
   private readonly note = h('span', { class: 'note' })
@@ -69,6 +71,7 @@ class LessonPlayer {
   private showStep(): void {
     const step = this.current
     this.busy = false
+    this.version++
     this.note.textContent = t('lesson.step', { n: this.step + 1, total: this.lesson.steps.length })
     this.board.show(fromDiagram(boardAt(this.lesson, this.step), 'dark'), { interactive: !!step.task, highlight: step.highlight })
     if (step.task) this.pip.say(step.text, 'happy', this.taskButtons())
@@ -104,7 +107,9 @@ class LessonPlayer {
     this.board.setInteractive(false)
     const before = fromDiagram(boardAt(this.lesson, this.step), 'dark')
     const after = applyMove(before, move)
+    const version = this.version
     await this.board.animate(move)
+    if (version !== this.version) return
     this.board.show(after, { lastMove: move })
     if (goalReached(task.goal, before, move, after)) {
       playSound('right')

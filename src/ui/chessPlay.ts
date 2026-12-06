@@ -157,8 +157,9 @@ class ChessPlay {
   private childChose(moves: Move[]): void {
     if (moves.length === 1) return void this.childMoved(moves[0]!)
     this.board.setInteractive(false)
-    // A piece picked, the move animates; Cancel then must not hand the board back.
-    const answer = oneAnswer()
+    // A piece picked, the move animates; Cancel then must not hand the board back, nor any tap after a new game.
+    const version = this.version
+    const answer = oneAnswer(() => version === this.version)
     const choice = (kind: Kind) => {
       const move = moves.find((m) => m.promotion === kind)!
       return h(

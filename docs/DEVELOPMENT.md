@@ -12,7 +12,7 @@ npm test           # tests only
 npm run build      # production build into dist/, servable from any static host and folder
 ```
 
-The address picks the screen: `#/` picks the game; `#/checkers`, `#/checkers/lessons`, `#/checkers/lesson/capture`, `#/checkers/play/owl`, `#/checkers/puzzle/p03`; `#/chess`, `#/chess/lesson/rook`, `#/chess/play/sloth`. Progress is kept in `localStorage` under `beatiful-mind.progress`, and the sound switches under `beatiful-mind.settings`; delete them to start over.
+The address picks the screen: `#/` picks the game; `#/checkers`, `#/checkers/lessons`, `#/checkers/lesson/capture`, `#/checkers/play/owl`, `#/checkers/puzzle/p03`; `#/chess`, `#/chess/lessons`, `#/chess/lesson/rook`, `#/chess/play/sloth`. Progress is kept in `localStorage` under `beatiful-mind.progress`, and the sound switches under `beatiful-mind.settings`; delete them to start over.
 
 ## Source layout
 

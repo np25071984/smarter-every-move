@@ -25,7 +25,8 @@ export const card = (href: string, icon: Node | string, title: string, about: st
 
 /** The lessons card of a game: how many are done, and a star once all are. */
 function lessonsCard(game: GameId, ids: readonly string[]): HTMLAnchorElement {
-  const done = ids.filter((id) => gameProgress(loadProgress(), game).lessons.includes(id)).length
+  const finished = gameProgress(loadProgress(), game).lessons
+  const done = ids.filter((id) => finished.includes(id)).length
   const all = done === ids.length
   return card(
     `#/${game}/lessons`,

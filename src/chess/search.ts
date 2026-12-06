@@ -6,7 +6,8 @@ import { backRow, colOf, rowOf, type Position, type Side } from './board'
 import { CAPTURE_EXTENSION, CENTRE_VALUE, PAWN_ADVANCE_VALUE, PIECE_VALUES, type ChessLevel } from './levels'
 import { applyMove, DRAW_QUIET_PLIES, inCheck, insufficientMaterial, legalMoves, pseudoMoves, type Move } from './moves'
 
-const WIN = 100_000
+/** A checkmate's score, less the plies to it. */
+export const WIN = 100_000
 
 /** The position's value for `side`, from material, minor pieces near the centre and pawns advanced. */
 export function evaluate(pos: Position, side: Side): number {

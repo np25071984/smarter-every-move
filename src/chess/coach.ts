@@ -4,7 +4,7 @@
 import { backRow, opponent, rowOf, type Position, type Square } from './board'
 import { COACH_MARGIN, HELP_DEPTH, HELP_WINDOW } from './levels'
 import { applyMove, inCheck, legalMoves, sameMove, type Move } from './moves'
-import { evaluate, scoreMoves } from './search'
+import { evaluate, scoreMoves, WIN } from './search'
 
 export interface Warning {
   /** The opponent's capture in reply. */
@@ -25,14 +25,17 @@ function targets(pos: Position): Set<Square> {
 const shallow = (pos: Position): Scored => scoreMoves(pos, 0)
 
 /**
- * What the side to move would keep if it could pass: the score after the opponent's best reply to the
- * position as it stands. A piece already lost costs this as much as any move. Null when in check, where
- * passing makes no sense.
+ * What the side to move would keep if it could pass. The opponent may then stand still or capture, as it
+ * may after any move in `shallow`'s scores, so the two compare: a piece already lost costs this as much
+ * as any move. Null when in check, where passing makes no sense.
  */
 export function standing(pos: Position): number | null {
   if (inCheck(pos)) return null
-  const replies = shallow({ ...pos, turn: opponent(pos.turn), enPassant: null })
-  return replies.length > 0 ? -Math.max(...replies.map((s) => s.score)) : evaluate(pos, pos.turn)
+  const flipped: Position = { ...pos, turn: opponent(pos.turn), enPassant: null }
+  const gains = shallow(flipped)
+    .filter((s) => s.move.capture !== null || s.move.promotion)
+    .map((s) => s.score)
+  return -Math.max(evaluate(flipped, flipped.turn), ...gains)
 }
 
 /**
@@ -44,9 +47,12 @@ export function warnMove(pos: Position, move: Move, scored: Scored = shallow(pos
   const mine = scored.find((s) => sameMove(s.move, move))
   const limit = base ?? Math.max(...scored.map((s) => s.score))
   if (!mine || mine.score > limit - COACH_MARGIN) return null
-  const reply = shallow(applyMove(pos, move))
+  // Mark the capture the move made possible, else the best capture there is.
+  const before = targets(pos)
+  const captures = shallow(applyMove(pos, move))
+    .filter((s) => s.move.capture !== null)
     .sort((a, b) => b.score - a.score)
-    .find((s) => s.move.capture !== null)?.move
+  const reply = (captures.find((s) => s.move.capture === move.to || !before.has(s.move.capture!)) ?? captures[0])?.move
   return reply ? { reply, lost: reply.capture! } : null
 }
 
@@ -66,7 +72,8 @@ export interface ChessSuggestion {
 
 /**
  * The best move at `HELP_DEPTH` among those `warnMove` lets pass, since a sacrifice can't be explained in a
- * line. Past `HELP_WINDOW` the deep scores are only bounds, so there the shallow scores pick instead.
+ * line. Past `HELP_WINDOW` the deep scores are only bounds, so there the shallow scores pick instead,
+ * among moves the deep search hasn't seen lose to a mate.
  */
 export function suggestMove(pos: Position): ChessSuggestion | null {
   const deep = scoreMoves(pos, HELP_DEPTH, HELP_WINDOW).sort((a, b) => b.score - a.score)
@@ -74,8 +81,10 @@ export function suggestMove(pos: Position): ChessSuggestion | null {
   const scored = shallow(pos)
   const base = standing(pos)
   const passes = (s: { move: Move }) => !warnMove(pos, s.move, scored, base)
-  const exact = deep.filter((s) => s.score >= deep[0]!.score - HELP_WINDOW)
-  const move = (exact.find(passes) ?? [...scored].sort((a, b) => b.score - a.score).find(passes) ?? deep[0]!).move
+  const exact = deep.filter((s) => s.score > deep[0]!.score - HELP_WINDOW)
+  const mated = deep.filter((s) => s.score < -WIN / 2)
+  const rest = scored.filter((s) => !mated.some((m) => sameMove(m.move, s.move))).sort((a, b) => b.score - a.score)
+  const move = (exact.find(passes) ?? rest.find(passes) ?? deep[0]!).move
   return { move, reason: helpReason(pos, move, scored) }
 }
 

@@ -110,9 +110,9 @@ export const CHESS_LESSONS: readonly ChessLesson[] = [
     title: 'chess.lesson.castling.title',
     about: 'chess.lesson.castling.about',
     steps: [
-      { text: 'chess.lesson.castling.1', board: '4k3/8/8/8/8/8/PPPPPPPP/R3K2R w KQ - 0', highlight: ['g1', 'f1'] },
+      { text: 'chess.lesson.castling.1', board: '4k3/8/8/8/8/8/PPPPPPPP/R3K2R w KQ - 0', highlight: ['g1', 'c1'] },
       { text: 'chess.lesson.castling.2' },
-      { text: 'chess.lesson.castling.3', highlight: ['g1'], task: { goal: { kind: 'castle' }, hint: 'chess.lesson.castling.3.hint' } },
+      { text: 'chess.lesson.castling.3', highlight: ['g1', 'c1'], task: { goal: { kind: 'castle' }, hint: 'chess.lesson.castling.3.hint' } },
       { text: 'chess.lesson.castling.4' },
     ],
   },

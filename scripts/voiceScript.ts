@@ -3,6 +3,7 @@
 
 import { existsSync } from 'node:fs'
 import { labels, lines, type LineKey } from '../src/i18n/en'
+import { CHESS_LESSONS } from '../src/chess/lessonCatalog'
 import { LESSONS } from '../src/lessons/catalog'
 import { styleFor } from './voiceDirections'
 
@@ -22,12 +23,14 @@ const WHEN: [prefix: string, when: string][] = [
 ]
 
 function when(key: LineKey): string {
-  for (const [i, lesson] of LESSONS.entries()) {
-    const index = lesson.steps.findIndex((s) => s.text === key || s.task?.hint === key)
-    if (index < 0) continue
-    const step = lesson.steps[index]!
-    const kind = step.task?.hint === key ? 'hint after a wrong move' : step.task ? 'asks the child to move' : 'explains'
-    return `Lesson ${i + 1}, “${labels[lesson.title]}”, step ${index + 1}: ${kind}.`
+  for (const [game, lessons] of [['Lesson', LESSONS], ['Chess lesson', CHESS_LESSONS]] as const) {
+    for (const [i, lesson] of lessons.entries()) {
+      const index = lesson.steps.findIndex((s) => s.text === key || s.task?.hint === key)
+      if (index < 0) continue
+      const step = lesson.steps[index]!
+      const kind = step.task?.hint === key ? 'hint after a wrong move' : step.task ? 'asks the child to move' : 'explains'
+      return `${game} ${i + 1}, “${labels[lesson.title]}”, step ${index + 1}: ${kind}.`
+    }
   }
   return WHEN.find(([prefix]) => key.startsWith(prefix))?.[1] ?? ''
 }

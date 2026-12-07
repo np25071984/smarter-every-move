@@ -82,5 +82,59 @@
     "style": "kind and patient",
     "voice": "Puck",
     "model": "gemini-3.8-flash-tts"
+  },
+  "practice.pick.sloth": {
+    "text": "Who do you want to play? Sleepy Sloth is the easiest.",
+    "style": "cheerful and friendly",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "oops.notYours.light": {
+    "text": "That’s my piece! Yours are the light ones.",
+    "style": "kind and patient",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "practice.yourTurn": {
+    "text": "Your turn!",
+    "style": "cheerful and friendly",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "practice.youFirst": {
+    "text": "You have the dark pieces, so you go first!",
+    "style": "cheerful and friendly",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "practice.lightFirst": {
+    "text": "You have the light pieces, so your friend went first. Your turn!",
+    "style": "cheerful and friendly",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "practice.thinking.sloth": {
+    "text": "Sleepy Sloth is thinking…",
+    "style": "playful, a little mysterious",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "practice.won.fox": {
+    "text": "You won! Ready to try Curious Fox?",
+    "style": "excited and happy",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "practice.lost.sloth": {
+    "text": "Sleepy Sloth won this time. Want to play again?",
+    "style": "warm and comforting",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "practice.careful.sloth": {
+    "text": "Careful, Sleepy Sloth can capture your piece there! Do you still want to move it?",
+    "style": "gentle and caring, a friendly warning",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
   }
 }

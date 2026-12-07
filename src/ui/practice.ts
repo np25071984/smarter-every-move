@@ -14,7 +14,8 @@ import { oneAnswer } from './answer'
 import { BoardView } from './board'
 import { h } from './dom'
 import { button, page, type Screen } from './layout'
-import { pagePip } from './panda'
+import { pagePip, type Mood } from './panda'
+import { speaksAloud } from './everyMove'
 import { playSound } from './sounds'
 import { trailOf, type Trail } from './trail'
 
@@ -70,8 +71,8 @@ class PracticeGame {
   /** The opponent's last move, kept marked while the child thinks. */
   /** The opponent's last move, drawn on the board until the child moves. */
   private lastReply: Trail | null = null
-  /** Whether Pip has said aloud this game that the opponent is thinking. */
-  private thinkingSaid = false
+  /** The lines Pip has said aloud this game, so those that come every move are said once (`speaksAloud`). */
+  private said = new Set<LineKey>()
   /** True from the child's move until it is played or taken back, so Help and a second move wait. */
   private moving = false
   /** Whether Help glows: the child has been on this turn for a while. */
@@ -113,7 +114,7 @@ class PracticeGame {
   private yourTurn(line: LineKey = 'practice.yourTurn'): void {
     this.helpGlows = false
     this.moving = false
-    this.pip.say(line, 'happy', this.buttons())
+    this.tell(line, 'happy', this.buttons())
     this.startGlow()
   }
 
@@ -140,17 +141,16 @@ class PracticeGame {
     this.pip.say(`help.${reason}`, 'happy', this.buttons())
   }
 
-  /** Pip says the opponent is thinking aloud once a game; after that the bubble shows it in silence, as a line heard every move grates. */
-  private thinking(): void {
-    const key: LineKey = `practice.thinking.${this.level}`
-    if (this.thinkingSaid) this.pip.show(key, 'hmm', this.buttons())
-    else this.pip.say(key, 'hmm', this.buttons())
-    this.thinkingSaid = true
+  /** Says `key`, or only shows it when it is a line Pip would say every move and has said this game (`speaksAloud`). */
+  private tell(key: LineKey, mood: Mood, buttons: HTMLElement[]): void {
+    if (!speaksAloud(key, this.said)) return this.pip.show(key, mood, buttons)
+    this.said.add(key)
+    this.pip.say(key, mood, buttons)
   }
 
   private newGame(): void {
     this.version++
-    this.thinkingSaid = false
+    this.said.clear()
     window.clearTimeout(this.timer)
     this.game = startGame(startPosition())
     this.side = pickSide(this.rng())
@@ -167,7 +167,7 @@ class PracticeGame {
     }
     // Light: the opponent opens. Help and Take back stay off until the child's turn.
     this.board.show(this.pos)
-    this.thinking()
+    this.tell(`practice.thinking.${this.level}`, 'hmm', this.buttons())
     this.timer = window.setTimeout(() => void this.aiMove(), FIRST_MOVE_MS)
   }
 
@@ -223,7 +223,7 @@ class PracticeGame {
     this.game = addPosition(this.game, after, true)
     this.board.show(this.pos, { lastMove: move })
     if (this.ended()) return
-    this.thinking()
+    this.tell(`practice.thinking.${this.level}`, 'hmm', this.buttons())
     // In a timeout, so the page draws the child's move before the search runs.
     this.timer = window.setTimeout(() => void this.aiMove(), THINK_MS)
   }

@@ -62,6 +62,8 @@ class ChessPlay {
   private helpGlows = false
   /** The opponent's last move, kept marked while the child thinks. */
   private lastReply: Move | null = null
+  /** Whether Pip has said aloud this game that the opponent is thinking. */
+  private thinkingSaid = false
   private over = false
   /** Counts restarts and take-backs, so a move still animating for an old position is dropped. */
   private version = 0
@@ -132,13 +134,22 @@ class ChessPlay {
     this.pip.say(HELP_LINE[reason], 'happy', this.buttons())
   }
 
+  /** Pip says the opponent is thinking aloud once a game; after that the bubble shows it in silence, as a line heard every move grates. */
+  private thinking(): void {
+    const key: LineKey = `practice.thinking.${this.level}`
+    if (this.thinkingSaid) this.pip.show(key, 'hmm', this.buttons())
+    else this.pip.say(key, 'hmm', this.buttons())
+    this.thinkingSaid = true
+  }
+
   private newGame(): void {
+    this.thinkingSaid = false
     this.side = pickSide(this.rng())
     this.board.setFlipped(this.side === 'black')
     if (this.side === 'white') return this.reset(startChessGame(startPosition()), 'chess.youFirst')
     // Black: the opponent opens. Help and Take back stay off until the child's turn.
     this.reset(startChessGame(startPosition()), null)
-    this.pip.say(`practice.thinking.${this.level}`, 'hmm', this.buttons())
+    this.thinking()
     this.timer = window.setTimeout(() => void this.reply(), FIRST_MOVE_MS)
   }
 
@@ -219,7 +230,7 @@ class ChessPlay {
     this.game = addPosition(this.game, after, true)
     this.board.show(this.pos, { lastMove: move })
     if (this.ended()) return
-    this.pip.say(`practice.thinking.${this.level}`, 'hmm', this.buttons())
+    this.thinking()
     // In a timeout, so the page draws the child's move before the search runs.
     this.timer = window.setTimeout(() => void this.reply(), THINK_MS)
   }

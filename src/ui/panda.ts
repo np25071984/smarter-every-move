@@ -3,7 +3,7 @@
 import { line, t, type LineKey } from '../i18n/text'
 import { h, svg } from './dom'
 import { screenClock } from './screens'
-import { speak } from './voice'
+import { dropWaiting, speak } from './voice'
 
 export type Mood = 'happy' | 'cheer' | 'hmm'
 
@@ -34,7 +34,7 @@ function pandaSvg(): SVGSVGElement {
 export interface Pip {
   /** Shows and speaks one or more lines, with buttons under them. */
   say(lines: LineKey | readonly LineKey[], mood?: Mood, buttons?: HTMLElement[]): void
-  /** Shows lines without speaking them; tapping Pip still says them. */
+  /** Shows lines without speaking them, and drops lines waiting to be said; tapping Pip still says them. */
   show(lines: LineKey | readonly LineKey[], mood?: Mood, buttons?: HTMLElement[]): void
   /** Changes Pip's mood and plays its movement, leaving the lines, the voice and the buttons as they are. */
   react(mood: Mood): void
@@ -48,17 +48,24 @@ function buildPip() {
   const element = h('div', { class: 'pip quiet' }, face, h('div', { class: 'bubble' }, words, actions))
   let current: readonly LineKey[] = []
   // `spoken` marks that Pip has finished the lines, or had nothing to say aloud, so buttons waiting on Pip may glow.
-  const talk = () => {
+  // Lines may wait for the ones playing, so `spoken` waits for their own start and end.
+  const talk = (now = false) => {
     element.classList.remove('spoken')
     let started = false
-    speak(current, (on) => {
-      face.classList.toggle('talking', on)
-      if (on) started = true
-      else if (started) element.classList.add('spoken')
-    })
-    if (!started) element.classList.add('spoken')
+    const speaking = speak(
+      current,
+      (on) => {
+        face.classList.toggle('talking', on)
+        if (on) {
+          started = true
+          element.classList.remove('spoken')
+        } else if (started) element.classList.add('spoken')
+      },
+      now,
+    )
+    if (!speaking) element.classList.add('spoken')
   }
-  face.addEventListener('click', talk)
+  face.addEventListener('click', () => talk(true))
   // The arrival ends with the wave, so the mood animations play again after it.
   element.addEventListener('animationend', (e) => {
     if (e.animationName === 'wave') element.classList.remove('arrive')
@@ -126,6 +133,8 @@ export function pagePip(): Pip {
     },
     show(keys, mood = 'happy', buttons = []) {
       if (!live()) return
+      // Lines waiting from an earlier `say` would be heard under a bubble that no longer shows them.
+      dropWaiting()
       dock().show(keys, mood, buttons)
       dock().element.classList.add('spoken')
     },

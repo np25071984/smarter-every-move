@@ -15,12 +15,14 @@ export interface Level {
   coach: boolean
   /** Whether the child can take back a move. */
   takeBack: boolean
+  /** Whether its pieces move slowly, so a child can follow every jump. */
+  slowMoves: boolean
 }
 
 export const LEVELS: readonly Level[] = [
-  { id: 'sloth', depth: 0, temperature: 160, coach: true, takeBack: true },
-  { id: 'fox', depth: 0, temperature: 90, coach: false, takeBack: true },
-  { id: 'owl', depth: 4, temperature: 8, coach: false, takeBack: false },
+  { id: 'sloth', depth: 0, temperature: 160, coach: true, takeBack: true, slowMoves: true },
+  { id: 'fox', depth: 0, temperature: 90, coach: false, takeBack: true, slowMoves: false },
+  { id: 'owl', depth: 4, temperature: 8, coach: false, takeBack: false, slowMoves: false },
 ]
 
 export const levelById = (id: LevelId): Level => LEVELS.find((l) => l.id === id) ?? LEVELS[0]!

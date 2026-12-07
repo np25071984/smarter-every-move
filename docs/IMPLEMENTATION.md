@@ -87,9 +87,9 @@ stateDiagram-v2
 ```
 
 - `tapSquare` is the whole state machine, pure and tested; `BoardView` draws the selection, the dots for the next squares, and calls `onMove` with a complete legal move.
-- Squares are drawn once. Pieces are redrawn by `show`, and `animate` moves the piece's group with a CSS transform transition, landing square by landing square, then fades the captured pieces. In an SVG, CSS pixels in a transform are viewBox units, so `translate(3.5px, 4.5px)` is the centre of column 3, row 4.
+- Squares are drawn once. Pieces are redrawn by `show`, and `animate` moves the piece's group with a CSS transform transition, landing square by landing square, then fades the captured pieces. In an SVG, CSS pixels in a transform are viewBox units, so `translate(3.5px, 4.5px)` is the centre of column 3, row 4. The opponent's last move (`Trail`: the move and the pieces it took, from `trailOf` on the position before it) sits in a layer of its own, which taps leave alone: `show` redraws it when given a different trail object, and `animate` clears it, so it stays until the child moves.
 - The marks layer sits under the pieces and takes no pointer events, so taps reach the squares and pieces.
-- Pip is built once (`mountPip`) and outlives the screens. The router calls `pipArrives` before building each screen, and a screen speaks only through the `pagePip` it took when built, which goes quiet once the next screen arrives (`screenClock`), so a late timer can't talk over it. The dock's room is fixed in the styles, never measured, so the board keeps its size while Pip's bubble grows and shrinks; a long line scrolls inside the bubble.
+- Pip is built once (`mountPip`) and outlives the screens. The router calls `pipArrives` before building each screen, and a screen speaks only through the `pagePip` it took when built, which goes quiet once the next screen arrives (`screenClock`), so a late timer can't talk over it. The dock's room is set in the styles from the window's size, never measured, so the board keeps its size while Pip's bubble grows and shrinks; on a narrow board screen the dock takes the height the width-bound board leaves, and a long line scrolls inside the bubble.
 - A screen's `dispose` runs when the address changes. The practice screen keeps a `version` that a restart or take-back raises, so a move still animating for an old position is dropped.
 - The practice screen searches for the opponent's reply in a timeout, so the child's move is drawn first. As the reply starts to animate, it calls `prepare` with the position after it, so the child can select while the piece moves; `animate` reads the moving piece from the drawing, since the position already has it moved. The moving piece takes no taps, since its handler names the square it left. A move finished early stays marked in `queued` until the animation ends; `afterReply` decides whether Pip's offer of a draw comes first.
 
@@ -97,7 +97,7 @@ stateDiagram-v2
 
 - Every text the child sees is a key in `src/i18n/en.ts`, in one of two tables. `labels` are what the screens show, read through `t(key, params)`, which fills `{name}` placeholders. `lines` are what Pip says, read through `line(key)`. Lessons and screens hold keys, never text, so a language is a copy of the file with the same keys.
 - A line is generated once as a whole, so it has no placeholder; a test refuses one, and emoji, which a device voice reads out by name. A line that would vary is one line per variant, such as `practice.thinking.fox`, and `en.test.ts` checks that every opponent and every puzzle's goal has its line.
-- `Pip.say` takes one or more line keys: it shows them joined and speaks them in turn.
+- `Pip.say` takes one or more line keys: it shows them joined at once and speaks them in turn.
 
 ## 7. Sound and voice
 
@@ -113,7 +113,7 @@ flowchart LR
 ```
 
 - Voice files are found at build time by `import.meta.glob` over `src/voice/en/*.m4a`, so a file is used once it is added, and a line without one costs no request. How the files are made is in `DEVELOPMENT.md`, "Pip's voice".
-- `speak` raises a turn counter, and a line still playing for an older turn stops there; the router calls `stopSpeaking` on every screen change. `stopSpeaking` calls `speechSynthesis.cancel()` only while something is speaking or queued: on macOS, cancelling an idle synthesizer restarts its audio with a click.
+- `speak` raises a turn counter, and a line still playing for an older turn stops there; the router calls `stopSpeaking` on every screen change. Lines asked for while Pip speaks wait (`speechStep`), and only the newest waits, so a run of quick moves can't queue stale lines; `Pip.show` drops them. Each line is settled once, by its end, its failure or a watchdog (`lineLimitMs`): some browsers never report a line's end, and every later line would wait forever. A file that fails to load fires both `onerror` and a rejected `play()`, so only `onerror` falls back to the device voice. `stopSpeaking` calls `speechSynthesis.cancel()` only while something is speaking or queued: on macOS, cancelling an idle synthesizer restarts its audio with a click.
 - The device voice is picked from `speechSynthesis.getVoices()` among those with `localService`, preferring names with "Enhanced", "Premium" or "Natural" and then `en-US`. Chrome's own "Google" voices are not local and are never used. With no local voice, Pip is silent.
 - The device voice keeps its default pitch and rate: changed, it sounds strange.
 - Firefox on macOS follows every line its device speech says with a burst of noise far past full scale, about 10 ms at 11 kHz, whatever the voice, pitch or rate; voice files it plays are clean. There `deviceSpeechBroken` turns the device voice off, and unrecorded lines are silent, until [bug 2098798](https://bugzilla.mozilla.org/show_bug.cgi?id=2098798) is fixed.

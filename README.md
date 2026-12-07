@@ -1,6 +1,6 @@
 # Smarter Every Move
 
-A free, open-source website where Pip the panda teaches children aged 6–10 who are new to checkers, and then chess, to play on their own. Play it at https://np25071984.github.io/smarter-every-move/.
+A free, open-source website where Pip the panda teaches children aged 6–10 who are new to checkers, and then chess, to play on their own. Play it at https://smartereverymove.com/.
 
 ## Why
 A child who wants to learn a game often has nobody free to play with right now. The site gives them a patient teacher for that time, and gives the parent time to finish their work. It never replaces playing together.

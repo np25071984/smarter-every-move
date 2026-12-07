@@ -16,6 +16,7 @@ import { h } from './dom'
 import { button, page, type Screen } from './layout'
 import { pagePip } from './panda'
 import { playSound } from './sounds'
+import { trailOf, type Trail } from './trail'
 
 /** How long the AI seems to think, so the child sees its move coming. */
 const THINK_MS = 300
@@ -67,7 +68,8 @@ class PracticeGame {
   private timer: number | undefined
   private glowTimer: number | undefined
   /** The opponent's last move, kept marked while the child thinks. */
-  private lastReply: Move | null = null
+  /** The opponent's last move, drawn on the board until the child moves. */
+  private lastReply: Trail | null = null
   /** True from the child's move until it is played or taken back, so Help and a second move wait. */
   private moving = false
   /** Whether Help glows: the child has been on this turn for a while. */
@@ -132,7 +134,7 @@ class PracticeGame {
     window.clearTimeout(this.glowTimer)
     this.helpGlows = false
     const { move, reason } = suggestion
-    this.board.show(this.pos, { interactive: true, lastMove: this.lastReply, highlight: moveSquares(move).map(squareName) })
+    this.board.show(this.pos, { interactive: true, lastMove: this.lastReply?.move, trail: this.lastReply, highlight: moveSquares(move).map(squareName) })
     this.pip.say(`help.${reason}`, 'happy', this.buttons())
   }
 
@@ -198,7 +200,7 @@ class PracticeGame {
       button(
         'practice.tryAnother',
         answer(() => {
-          this.board.show(this.pos, { interactive: true, lastMove: this.lastReply })
+          this.board.show(this.pos, { interactive: true, lastMove: this.lastReply?.move, trail: this.lastReply })
           this.yourTurn()
         }),
       ),
@@ -222,18 +224,19 @@ class PracticeGame {
   private async aiMove(): Promise<void> {
     const version = this.version
     const move = chooseMove(this.pos, levelById(this.level), this.rng)
+    const trail = trailOf(this.pos, move)
     const next = addPosition(this.game, applyMove(this.pos, move), false)
     // While the reply moves, the child can already pick their next move from the position after it.
     this.replying = true
     if (gameOutcome(next).kind === 'playing') this.board.prepare(currentPosition(next))
-    await this.board.animate(move)
+    await this.board.animate(move, levelById(this.level).slowMoves)
     if (version !== this.version) return
     this.replying = false
     this.game = next
-    this.lastReply = move
+    this.lastReply = trail
     const queued = this.queued
     this.queued = null
-    this.board.show(this.pos, { interactive: !queued, lastMove: move, keepSelection: true, highlight: queued ? moveSquares(queued).map(squareName) : [] })
+    this.board.show(this.pos, { interactive: !queued, lastMove: move, trail, keepSelection: true, highlight: queued ? moveSquares(queued).map(squareName) : [] })
     if (this.ended()) return
     this.moving = false
     const step = afterReply(this.game, queued !== null)

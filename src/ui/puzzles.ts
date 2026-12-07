@@ -10,6 +10,7 @@ import { h, wait } from './dom'
 import { button, link, page, praise, type Screen } from './layout'
 import { pagePip } from './panda'
 import { playSound } from './sounds'
+import { trailOf } from './trail'
 
 /** How long a wrong move stays on the board before it is set back. */
 const WRONG_MS = 1200
@@ -111,8 +112,9 @@ class PuzzleSolver {
     if (!this.alive) return
     await this.board.animate(verdict.reply)
     if (!this.alive) return
+    const trail = trailOf(this.line.positions[this.step * 2 + 1]!, verdict.reply)
     this.step++
-    this.board.show(this.line.positions[this.step * 2]!, { interactive: true, lastMove: verdict.reply })
+    this.board.show(this.line.positions[this.step * 2]!, { interactive: true, lastMove: verdict.reply, trail })
     this.pip.say(this.goalLines, 'happy', this.buttons())
   }
 }

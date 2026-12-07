@@ -70,6 +70,8 @@ class PracticeGame {
   /** The opponent's last move, kept marked while the child thinks. */
   /** The opponent's last move, drawn on the board until the child moves. */
   private lastReply: Trail | null = null
+  /** Whether Pip has said aloud this game that the opponent is thinking. */
+  private thinkingSaid = false
   /** True from the child's move until it is played or taken back, so Help and a second move wait. */
   private moving = false
   /** Whether Help glows: the child has been on this turn for a while. */
@@ -138,8 +140,17 @@ class PracticeGame {
     this.pip.say(`help.${reason}`, 'happy', this.buttons())
   }
 
+  /** Pip says the opponent is thinking aloud once a game; after that the bubble shows it in silence, as a line heard every move grates. */
+  private thinking(): void {
+    const key: LineKey = `practice.thinking.${this.level}`
+    if (this.thinkingSaid) this.pip.show(key, 'hmm', this.buttons())
+    else this.pip.say(key, 'hmm', this.buttons())
+    this.thinkingSaid = true
+  }
+
   private newGame(): void {
     this.version++
+    this.thinkingSaid = false
     window.clearTimeout(this.timer)
     this.game = startGame(startPosition())
     this.side = pickSide(this.rng())
@@ -156,7 +167,7 @@ class PracticeGame {
     }
     // Light: the opponent opens. Help and Take back stay off until the child's turn.
     this.board.show(this.pos)
-    this.pip.say(`practice.thinking.${this.level}`, 'hmm', this.buttons())
+    this.thinking()
     this.timer = window.setTimeout(() => void this.aiMove(), FIRST_MOVE_MS)
   }
 
@@ -212,7 +223,7 @@ class PracticeGame {
     this.game = addPosition(this.game, after, true)
     this.board.show(this.pos, { lastMove: move })
     if (this.ended()) return
-    this.pip.say(`practice.thinking.${this.level}`, 'hmm', this.buttons())
+    this.thinking()
     // In a timeout, so the page draws the child's move before the search runs.
     this.timer = window.setTimeout(() => void this.aiMove(), THINK_MS)
   }

@@ -12,7 +12,7 @@ npm test           # tests only
 npm run build      # production build into dist/, servable from any static host and folder
 ```
 
-Changes reach `main` through a pull request, merged once CI (`.github/workflows/ci.yml`) has run `npm run check` and the build on it. Each merge to `main` publishes the build to GitHub Pages (`.github/workflows/pages.yml`), at https://np25071984.github.io/smarter-every-move/.
+Changes reach `main` through a pull request, merged once CI (`.github/workflows/ci.yml`) has run `npm run check` and the build on it. Each merge to `main` publishes the build to GitHub Pages (`.github/workflows/pages.yml`), at https://smartereverymove.com/. The domain is set in the repository's Settings → Pages, not by a `CNAME` file, which a workflow deployment ignores. Its DNS is at Cloudflare, where every record stays DNS only: a proxied record stops GitHub from issuing the HTTPS certificate.
 
 The address picks the screen: `#/` picks the game; `#/checkers`, `#/checkers/lessons`, `#/checkers/lesson/capture`, `#/checkers/play/owl`, `#/checkers/puzzle/p03`; `#/chess`, `#/chess/lessons`, `#/chess/lesson/rook`, `#/chess/play/sloth`, `#/chess/puzzle/c03`; `#/who` asks who is playing and `#/who/new` adds a player. `localStorage` keeps the profiles under `smarter-every-move.profiles`, the progress kept without profiles under `smarter-every-move.progress`, and the sound switches under `smarter-every-move.settings`; delete them to start over. Who is playing this visit is in `sessionStorage` under `smarter-every-move.playing`.
 

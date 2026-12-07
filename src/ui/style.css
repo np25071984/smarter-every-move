@@ -114,6 +114,13 @@ body:has(.play) { --dock-h: max(124px, calc(100vh - min(100vw - 32px, 600px) - 1
 @keyframes hop { 30% { transform: translateY(-14px); } 60% { transform: translateY(0); } 80% { transform: translateY(-5px); } }
 @keyframes tilt { 30% { transform: rotate(-8deg); } 70% { transform: rotate(6deg); } }
 @media (prefers-reduced-motion: reduce) { .panda.moved, .panda.talking .mouth { animation: none; } }
+/* The opponent's emoji in the header reacts to each of its chirps. */
+.opponent-face { display: inline-block; }
+.opponent-face.dismayed { animation: shake 0.5s; }
+.opponent-face.pleased, .opponent-face.goodSport { animation: hop 0.6s; }
+.opponent-face.thinking { animation: tilt 1s; }
+@keyframes shake { 25% { transform: translateX(-3px) rotate(-8deg); } 75% { transform: translateX(3px) rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { .opponent-face { animation: none !important; } }
 .bubble { position: relative; flex: 1; padding: 14px 18px; background: var(--card); border-radius: var(--radius); box-shadow: 0 4px 0 #d9e5cf; text-align: left; }
 .bubble::before { content: ""; position: absolute; left: -10px; top: 50%; margin-top: -10px; border: 10px solid transparent; border-left: 0; border-right-color: var(--card); }
 .bubble .words { margin: 0 0 10px; font-size: 1.2rem; }

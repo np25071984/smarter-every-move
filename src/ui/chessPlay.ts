@@ -15,11 +15,13 @@ import { t, type LineKey } from '../i18n/text'
 import { changeGame, nextLevel, recordWin } from '../progress/progress'
 import { oneAnswer } from './answer'
 import { ChessBoardView } from './chessBoard'
+import { OpponentChirps } from './chirps'
 import { promotionChoices } from './chessPromotion'
 import { h } from './dom'
 import { button, page, type Screen } from './layout'
 import { pagePip, type Mood } from './panda'
 import { speaksAloud } from './everyMove'
+import { childOutcome } from './opponentChirp'
 import { FIRST_MOVE_MS, ICONS, levelName, WON_LINE } from './practice'
 import { playSound } from './sounds'
 
@@ -75,6 +77,7 @@ class ChessPlay {
   private queued: Move[] | null = null
   private readonly rng: Rng = seededRng(Date.now())
   private readonly pip = pagePip()
+  private readonly chirps: OpponentChirps
   private readonly board = new ChessBoardView({
     onMove: (moves) => this.boardMove(moves),
     coordinates: showsCoordinates(CHESS_LESSONS, loadProgress().chess.lessons),
@@ -85,11 +88,13 @@ class ChessPlay {
   })
 
   constructor(private readonly level: LevelId) {
+    this.chirps = new OpponentChirps(level, ICONS[level])
     this.screen = {
-      element: page(`${ICONS[level]} ${levelName(level)}`, '#/chess/play', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element))),
+      element: page(h('span', {}, this.chirps.face, ' ', levelName(level)), '#/chess/play', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element))),
       dispose: () => {
         window.clearTimeout(this.timer)
         window.clearTimeout(this.glowTimer)
+        this.chirps.dispose()
       },
     }
     this.newGame()
@@ -145,6 +150,7 @@ class ChessPlay {
   private newGame(): void {
     this.said.clear()
     this.side = pickSide(this.rng())
+    this.chirps.newGame(this.rng())
     this.board.setFlipped(this.side === 'black')
     if (this.side === 'white') return this.reset(startChessGame(startPosition()), 'chess.youFirst')
     // Black: the opponent opens. Help and Take back stay off until the child's turn.
@@ -229,6 +235,7 @@ class ChessPlay {
   private play(move: Move, after: Position): void {
     this.game = addPosition(this.game, after, true)
     this.board.show(this.pos, { lastMove: move })
+    this.chirps.moved({ byChild: true, captures: move.capture === null ? 0 : 1, crowns: !!move.promotion, outcome: childOutcome(gameOutcome(this.game), this.side) })
     if (this.ended()) return
     this.tell(`practice.thinking.${this.level}`, 'hmm', this.buttons())
     // In a timeout, so the page draws the child's move before the search runs.
@@ -238,6 +245,7 @@ class ChessPlay {
   private async reply(): Promise<void> {
     const version = this.version
     const move = chooseMove(this.pos, chessLevelById(this.level), this.rng)
+    this.chirps.replyStarts()
     const next = addPosition(this.game, applyMove(this.pos, move), false)
     this.replying = true
     // While the reply moves, the child can already pick their next move from the position after it.
@@ -246,6 +254,7 @@ class ChessPlay {
     if (version !== this.version) return
     this.replying = false
     this.game = next
+    this.chirps.moved({ byChild: false, captures: move.capture === null ? 0 : 1, crowns: !!move.promotion, outcome: childOutcome(gameOutcome(this.game), this.side) })
     this.lastReply = move
     const queued = this.queued
     this.queued = null

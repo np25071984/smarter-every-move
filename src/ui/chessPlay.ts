@@ -18,7 +18,8 @@ import { ChessBoardView } from './chessBoard'
 import { promotionChoices } from './chessPromotion'
 import { h } from './dom'
 import { button, page, type Screen } from './layout'
-import { pagePip } from './panda'
+import { pagePip, type Mood } from './panda'
+import { speaksAloud } from './everyMove'
 import { FIRST_MOVE_MS, ICONS, levelName, WON_LINE } from './practice'
 import { playSound } from './sounds'
 
@@ -62,8 +63,8 @@ class ChessPlay {
   private helpGlows = false
   /** The opponent's last move, kept marked while the child thinks. */
   private lastReply: Move | null = null
-  /** Whether Pip has said aloud this game that the opponent is thinking. */
-  private thinkingSaid = false
+  /** The lines Pip has said aloud this game, so those that come every move are said once (`speaksAloud`). */
+  private said = new Set<LineKey>()
   private over = false
   /** Counts restarts and take-backs, so a move still animating for an old position is dropped. */
   private version = 0
@@ -113,7 +114,7 @@ class ChessPlay {
   private yourTurn(line: LineKey = 'practice.yourTurn'): void {
     this.moving = false
     this.helpGlows = false
-    this.pip.say(inCheck(this.pos) ? 'chess.check' : line, inCheck(this.pos) ? 'hmm' : 'happy', this.buttons())
+    this.tell(inCheck(this.pos) ? 'chess.check' : line, inCheck(this.pos) ? 'hmm' : 'happy', this.buttons())
     window.clearTimeout(this.glowTimer)
     if (!chessLevelById(this.level).coach) return
     this.glowTimer = window.setTimeout(() => {
@@ -134,22 +135,21 @@ class ChessPlay {
     this.pip.say(HELP_LINE[reason], 'happy', this.buttons())
   }
 
-  /** Pip says the opponent is thinking aloud once a game; after that the bubble shows it in silence, as a line heard every move grates. */
-  private thinking(): void {
-    const key: LineKey = `practice.thinking.${this.level}`
-    if (this.thinkingSaid) this.pip.show(key, 'hmm', this.buttons())
-    else this.pip.say(key, 'hmm', this.buttons())
-    this.thinkingSaid = true
+  /** Says `key`, or only shows it when it is a line Pip would say every move and has said this game (`speaksAloud`). */
+  private tell(key: LineKey, mood: Mood, buttons: HTMLElement[]): void {
+    if (!speaksAloud(key, this.said)) return this.pip.show(key, mood, buttons)
+    this.said.add(key)
+    this.pip.say(key, mood, buttons)
   }
 
   private newGame(): void {
-    this.thinkingSaid = false
+    this.said.clear()
     this.side = pickSide(this.rng())
     this.board.setFlipped(this.side === 'black')
     if (this.side === 'white') return this.reset(startChessGame(startPosition()), 'chess.youFirst')
     // Black: the opponent opens. Help and Take back stay off until the child's turn.
     this.reset(startChessGame(startPosition()), null)
-    this.thinking()
+    this.tell(`practice.thinking.${this.level}`, 'hmm', this.buttons())
     this.timer = window.setTimeout(() => void this.reply(), FIRST_MOVE_MS)
   }
 
@@ -230,7 +230,7 @@ class ChessPlay {
     this.game = addPosition(this.game, after, true)
     this.board.show(this.pos, { lastMove: move })
     if (this.ended()) return
-    this.thinking()
+    this.tell(`practice.thinking.${this.level}`, 'hmm', this.buttons())
     // In a timeout, so the page draws the child's move before the search runs.
     this.timer = window.setTimeout(() => void this.reply(), THINK_MS)
   }

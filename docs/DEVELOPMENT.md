@@ -58,6 +58,7 @@ It sets a few pieces at random and prints, easiest first, every position where e
 ```bash
 npm run voice -- --dry                   # what would be generated or deleted
 npm run voice                            # generate every new or changed line
+npm run voice -- --only=a,b              # generate only those lines, to spend a day's quota on the ones heard most
 npm run voice-script > voice-script.md   # every line, its file name, when Pip says it, its delivery, and whether it exists
 ```
 

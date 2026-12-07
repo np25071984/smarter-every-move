@@ -2,6 +2,7 @@
 
 import { line, type LineKey } from '../i18n/text'
 import { currentSettings, onSettingsChange } from './sounds'
+import { lineLimitMs, speechStep } from './speechQueue'
 import { deviceSpeechBroken } from './speechSupport'
 
 /** The generated lines, by key: every `src/voice/en/<key>.m4a`. */
@@ -30,8 +31,10 @@ function deviceVoice(): SpeechSynthesisVoice | null {
 // Asking once starts loading the list in browsers that fill it later.
 if ('speechSynthesis' in window) speechSynthesis.getVoices()
 
-/** The `talking` of the line playing, so stopping it can say Pip has stopped. */
+/** The `talking` of the line playing, so stopping it can say Pip has stopped; null when Pip is quiet. */
 let ending: ((on: boolean) => void) | null = null
+/** The newest lines asked for while others played: they start when those end. */
+let waiting: { keys: readonly LineKey[]; talking: (on: boolean) => void } | null = null
 
 /** Stops Pip, from the voice switch or a new screen, and tells the line playing that Pip has stopped. */
 export function stopSpeaking(): void {
@@ -40,10 +43,16 @@ export function stopSpeaking(): void {
   talking?.(false)
 }
 
-/** Stops whatever plays, telling no one: a new line takes over from here. */
+/** Stops whatever plays or waits, telling no one: a new line takes over from here. */
 function halt(): void {
   turn++
   ending = null
+  waiting = null
+  quiet()
+}
+
+/** Silences the sound playing, leaving the turn as it is. */
+function quiet(): void {
   audio?.pause()
   audio = null
   // Cancelling an idle synthesizer makes macOS restart its audio, which clicks; cancel only what is playing or queued.
@@ -54,33 +63,79 @@ onSettingsChange((s) => {
   if (!s.voice) stopSpeaking()
 })
 
-/** Says the lines one after another. `talking` is told when Pip starts and stops, to move its mouth. */
-export function speak(keys: readonly LineKey[], talking: (on: boolean) => void = () => {}): void {
-  halt()
+/** Drops the lines waiting to be said, for a bubble that moves on to lines Pip doesn't say. */
+export function dropWaiting(): void {
+  waiting = null
+}
+
+/**
+ * Says the lines one after another. `talking` is told when Pip starts and stops, to move its mouth.
+ * `speechStep` decides whether they cut in, wait or are dropped; `now` is a tap on Pip.
+ * Returns whether Pip is still speaking, these lines or the ones playing.
+ */
+export function speak(keys: readonly LineKey[], talking: (on: boolean) => void = () => {}, now = false): boolean {
+  const step = speechStep({ playing: ending !== null, lines: keys.length, voiceOn: currentSettings().voice, now })
+  if (step === 'keep') {
+    waiting = null
+    return true
+  }
+  if (step === 'wait') {
+    waiting = { keys, talking }
+    return true
+  }
+  stopSpeaking()
   talking(false)
-  if (!currentSettings().voice) return
+  if (step === 'stop') return false
+  start(keys, talking)
+  return true
+}
+
+function start(keys: readonly LineKey[], talking: (on: boolean) => void): void {
   const mine = ++turn
   ending = talking
-  // A line cut off by a newer one still reports its end or failure; only the newest may stop the talking.
+  // A line cut off by a newer one still reports its end or failure; only the newest may stop the talking or start what waits.
   const stop = () => {
-    if (mine === turn) talking(false)
+    if (mine !== turn) return
+    talking(false)
+    ending = null
+    const next = waiting
+    waiting = null
+    if (next) start(next.keys, next.talking)
   }
-  const next = (i: number): void => {
+  /** Says line `i`, from its file unless `file` is false. Its end, its failure and the watchdog settle it once, whichever comes first. */
+  const say = (i: number, file = true): void => {
     if (mine !== turn) return
     const key = keys[i]
     if (!key) return stop()
     talking(true)
-    const done = () => next(i + 1)
-    const url = VOICE_FILES[key]
+    let settled = false
+    const settle = (then: () => void) => () => {
+      if (settled || mine !== turn) return
+      settled = true
+      window.clearTimeout(watchdog)
+      then()
+    }
+    const done = settle(() => say(i + 1))
+    const failed = settle(stop)
+    const watchdog = window.setTimeout(
+      settle(() => {
+        quiet()
+        say(i + 1)
+      }),
+      lineLimitMs(line(key)),
+    )
+    const url = file ? VOICE_FILES[key] : undefined
     if (url) {
       audio = new Audio(url)
       audio.onended = done
-      audio.onerror = () => sayOnDevice(key, done, stop)
-      // Some browsers refuse to play before the child's first tap; Pip then stays quiet.
-      audio.play().catch(stop)
-    } else sayOnDevice(key, done, stop)
+      audio.onerror = settle(() => say(i, false))
+      // Some browsers refuse to play before the child's first tap; Pip then stays quiet. A file that fails to load reports through `onerror`.
+      audio.play().catch((e: unknown) => {
+        if (e instanceof DOMException && e.name === 'NotAllowedError') failed()
+      })
+    } else sayOnDevice(key, done, failed)
   }
-  next(0)
+  say(0)
 }
 
 function sayOnDevice(key: LineKey, done: () => void, failed: () => void): void {

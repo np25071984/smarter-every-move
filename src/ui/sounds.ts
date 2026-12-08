@@ -89,27 +89,60 @@ export interface Timbre {
   volume: number
   /** How far each chirp's pitch may stray, as a fraction, so none repeats exactly. */
   spread: number
+  /** Seconds a syllable takes to swell in, and its fade runs on past its end. */
+  attack: number
+  tail: number
+  /** Gain of breath noise under the tone, as a fraction of `volume`; 0 for none. */
+  breath: number
 }
 
 export const TIMBRES: Record<Chirper, Timbre> = {
-  // Low and slow, a sleepy hum.
-  sloth: { wave: 'triangle', base: 369, beat: 0.58, cutoff: 900, vibrato: 0.015, vibratoRate: 3.5, volume: 0.16, spread: 0.05 },
-  // Quick and yippy.
-  fox: { wave: 'sawtooth', base: 720, beat: 0.22, cutoff: 2400, vibrato: 0.03, vibratoRate: 9, volume: 0.07, spread: 0.06 },
+  // Low, slow and breathy, a sleepy hum that trails off.
+  sloth: { wave: 'triangle', base: 369, beat: 0.58, cutoff: 900, vibrato: 0.015, vibratoRate: 3.5, volume: 0.16, spread: 0.05, attack: 0.09, tail: 0.3, breath: 0.5 },
+  // Quick and bright, with a crisp start, filtered so it never pierces.
+  fox: { wave: 'sawtooth', base: 720, beat: 0.22, cutoff: 1600, vibrato: 0.03, vibratoRate: 9, volume: 0.08, spread: 0.06, attack: 0.008, tail: 0.04, breath: 0 },
 }
 
 /** One sliding syllable: [pitch from, pitch to, start, length], pitches relative to the timbre's base and times in beats. */
 type Syllable = [number, number, number, number]
 
-export const CHIRPS: Record<Chirp, Syllable[]> = {
+/** A chirp's shape, and its loudness as a fraction of the animal's volume. */
+interface ChirpShape {
+  volume: number
+  syllables: Syllable[]
+}
+
+export const CHIRPS: Record<Chirp, ChirpShape> = {
   // "Oh no!": a short high syllable falling into a long low one.
-  dismayed: [[1.3, 1.25, 0, 0.35], [1.05, 0.7, 0.45, 0.9]],
+  dismayed: { volume: 1, syllables: [[1.3, 1.25, 0, 0.35], [1.05, 0.7, 0.45, 0.9]] },
   // "Ooh!": one rising syllable with a little lift at the end.
-  pleased: [[0.85, 1.45, 0, 0.6], [1.4, 1.6, 0.65, 0.3]],
-  // "Hmm": low, quiet and level, bending down.
-  thinking: [[1, 1.05, 0, 0.4], [1.05, 0.92, 0.4, 0.8]],
+  pleased: { volume: 1, syllables: [[0.85, 1.45, 0, 0.6], [1.4, 1.6, 0.65, 0.3]] },
+  // "Hmm": low, level and bending down, softest of all, as it comes while the child watches the board.
+  thinking: { volume: 0.45, syllables: [[1, 1.05, 0, 0.4], [1.05, 0.92, 0.4, 0.8]] },
   // "Well played!": up, a step down, and up again.
-  goodSport: [[1, 1.3, 0, 0.35], [1.25, 1.2, 0.42, 0.3], [1.35, 1.65, 0.8, 0.55]],
+  goodSport: { volume: 1, syllables: [[1, 1.3, 0, 0.35], [1.25, 1.2, 0.42, 0.3], [1.35, 1.65, 0.8, 0.55]] },
+}
+
+let noise: AudioBuffer | null = null
+
+/** One second of white noise, made once, for breath. */
+function noiseBuffer(ctx: AudioContext): AudioBuffer {
+  if (noise) return noise
+  noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
+  const data = noise.getChannelData(0)
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+  return noise
+}
+
+/** A gain that swells in over `attack`, holds, and fades from the syllable's last third until `tail` past its end. */
+function envelope(ctx: AudioContext, peak: number, t0: number, t1: number, attack: number, tail: number): GainNode {
+  const gain = ctx.createGain()
+  const swell = Math.min(attack, (t1 - t0) / 3)
+  gain.gain.setValueAtTime(0.0001, t0)
+  gain.gain.exponentialRampToValueAtTime(peak, t0 + swell)
+  gain.gain.setValueAtTime(peak, Math.max(t0 + swell, t1 - (t1 - t0) / 3))
+  gain.gain.exponentialRampToValueAtTime(0.0001, t1 + tail)
+  return gain
 }
 
 /** Plays an animal's chirp, at a pitch strayed a little; `timbre` replaces its voice, for tuning. */
@@ -117,14 +150,16 @@ export function playChirp(chirper: Chirper, chirp: Chirp, timbre: Timbre = TIMBR
   const ctx = audio()
   if (!ctx) return
   const pitch = timbre.base * (1 + (Math.random() * 2 - 1) * timbre.spread)
+  const peak = timbre.volume * CHIRPS[chirp].volume
   const now = ctx.currentTime + 0.01
   const filter = ctx.createBiquadFilter()
   filter.type = 'lowpass'
   filter.frequency.value = timbre.cutoff
   filter.connect(ctx.destination)
-  for (const [from, to, start, length] of CHIRPS[chirp]) {
+  for (const [from, to, start, length] of CHIRPS[chirp].syllables) {
     const t0 = now + start * timbre.beat
     const t1 = t0 + length * timbre.beat
+    const end = t1 + timbre.tail + 0.02
     const osc = ctx.createOscillator()
     osc.type = timbre.wave
     osc.frequency.setValueAtTime(pitch * from, t0)
@@ -134,17 +169,23 @@ export function playChirp(chirper: Chirper, chirp: Chirp, timbre: Timbre = TIMBR
     wobble.frequency.value = timbre.vibratoRate
     depth.gain.value = pitch * timbre.vibrato
     wobble.connect(depth).connect(osc.frequency)
-    // A soft attack and a fade over the syllable's last third, so it sounds voiced rather than beeped.
-    const gain = ctx.createGain()
-    const attack = Math.min(0.04, (t1 - t0) / 4)
-    gain.gain.setValueAtTime(0.0001, t0)
-    gain.gain.exponentialRampToValueAtTime(timbre.volume, t0 + attack)
-    gain.gain.setValueAtTime(timbre.volume, t1 - (t1 - t0) / 3)
-    gain.gain.exponentialRampToValueAtTime(0.0001, t1)
-    osc.connect(gain).connect(filter)
-    for (const node of [osc, wobble]) {
+    osc.connect(envelope(ctx, peak, t0, t1, timbre.attack, timbre.tail)).connect(filter)
+    const nodes: AudioScheduledSourceNode[] = [osc, wobble]
+    if (timbre.breath > 0) {
+      // Noise around the voice's pitch, so the breath sits inside the hum.
+      const breath = ctx.createBufferSource()
+      breath.buffer = noiseBuffer(ctx)
+      breath.loop = true
+      const band = ctx.createBiquadFilter()
+      band.type = 'bandpass'
+      band.frequency.value = pitch * from
+      band.Q.value = 1.5
+      breath.connect(band).connect(envelope(ctx, peak * timbre.breath, t0, t1, timbre.attack, timbre.tail)).connect(filter)
+      nodes.push(breath)
+    }
+    for (const node of nodes) {
       node.start(t0)
-      node.stop(t1 + 0.02)
+      node.stop(end)
     }
   }
 }

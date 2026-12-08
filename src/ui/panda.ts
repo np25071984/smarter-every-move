@@ -1,4 +1,5 @@
 // Pip the panda and the speech bubble beside it, docked at the bottom of every screen for the whole visit (docs/SPEC.md §6).
+// Pip is drawn again in scripts/preview.svg, public/icon.svg and docs/img/readme-icon-*.svg (docs/DEVELOPMENT.md, "Link preview and icons").
 
 import { line, t, type LineKey } from '../i18n/text'
 import { h, svg } from './dom'

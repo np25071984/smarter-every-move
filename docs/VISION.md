@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary
 
-Smarter Every Move is a **free, open-source website where a child who is new to checkers, and then chess, learns to play on their own.** Pip, a panda with a voice of its own, explains the game from the first move, checks each idea with a small task on the board, and then plays along through practice games and puzzles. It runs in any browser, with nothing to install and no account, and a parent can host it on their own computer.
+Smarter Every Move is a **free, open-source website where a child who is new to checkers or chess learns to play on their own.** Pip, a panda with a voice of its own, explains the game from the first move, checks each idea with a small task on the board, and then plays along through practice games and puzzles. It runs in any browser, with nothing to install and no account, and a parent can host it on their own computer.
 
 It is a runway for beginners: the first ideas of a game and the first practice, enough to enjoy a game with a person. A child who outgrows it moves on to a club, a book or a stronger site.
 
@@ -13,8 +13,6 @@ Its wedge:
 2. **Opponents a child can beat.** The practice opponents make believable mistakes, so a win is earned and within reach (`SPEC.md` §3).
 3. **Playable alone.** Pip says every line aloud and every screen shows the next step, so a child who reads slowly or not yet never needs an adult to go on (`SPEC.md` §6).
 4. **Safe by construction.** No accounts, no ads and no tracking: nothing a child does leaves the browser (`SPEC.md` §5).
-
-Checkers is the first game and chess the second (`SPEC.md` §1).
 
 ### 1.1 What it is not
 * **Not a school for strong players.** It teaches the rules and first ideas, with no opening theory or ratings. The AI exists to be beaten by children who are learning.

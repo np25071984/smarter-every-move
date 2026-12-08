@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <!-- The link preview: Pip as drawn in src/ui/panda.ts, beside the site's name. Rendered to public/preview.png (docs/DEVELOPMENT.md, "Link preview"). -->
+  <!-- The link preview: Pip as drawn in src/ui/panda.ts, beside the site's name. Rendered to public/preview.png. Its Pip is copied into public/icon.svg and docs/img/readme-icon-*.svg; a change to Pip changes them too (docs/DEVELOPMENT.md, "Link preview and icons"). -->
   <rect width="1200" height="630" fill="#f4f9ec"/>
   <g transform="translate(70 115) scale(4)">
     <circle cx="20" cy="22" r="13" fill="#2b2b2b"/>

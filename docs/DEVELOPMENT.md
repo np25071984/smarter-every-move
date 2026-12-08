@@ -30,7 +30,7 @@ The address picks the screen: `#/` picks the game; `#/checkers`, `#/checkers/les
 - `src/ui/`: the screens, the SVG board, Pip, its voice, the board's sounds and the styles.
 - `src/dev/`: the sound board behind `sounds.html`, served by `npm run dev` and left out of the build.
 - `src/app/`: reading the address (`route.ts`), the router and `localStorage`.
-- `public/`: files served as they are: the link preview picture and the sitemap.
+- `public/`: files served as they are: the site's icon, the link preview picture and the sitemap.
 - `scripts/`: tools run by hand: the puzzle finder, the voice generator with each line's delivery (`voiceDirections.ts`), the voice script, and the link preview's drawing (`preview.svg`). `tsconfig.scripts.json` typechecks them with Node's types.
 
 Tests sit next to the code they test, as `*.test.ts`.
@@ -68,10 +68,18 @@ npm run voice-script > voice-script.md   # every line, its file name, when Pip s
 
 It reads the API key from `GEMINI_API_KEY` in the environment, else from the macOS keychain entry of that name (`security add-generic-password -s GEMINI_API_KEY -a "$USER" -w` stores it). The free tier allows 3 requests a minute and 10 a day: the script waits between lines, stops at the day's limit, and the next run carries on. A line without a file is read by the device's voice (`IMPLEMENTATION.md` §7).
 
-## Link preview
+## Link preview and icons
 
 `index.html` holds the page's description, its link preview and its structured data, each with the site's address, as does `public/sitemap.xml`; a new address changes them all. The preview picture, `public/preview.png`, is drawn in `scripts/preview.svg`, Pip as in `src/ui/panda.ts`; after a change to it:
 
 ```bash
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1200,630 --screenshot=public/preview.png "file://$PWD/scripts/preview.svg"
 ```
+
+The site's icon, `public/icon.svg`, is Pip's head from `scripts/preview.svg` on the site's light green, and the browser tab's icon. `public/icon.png`, the icon a phone keeps for its home screen and the tab's icon where SVG is not shown, is drawn from it as a full square, since iOS fills transparent corners with black and rounds them itself:
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --default-background-color=f4f9ecff --window-size=512,512 --screenshot=public/icon.png "file://$PWD/public/icon.svg"
+```
+
+The README's icon is the same head without the green, in `docs/img/`: `readme-icon-light.svg`, and `readme-icon-dark.svg` for GitHub's dark theme, where a white outline keeps the dark ears and paw visible.

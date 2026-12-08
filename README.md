@@ -1,6 +1,6 @@
-# Smarter Every Move
+# <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/readme-icon-dark.svg"><img src="docs/img/readme-icon-light.svg" alt="" height="40" align="bottom"></picture> Smarter Every Move
 
-A free, open-source website where Pip the panda teaches children aged 6–10 who are new to checkers, and then chess, to play on their own. Play it at https://smartereverymove.com/.
+A free, open-source website where Pip the panda teaches children aged 6–10 who are new to checkers or chess to play on their own. Play it at https://smartereverymove.com/.
 
 ## Why
 A child who wants to learn a game often has nobody free to play with right now. The site gives them a patient teacher for that time, and gives the parent time to finish their work. It never replaces playing together.
@@ -20,7 +20,7 @@ A child who outgrows the site knows the rules and first ideas well enough to enj
 - `docs/SPEC.md`: the rules it teaches and how each screen behaves.
 - `docs/ROADMAP.md`: the milestones and their remaining tasks.
 - `docs/IMPLEMENTATION.md`: how the site is built.
-- `docs/DEVELOPMENT.md`: running the site and its tests, and the source layout.
+- `docs/DEVELOPMENT.md`: running the site and its tests, drawing the link preview and icons, and the source layout.
 - `AGENTS.md`: conventions for coding agents.
 - `SECURITY.md`: how to report a vulnerability.
 

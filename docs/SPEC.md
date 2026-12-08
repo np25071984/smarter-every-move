@@ -3,7 +3,7 @@
 What the site does, game by game and screen by screen. Why it exists and who it is for is in `VISION.md`.
 
 ## 1. The rules
-The site teaches two games, checkers first and then chess, each with Pip and the same kinds of lessons, practice and puzzles. The home page lets the child pick the game, with a few lines below for a parent on what the site is, and each game has a home of its own.
+The site teaches two games, checkers and chess, each with Pip and the same kinds of lessons, practice and puzzles. The home page lets the child pick the game, with a few lines below for a parent on what the site is, and each game has a home of its own.
 
 ### Checkers
 English checkers (draughts), the variant with the simplest rules:

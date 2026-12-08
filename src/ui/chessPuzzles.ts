@@ -1,4 +1,4 @@
-// The chess puzzle of the day and a chess puzzle being solved (docs/SPEC.md §9).
+// The chess puzzle of the day and a chess puzzle being solved (docs/SPEC.md §4).
 
 import { loadProgress, updateProgress } from '../app/storage'
 import { CHESS_LESSONS } from '../chess/lessonCatalog'

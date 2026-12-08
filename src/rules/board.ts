@@ -1,4 +1,4 @@
-// The board, its squares and how positions are written down (docs/IMPLEMENTATION.md §2).
+// The board, its squares and how positions are written down (docs/IMPLEMENTATION.md §3).
 
 export type Side = 'dark' | 'light'
 

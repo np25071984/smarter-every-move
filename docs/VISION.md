@@ -14,7 +14,7 @@ Its wedge:
 3. **Playable alone.** Pip says every line aloud and every screen shows the next step, so a child who reads slowly or not yet never needs an adult to go on (`SPEC.md` §6).
 4. **Safe by construction.** No accounts, no ads and no tracking: nothing a child does leaves the browser (`SPEC.md` §5).
 
-Checkers is the first game and chess the second (`SPEC.md` §9).
+Checkers is the first game and chess the second (`SPEC.md` §1).
 
 ### 1.1 What it is not
 * **Not a school for strong players.** It teaches the rules and first ideas, with no opening theory or ratings. The AI exists to be beaten by children who are learning.

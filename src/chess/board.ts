@@ -1,4 +1,4 @@
-// Chess: the board, its squares and positions written as FEN (docs/IMPLEMENTATION.md §8).
+// Chess: the board, its squares and positions written as FEN (docs/IMPLEMENTATION.md §4).
 
 export type Side = 'white' | 'black'
 export type Kind = 'king' | 'queen' | 'rook' | 'bishop' | 'knight' | 'pawn'

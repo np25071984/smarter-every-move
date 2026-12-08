@@ -1,4 +1,4 @@
-// The chess board on screen: an SVG of squares and pieces that takes taps and plays moves (docs/IMPLEMENTATION.md §8).
+// The chess board on screen: an SVG of squares and pieces that takes taps and plays moves (docs/IMPLEMENTATION.md §4).
 
 import { colOf, edgeLabels, isLightSquare, rowOf, squareAt, type Kind, type Position, type Square } from '../chess/board'
 import { inCheck, kingSquare, legalMoves, type Move } from '../chess/moves'

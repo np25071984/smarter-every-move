@@ -1,4 +1,4 @@
-// How taps on the chess board turn into a move (docs/IMPLEMENTATION.md §8). Pure, so it is tested without a page.
+// How taps on the chess board turn into a move (docs/IMPLEMENTATION.md §4). Pure, so it is tested without a page.
 
 import type { Position, Square } from '../chess/board'
 import { inCheck, type Move } from '../chess/moves'

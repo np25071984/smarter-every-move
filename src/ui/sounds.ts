@@ -35,6 +35,8 @@ const SOUNDS: Record<Sound, { wave: OscillatorType; volume: number; notes: Note[
   lose: { wave: 'sine', volume: 0.18, notes: [[392, 0, 0.18], [330, 0.2, 0.18], [262, 0.4, 0.35]] },
 }
 
+export const soundNames = (): Sound[] => Object.keys(SOUNDS) as Sound[]
+
 let context: AudioContext | null = null
 
 /** The shared context, made on the first sound, which always follows a tap; null when sounds are off or Web Audio fails. */

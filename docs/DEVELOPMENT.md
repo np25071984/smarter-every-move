@@ -7,6 +7,7 @@ Node 22.12 or later.
 ```bash
 npm install
 npm run dev        # the site at http://localhost:5283
+                   # and every sound, to listen to while tuning, at http://localhost:5283/sounds.html
 npm run check      # typecheck, lint and tests, as before a commit
 npm test           # tests only
 npm run build      # production build into dist/, servable from any static host and folder
@@ -27,6 +28,7 @@ The address picks the screen: `#/` picks the game; `#/checkers`, `#/checkers/les
 - `src/i18n/`: every text the child sees (`en.ts`): screen labels and Pip's lines.
 - `src/voice/en/`: Pip's generated lines, one `.m4a` per line, and `voice.json`, what each was generated from.
 - `src/ui/`: the screens, the SVG board, Pip, its voice, the board's sounds and the styles.
+- `src/dev/`: the sound board behind `sounds.html`, served by `npm run dev` and left out of the build.
 - `src/app/`: reading the address (`route.ts`), the router and `localStorage`.
 - `public/`: files served as they are: the link preview picture and the sitemap.
 - `scripts/`: tools run by hand: the puzzle finder, the voice generator with each line's delivery (`voiceDirections.ts`), the voice script, and the link preview's drawing (`preview.svg`). `tsconfig.scripts.json` typechecks them with Node's types.

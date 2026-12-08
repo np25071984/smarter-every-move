@@ -41,7 +41,7 @@ The child plays a whole game against one of three of Pip's friends, each a level
 | Looks ahead | its own move only | checkers: its own move only; chess: its move and the reply | several moves |
 | Picks a worse move | often | a little less often | seldom |
 | Pip warns before a piece is given away, and offers Help | yes | no | no |
-| The child can take back moves | yes | yes | no, as in a game with a person |
+| The child can take back moves | yes | yes | no |
 | Its pieces move | slowly in checkers, so the child can follow every jump | at the usual speed | at the usual speed |
 | Chirps (§8) | yes | yes | no |
 

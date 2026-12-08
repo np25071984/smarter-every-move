@@ -1,4 +1,4 @@
-// The chess AI: a short search that scores every move, then the same weighted draw as checkers (docs/IMPLEMENTATION.md §8).
+// The chess AI: a short search that scores every move, then the same weighted draw as checkers (docs/IMPLEMENTATION.md §4).
 
 import { pickMove } from '../ai/search'
 import type { Rng } from '../ai/rng'

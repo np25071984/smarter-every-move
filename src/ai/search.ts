@@ -1,4 +1,4 @@
-// Picks the AI's move: a short search that scores every move, then a weighted draw among them (docs/IMPLEMENTATION.md §3).
+// Picks the AI's move: a short search that scores every move, then a weighted draw among them (docs/IMPLEMENTATION.md §2).
 
 import { crownRow, opponent, rowOf, type Position, type Side } from '../rules/board'
 import { applyMove, DRAW_QUIET_PLIES, legalMoves, type Move } from '../rules/moves'

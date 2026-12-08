@@ -6,7 +6,7 @@ Orientation for coding agents working in this repository. Read this first, then 
 
 Smarter Every Move is a free, open-source website where Pip the panda teaches children aged 6–10 who are new to checkers, and then chess, to play on their own, through lessons, practice games and puzzles. `docs/VISION.md` §1 says what it is and §1.1 what it is not. Six boundaries apply to every change:
 - Nothing about the child leaves the browser: no accounts, analytics, ads or requests to other hosts (`VISION.md` §2.2).
-- The rules are English checkers and standard chess, and each game's rules module is their one home: `src/rules` and `src/chess` (`SPEC.md` §1, §9).
+- The rules are English checkers and standard chess, and each game's rules module is their one home: `src/rules` and `src/chess` (`SPEC.md` §1).
 - Nothing pulls the child back: no streaks, reminders or marks of being behind (`VISION.md` §2.2).
 - Pip speaks in one or two short sentences a 6-year-old can read, and answers a wrong move with a hint, never a scolding (`VISION.md` §2.2).
 - Every text the child sees is a key in `src/i18n/en.ts`, and each of Pip's lines is a fixed sentence spoken from one generated file, with no placeholder (`IMPLEMENTATION.md` §6). A change to a line's text or delivery runs `npm run voice` and commits the new files with it.
@@ -16,7 +16,7 @@ Smarter Every Move is a free, open-source website where Pip the panda teaches ch
 
 **Update the documents in the same change.** When a change alters something a document specifies, edit that document in the same commit.
 
-**Citations.** Documents cite each other by section number: `SPEC.md` §2, `IMPLEMENTATION.md` §3. Name the document before the number unless the citation points into the same file. Never renumber a section: a deleted one leaves a gap.
+**Citations.** Documents cite each other by section number: `SPEC.md` §2, `IMPLEMENTATION.md` §3. Name the document before the number unless the citation points into the same file. Renumbering or deleting a section updates every citation to it, in the docs and the code, in the same change.
 
 **One fact, one home.** Each kind of content lives in one document, and every other document points to it by section number instead of restating it. A document is created when its first content appears:
 - `docs/VISION.md`: what the site is, who it is for, and its principles. No code, data structures, task lists or progress.

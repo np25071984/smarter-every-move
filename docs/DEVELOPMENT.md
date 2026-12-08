@@ -47,13 +47,13 @@ Two checks keep the core (`IMPLEMENTATION.md` §1) pure:
 npx tsx scripts/findCheckersPuzzles.ts 7 20 > candidates.txt   # seed 7, 20 candidates, about 10 seconds each
 ```
 
-It prints catalog entries with empty ids, easiest first, skipping boards already in the catalog. Runs with different seeds can go in parallel, one per core; their joined output needs sorting again and its repeated boards removed. Set the puzzles up on the board, keep the ones a child can read, give them the next ids and add them to `src/puzzles/catalog.ts`; `npm test` then checks each one (`IMPLEMENTATION.md` §4).
+It prints catalog entries with empty ids, easiest first, skipping boards already in the catalog. Runs with different seeds can go in parallel, one per core; their joined output needs sorting again and its repeated boards removed. Set the puzzles up on the board, keep the ones a child can read, give them the next ids and add them to `src/puzzles/catalog.ts`; `npm test` then checks each one (`IMPLEMENTATION.md` §3).
 
 ```bash
 npx tsx scripts/findChessPuzzles.ts 7 1500 > candidates.txt   # chess: seed 7, 1500 candidates, about 20 seconds in all
 ```
 
-It sets a few pieces at random and prints, easiest first, every position where exactly one move mates or wins a piece, or exactly one move leaves black a single reply after which one does (`IMPLEMENTATION.md` §8). Most candidates win a piece in one move; keep a mix, and add them to `src/chess/puzzleCatalog.ts` with ids `c01` on.
+It sets a few pieces at random and prints, easiest first, every position where exactly one move mates or wins a piece, or exactly one move leaves black a single reply after which one does (`IMPLEMENTATION.md` §4). Most candidates win a piece in one move; keep a mix, and add them to `src/chess/puzzleCatalog.ts` with ids `c01` on.
 
 ## Pip's voice
 

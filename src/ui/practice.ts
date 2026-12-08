@@ -7,15 +7,17 @@ import { chooseMove } from '../ai/search'
 import { loadProgress, updateProgress } from '../app/storage'
 import { t, type LineKey, type TextKey } from '../i18n/text'
 import { gameProgress, nextLevel, recordWin, suggestedLevel, type GameId } from '../progress/progress'
-import { squareName, startPosition, type Position, type Side, type Square } from '../rules/board'
+import { rowOf, crownRow, squareName, startPosition, type Position, type Side, type Square } from '../rules/board'
 import { addPosition, afterReply, currentPosition, gameOutcome, opponentOpened, pickSide, startGame, takeBack, type GameRecord } from '../rules/game'
 import { applyMove, type Move } from '../rules/moves'
 import { oneAnswer } from './answer'
 import { BoardView } from './board'
+import { OpponentChirps } from './chirps'
 import { h } from './dom'
 import { button, page, type Screen } from './layout'
 import { pagePip, type Mood } from './panda'
 import { speaksAloud } from './everyMove'
+import { childOutcome } from './opponentChirp'
 import { playSound } from './sounds'
 import { trailOf, type Trail } from './trail'
 
@@ -31,6 +33,11 @@ export const ICONS: Record<LevelId, string> = { sloth: '🦥', fox: '🦊', owl:
 export const WON_LINE: Record<LevelId, LineKey> = { sloth: 'practice.won.fox', fox: 'practice.won.owl', owl: 'practice.won.last' }
 export const levelName = (id: LevelId): string => t(`practice.level.${id}` as TextKey)
 const moveSquares = (move: Move): Square[] => [move.from, ...move.path]
+/** Whether `move` crowns a man in `pos`. */
+const crowns = (pos: Position, move: Move): boolean => {
+  const piece = pos.board[move.from]
+  return !!piece && !piece.king && rowOf(move.path[move.path.length - 1]!) === crownRow(piece.side)
+}
 
 /** The friends to play against in `game`, with the wins against each. */
 export function opponentListScreen(game: GameId): Screen {
@@ -82,18 +89,20 @@ class PracticeGame {
   private version = 0
   private readonly rng: Rng = seededRng(Date.now())
   private readonly pip = pagePip()
+  private readonly chirps: OpponentChirps
   private readonly board = new BoardView({ onMove: (m) => this.boardMove(m), onOops: (o) => {
       playSound('wrong')
       this.pip.say(o, 'hmm', this.buttons())
     }, })
 
   constructor(private readonly level: LevelId) {
-    const name = `${ICONS[level]} ${levelName(level)}`
+    this.chirps = new OpponentChirps(level, ICONS[level])
     this.screen = {
-      element: page(name, '#/checkers/play', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element))),
+      element: page(h('span', {}, this.chirps.face, ' ', levelName(level)), '#/checkers/play', null, h('main', { class: 'play' }, h('div', { class: 'board-wrap' }, this.board.element))),
       dispose: () => {
         window.clearTimeout(this.timer)
         window.clearTimeout(this.glowTimer)
+        this.chirps.dispose()
       },
     }
     this.newGame()
@@ -154,6 +163,7 @@ class PracticeGame {
     window.clearTimeout(this.timer)
     this.game = startGame(startPosition())
     this.side = pickSide(this.rng())
+    this.chirps.newGame(this.rng())
     this.lastReply = null
     this.queued = null
     this.replying = false
@@ -220,8 +230,10 @@ class PracticeGame {
 
   /** Plays the child's move, already shown on the board, and starts the opponent's turn. */
   private play(move: Move, after: Position): void {
+    const before = this.pos
     this.game = addPosition(this.game, after, true)
     this.board.show(this.pos, { lastMove: move })
+    this.chirps.moved({ byChild: true, captures: move.captures.length, crowns: crowns(before, move), outcome: childOutcome(gameOutcome(this.game), this.side) })
     if (this.ended()) return
     this.tell(`practice.thinking.${this.level}`, 'hmm', this.buttons())
     // In a timeout, so the page draws the child's move before the search runs.
@@ -235,6 +247,7 @@ class PracticeGame {
   private async aiMove(): Promise<void> {
     const version = this.version
     const move = chooseMove(this.pos, levelById(this.level), this.rng)
+    this.chirps.replyStarts()
     const trail = trailOf(this.pos, move)
     const next = addPosition(this.game, applyMove(this.pos, move), false)
     // While the reply moves, the child can already pick their next move from the position after it.
@@ -243,7 +256,9 @@ class PracticeGame {
     await this.board.animate(move, levelById(this.level).slowMoves)
     if (version !== this.version) return
     this.replying = false
+    const crowned = crowns(this.pos, move)
     this.game = next
+    this.chirps.moved({ byChild: false, captures: move.captures.length, crowns: crowned, outcome: childOutcome(gameOutcome(this.game), this.side) })
     this.lastReply = trail
     const queued = this.queued
     this.queued = null

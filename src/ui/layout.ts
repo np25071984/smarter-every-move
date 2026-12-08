@@ -9,7 +9,7 @@ export interface Screen {
 }
 
 /** A screen with a top bar: a back link, a title and an optional note on the right. */
-export function page(title: string, back: string | null, note: string | null, ...content: HTMLElement[]): HTMLElement {
+export function page(title: string | Node, back: string | null, note: string | null, ...content: HTMLElement[]): HTMLElement {
   return h(
     'div',
     { class: 'screen' },

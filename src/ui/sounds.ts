@@ -37,15 +37,21 @@ const SOUNDS: Record<Sound, { wave: OscillatorType; volume: number; notes: Note[
 
 let context: AudioContext | null = null
 
-export function playSound(sound: Sound): void {
-  if (!settings.sounds) return
+/** The shared context, made on the first sound, which always follows a tap; null when sounds are off or Web Audio fails. */
+function audio(): AudioContext | null {
+  if (!settings.sounds) return null
   try {
     context ??= new AudioContext()
     if (context.state === 'suspended') void context.resume()
   } catch {
-    return
+    return null
   }
-  const ctx = context
+  return context
+}
+
+export function playSound(sound: Sound): void {
+  const ctx = audio()
+  if (!ctx) return
   const spec = SOUNDS[sound]
   const now = ctx.currentTime
   for (const [frequency, start, length] of spec.notes) {
@@ -61,5 +67,84 @@ export function playSound(sound: Sound): void {
     osc.connect(gain).connect(ctx.destination)
     osc.start(now + start)
     osc.stop(now + start + length + 0.02)
+  }
+}
+
+export type Chirper = 'sloth' | 'fox'
+export type Chirp = 'dismayed' | 'pleased' | 'thinking' | 'goodSport'
+
+/** An animal's voice: every chirp's shape is scaled to it. */
+export interface Timbre {
+  wave: OscillatorType
+  /** The pitch a shape's 1 stands for, in Hz. */
+  base: number
+  /** Seconds per beat of a shape. */
+  beat: number
+  /** Low-pass cutoff in Hz, softening the wave. */
+  cutoff: number
+  /** Vibrato depth as a fraction of the pitch, and its rate in Hz. */
+  vibrato: number
+  vibratoRate: number
+  /** Peak gain, below the board's sounds and Pip's voice. */
+  volume: number
+  /** How far each chirp's pitch may stray, as a fraction, so none repeats exactly. */
+  spread: number
+}
+
+export const TIMBRES: Record<Chirper, Timbre> = {
+  // Low and slow, a sleepy hum.
+  sloth: { wave: 'triangle', base: 369, beat: 0.58, cutoff: 900, vibrato: 0.015, vibratoRate: 3.5, volume: 0.16, spread: 0.05 },
+  // Quick and yippy.
+  fox: { wave: 'sawtooth', base: 720, beat: 0.22, cutoff: 2400, vibrato: 0.03, vibratoRate: 9, volume: 0.07, spread: 0.06 },
+}
+
+/** One sliding syllable: [pitch from, pitch to, start, length], pitches relative to the timbre's base and times in beats. */
+type Syllable = [number, number, number, number]
+
+export const CHIRPS: Record<Chirp, Syllable[]> = {
+  // "Oh no!": a short high syllable falling into a long low one.
+  dismayed: [[1.3, 1.25, 0, 0.35], [1.05, 0.7, 0.45, 0.9]],
+  // "Ooh!": one rising syllable with a little lift at the end.
+  pleased: [[0.85, 1.45, 0, 0.6], [1.4, 1.6, 0.65, 0.3]],
+  // "Hmm": low, quiet and level, bending down.
+  thinking: [[1, 1.05, 0, 0.4], [1.05, 0.92, 0.4, 0.8]],
+  // "Well played!": up, a step down, and up again.
+  goodSport: [[1, 1.3, 0, 0.35], [1.25, 1.2, 0.42, 0.3], [1.35, 1.65, 0.8, 0.55]],
+}
+
+/** Plays an animal's chirp, at a pitch strayed a little; `timbre` replaces its voice, for tuning. */
+export function playChirp(chirper: Chirper, chirp: Chirp, timbre: Timbre = TIMBRES[chirper]): void {
+  const ctx = audio()
+  if (!ctx) return
+  const pitch = timbre.base * (1 + (Math.random() * 2 - 1) * timbre.spread)
+  const now = ctx.currentTime + 0.01
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'lowpass'
+  filter.frequency.value = timbre.cutoff
+  filter.connect(ctx.destination)
+  for (const [from, to, start, length] of CHIRPS[chirp]) {
+    const t0 = now + start * timbre.beat
+    const t1 = t0 + length * timbre.beat
+    const osc = ctx.createOscillator()
+    osc.type = timbre.wave
+    osc.frequency.setValueAtTime(pitch * from, t0)
+    osc.frequency.exponentialRampToValueAtTime(pitch * to, t1)
+    const wobble = ctx.createOscillator()
+    const depth = ctx.createGain()
+    wobble.frequency.value = timbre.vibratoRate
+    depth.gain.value = pitch * timbre.vibrato
+    wobble.connect(depth).connect(osc.frequency)
+    // A soft attack and a fade over the syllable's last third, so it sounds voiced rather than beeped.
+    const gain = ctx.createGain()
+    const attack = Math.min(0.04, (t1 - t0) / 4)
+    gain.gain.setValueAtTime(0.0001, t0)
+    gain.gain.exponentialRampToValueAtTime(timbre.volume, t0 + attack)
+    gain.gain.setValueAtTime(timbre.volume, t1 - (t1 - t0) / 3)
+    gain.gain.exponentialRampToValueAtTime(0.0001, t1)
+    osc.connect(gain).connect(filter)
+    for (const node of [osc, wobble]) {
+      node.start(t0)
+      node.stop(t1 + 0.02)
+    }
   }
 }

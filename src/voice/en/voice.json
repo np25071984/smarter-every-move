@@ -136,5 +136,65 @@
     "style": "gentle and caring, a friendly warning",
     "voice": "Puck",
     "model": "gemini-3.8-flash-tts"
+  },
+  "profiles.who": {
+    "text": "Who is playing? Tap your picture!",
+    "style": "warm and cheerful",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "lessons.pick": {
+    "text": "Pick a lesson! I marked the next one for you.",
+    "style": "warm and cheerful",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "practice.pick.fox": {
+    "text": "Who do you want to play? Try Curious Fox next!",
+    "style": "cheerful and friendly",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "practice.thinking.fox": {
+    "text": "Curious Fox is thinking…",
+    "style": "playful, a little mysterious",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "practice.lost.fox": {
+    "text": "Curious Fox won this time. Want to play again?",
+    "style": "warm and comforting",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "help.capture": {
+    "text": "Try this move: it captures a piece!",
+    "style": "warm and encouraging, sharing a good idea",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "help.forward": {
+    "text": "Try this move: it’s safe, and your piece gets closer to becoming a king.",
+    "style": "warm and encouraging, sharing a good idea",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "puzzle.wrong": {
+    "text": "Not that one. Look again!",
+    "style": "kind and patient",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "puzzle.good": {
+    "text": "Good! Now my move…",
+    "style": "pleased and encouraging",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "puzzle.solved": {
+    "text": "You solved it!",
+    "style": "excited and proud",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
   }
 }

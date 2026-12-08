@@ -4,7 +4,7 @@ Orientation for coding agents working in this repository. Read this first, then 
 
 ## What Smarter Every Move is
 
-Smarter Every Move is a free, open-source website where Pip the panda teaches children aged 6–10 who are new to checkers, and then chess, to play on their own, through lessons, practice games and puzzles. `docs/VISION.md` §1 says what it is and §1.1 what it is not. Six boundaries apply to every change:
+Smarter Every Move is a free, open-source website where Pip the panda teaches children aged 6–10 who are new to checkers or chess to play on their own, through lessons, practice games and puzzles. `docs/VISION.md` §1 says what it is and §1.1 what it is not. Six boundaries apply to every change:
 - Nothing about the child leaves the browser: no accounts, analytics, ads or requests to other hosts (`VISION.md` §2.2).
 - The rules are English checkers and standard chess, and each game's rules module is their one home: `src/rules` and `src/chess` (`SPEC.md` §1).
 - Nothing pulls the child back: no streaks, reminders or marks of being behind (`VISION.md` §2.2).
@@ -23,7 +23,7 @@ Smarter Every Move is a free, open-source website where Pip the panda teaches ch
 - `docs/SPEC.md`: the rules each game teaches, and how lessons, practice, puzzles, progress, Pip and sound behave. No code, data structures, task lists or progress.
 - `docs/IMPLEMENTATION.md`: how the site is built: the rules engine, the AI, lessons and puzzles, the board on screen, the texts, and sound and voice. A sentence goes in only if someone changing the code would get it wrong without it. Name a file or function only as a pointer.
 - `docs/ROADMAP.md`: the milestones, what each is for, and their remaining tasks in order, without arguing scope.
-- `docs/DEVELOPMENT.md`: running the site and its tests locally, finding puzzles, generating Pip's voice, and the source layout.
+- `docs/DEVELOPMENT.md`: running the site and its tests locally, finding puzzles, generating Pip's voice, drawing the link preview and icons, and the source layout.
 - The code: the numbers that tune the AI, each a named constant in `src/ai/levels.ts` or, for chess, `src/chess/levels.ts`; the lessons and puzzles, in their catalogs. `SPEC.md` states the behaviour, never the number.
 - `README.md`: what the site is, for someone arriving at the repository, pointing to the documents above.
 - `AGENTS.md`: orientation and conventions only.

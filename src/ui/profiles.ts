@@ -2,7 +2,7 @@
 
 import { createProfile, deleteProfile, loadProfiles, mustAskWhoIsPlaying, pickProfile } from '../app/storage'
 import { t } from '../i18n/text'
-import { freeAnimals, NAME_MAX, type Profile } from '../progress/profiles'
+import { freeAnimals, NAME_MAX, whoLine, type Profile } from '../progress/profiles'
 import { h } from './dom'
 import { card, forgetGreetings } from './home'
 import { button, page, type Screen } from './layout'
@@ -15,10 +15,14 @@ let resume = '#/'
 export function whoScreen(then: () => void, after: string): Screen {
   resume = after
   const pip = pagePip()
-  pip.say('profiles.who')
   const element = h('div')
+  let said: string | null = null
   const draw = () => {
-    const cards = h('nav', { class: 'cards players' }, ...loadProfiles().list.map((p) => playerCard(p, then, draw)), card('#/who/new', '➕', t('profiles.add'), t('profiles.add.about')))
+    const profiles = loadProfiles()
+    // Deleting the last child leaves no picture to tap, so Pip's line changes with it.
+    const line = whoLine(profiles)
+    if (line !== said) pip.say((said = line))
+    const cards = h('nav', { class: 'cards players' }, ...profiles.list.map((p) => playerCard(p, then, draw)), card('#/who/new', '➕', t('profiles.add'), t('profiles.add.about')))
     // While the question must be answered, there is nowhere to go back to.
     const back = mustAskWhoIsPlaying() ? null : '#/'
     element.replaceChildren(page(t('profiles.title'), back, null, h('div', { class: 'home' }, cards)))

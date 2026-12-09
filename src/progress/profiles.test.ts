@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addProfile, ANIMALS, cleanName, freeAnimals, mustAsk, noProfiles, parseProfiles, playing, removeProfile, serializeProfiles, setProgress, type Profiles } from './profiles'
+import { addProfile, ANIMALS, cleanName, freeAnimals, mustAsk, noProfiles, parseProfiles, playing, removeProfile, serializeProfiles, setProgress, whoLine, type Profiles } from './profiles'
 import { completeLesson, emptyProgress } from './progress'
 
 const played = completeLesson(emptyProgress(), 'board')
@@ -57,5 +57,11 @@ describe('profiles', () => {
     expect(parseProfiles('[1,2]')).toEqual(noProfiles())
     const list = [{ id: 'p4', name: 'Mia', animal: '🐱' }, { id: 'p4', name: 'Twin', animal: '🐶' }, { id: 'p5', name: ' ', animal: '🐶' }, 7]
     expect(parseProfiles(JSON.stringify({ next: 2, list }))).toEqual({ next: 5, list: [{ id: 'p4', name: 'Mia', animal: '🐱', progress: emptyProgress() }] })
+  })
+
+  it('ask a child to tap their picture, or to add themselves when nobody is here yet', () => {
+    expect(whoLine(noProfiles())).toBe('profiles.who.none')
+    expect(whoLine(add(noProfiles(), 'Mia', '🐱'))).toBe('profiles.who')
+    expect(whoLine(two())).toBe('profiles.who')
   })
 })

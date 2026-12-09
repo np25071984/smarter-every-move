@@ -256,5 +256,11 @@
     "style": "warm and encouraging, sharing a good idea",
     "voice": "Puck",
     "model": "gemini-3.8-flash-tts"
+  },
+  "profiles.who.none": {
+    "text": "Tap the plus to add yourself!",
+    "style": "warm and cheerful",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
   }
 }

@@ -1,7 +1,18 @@
 // When Sleepy Sloth and Curious Fox chirp in a game (docs/SPEC.md §3).
 
 import type { LevelId } from '../ai/levels'
-import type { Chirp, Chirper } from './sounds'
+
+/** The friends who chirp, and what they chirp. */
+export const CHIRPERS = ['sloth', 'fox'] as const
+export type Chirper = (typeof CHIRPERS)[number]
+export const CHIRP_KINDS = ['dismayed', 'pleased', 'thinking', 'goodSport'] as const
+export type Chirp = (typeof CHIRP_KINDS)[number]
+
+/** The name of a chirp's generated file in `src/voice/chirps`, without `.mp3`. */
+export const chirpFileKey = (chirper: Chirper, chirp: Chirp): string => `${chirper}.${chirp}`
+
+/** `value` strayed by up to `spread` either way, from a random number in [0, 1), so no chirp repeats exactly. */
+export const strayed = (value: number, spread: number, random: number): number => value * (1 + (random * 2 - 1) * spread)
 
 /** The friends who chirp; Wise Owl plays for real and stays quiet. */
 export const chirperOf = (level: LevelId): Chirper | null => (level === 'owl' ? null : level)

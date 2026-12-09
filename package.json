@@ -15,7 +15,8 @@
     "test": "vitest run",
     "check": "npm run typecheck && npm run lint && npm test",
     "voice-script": "tsx scripts/voiceScript.ts",
-    "voice": "tsx scripts/generateVoice.ts"
+    "voice": "tsx scripts/generateVoice.ts",
+    "chirps": "tsx scripts/generateChirps.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

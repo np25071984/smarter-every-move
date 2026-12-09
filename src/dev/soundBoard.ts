@@ -46,12 +46,20 @@ document.body.append(
         'tr',
         {},
         h('th', {}, chirper),
-        ...chirps.map((chirp) => h('td', {}, button('play', () => playChirp(chirper, chirp)), button('×3', () => repeat(() => playChirp(chirper, chirp), 3)))),
+        ...chirps.map((chirp) =>
+          h(
+            'td',
+            {},
+            button('play', () => playChirp(chirper, chirp)),
+            button('×3', () => repeat(() => playChirp(chirper, chirp), 3)),
+            button('made', () => playChirp(chirper, chirp, TIMBRES[chirper])),
+          ),
+        ),
         h('td', {}, button('all four', () => chirps.forEach((chirp, i) => setTimeout(() => playChirp(chirper, chirp), i * 1500)))),
       ),
     ),
   ),
-  h('p', {}, '×3 plays a chirp three times, ', String(REPEAT_MS), ' ms apart, to hear tails and overlaps.'),
+  h('p', {}, '×3 plays a chirp three times, ', String(REPEAT_MS), ' ms apart, to hear tails and overlaps. Play uses the generated file when there is one; made plays the chirp made from the animal\'s voice.'),
   h('h2', {}, `Pip's lines: ${recorded.size} of ${lineKeys.length} recorded`),
   h('p', {}, 'Grey lines have no recording yet and play in the device voice.'),
   h(

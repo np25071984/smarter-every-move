@@ -196,5 +196,65 @@
     "style": "excited and proud",
     "voice": "Puck",
     "model": "gemini-3.8-flash-tts"
+  },
+  "lessons.allDone": {
+    "text": "You finished every lesson! What shall we do next?",
+    "style": "warm and cheerful",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "practice.pick.owl": {
+    "text": "Who do you want to play? Wise Owl is waiting for you!",
+    "style": "cheerful and friendly",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "practice.pick.all": {
+    "text": "You beat everyone! Pick any friend to play again.",
+    "style": "cheerful and friendly",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "profiles.new": {
+    "text": "Pick your animal, then write your name.",
+    "style": "warm and cheerful",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "practice.thinking.owl": {
+    "text": "Wise Owl is thinking…",
+    "style": "playful, a little mysterious",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "practice.won.owl": {
+    "text": "You won! Ready to try Wise Owl?",
+    "style": "excited and happy",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "practice.won.last": {
+    "text": "You won! You beat even Wise Owl. Hooray!",
+    "style": "excited and happy",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "practice.lost.owl": {
+    "text": "Wise Owl won this time. Want to play again?",
+    "style": "warm and comforting",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "help.crown": {
+    "text": "Try this move: your piece becomes a king!",
+    "style": "warm and encouraging, sharing a good idea",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "help.rescue": {
+    "text": "Try this move: it gets your piece out of danger!",
+    "style": "warm and encouraging, sharing a good idea",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
   }
 }

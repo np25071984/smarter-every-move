@@ -1,0 +1,50 @@
+{
+  "sloth.dismayed": {
+    "text": "A sleepy cartoon sloth: slow, drowsy, gentle, low soft voice. A slow, drowsy \"ohhh\" of mild disappointment that trails into a sleepy sigh, funny, not sad. Cute cartoon animal vocalization for a children's game, nonverbal, no words, no music, dry close recording, silence after.",
+    "seconds": 1,
+    "model": "eleven_text_to_sound_v3",
+    "promptInfluence": 0.7
+  },
+  "sloth.pleased": {
+    "text": "A sleepy cartoon sloth: slow, drowsy, gentle, low soft voice. A slow, contented \"mmm!\" that lifts at the end, pleased with itself. Cute cartoon animal vocalization for a children's game, nonverbal, no words, no music, dry close recording, silence after.",
+    "seconds": 1,
+    "model": "eleven_text_to_sound_v3",
+    "promptInfluence": 0.7
+  },
+  "sloth.thinking": {
+    "text": "A sleepy cartoon sloth: slow, drowsy, gentle, low soft voice. A single slow, drowsy \"hmmm\" hum, thinking. Cute cartoon animal vocalization for a children's game, nonverbal, no words, no music, dry close recording, silence after.",
+    "seconds": 1,
+    "model": "eleven_text_to_sound_v3",
+    "promptInfluence": 0.7
+  },
+  "sloth.goodSport": {
+    "text": "A sleepy cartoon sloth: slow, drowsy, gentle, low soft voice. A warm, sleepy little chuckle, happy for the other player. Cute cartoon animal vocalization for a children's game, nonverbal, no words, no music, dry close recording, silence after.",
+    "seconds": 1,
+    "model": "eleven_text_to_sound_v3",
+    "promptInfluence": 0.7
+  },
+  "fox.dismayed": {
+    "text": "A curious cartoon fox: quick, bright, playful, light voice. A quick, cheeky two-note \"uh-oh!\", the second note lower. Cute cartoon animal vocalization for a children's game, nonverbal, no words, no music, dry close recording, silence after.",
+    "seconds": 0.7,
+    "model": "eleven_text_to_sound_v3",
+    "promptInfluence": 0.7
+  },
+  "fox.pleased": {
+    "text": "A curious cartoon fox: quick, bright, playful, light voice. A short bright giggle. Cute cartoon animal vocalization for a children's game, nonverbal, no words, no music, dry close recording, silence after.",
+    "seconds": 0.7,
+    "model": "eleven_text_to_sound_v3",
+    "promptInfluence": 0.7
+  },
+  "fox.thinking": {
+    "text": "A curious cartoon fox: quick, bright, playful, light voice. A short interested \"hm?\" rising at the end. Cute cartoon animal vocalization for a children's game, nonverbal, no words, no music, dry close recording, silence after.",
+    "seconds": 0.5,
+    "model": "eleven_text_to_sound_v3",
+    "promptInfluence": 0.7
+  },
+  "fox.goodSport": {
+    "text": "A curious cartoon fox: quick, bright, playful, light voice. A cheerful, friendly little \"heh-heh\" laugh, happy for the other player. Cute cartoon animal vocalization for a children's game, nonverbal, no words, no music, dry close recording, silence after.",
+    "seconds": 0.8,
+    "model": "eleven_text_to_sound_v3",
+    "promptInfluence": 0.7
+  }
+}

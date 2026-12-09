@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { childOutcome, chirperOf, hmmReply, HMM_REPLIES, moveChirp, type MoveFacts } from './opponentChirp'
+import { childOutcome, chirpFileKey, chirperOf, strayed, hmmReply, HMM_REPLIES, moveChirp, type MoveFacts } from './opponentChirp'
 
 const move = (facts: Partial<MoveFacts>): MoveFacts => ({ byChild: true, captures: 0, crowns: false, outcome: 'playing', ...facts })
 
@@ -44,5 +44,17 @@ describe('chirperOf', () => {
     expect(chirperOf('sloth')).toBe('sloth')
     expect(chirperOf('fox')).toBe('fox')
     expect(chirperOf('owl')).toBeNull()
+  })
+})
+
+describe('chirp files', () => {
+  it('are named by animal and chirp', () => {
+    expect(chirpFileKey('sloth', 'goodSport')).toBe('sloth.goodSport')
+  })
+
+  it('stray within the spread either way', () => {
+    expect(strayed(100, 0.1, 0)).toBeCloseTo(90)
+    expect(strayed(100, 0.1, 0.5)).toBeCloseTo(100)
+    expect(strayed(100, 0.1, 0.9999)).toBeLessThan(110)
   })
 })

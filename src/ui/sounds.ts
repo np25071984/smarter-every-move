@@ -2,6 +2,9 @@
 
 import { loadSettings, saveSettings } from '../app/storage'
 import type { Settings } from '../progress/settings'
+import { chirpFileKey, strayed, type Chirp, type Chirper } from './opponentChirp'
+
+export type { Chirp, Chirper }
 
 let settings: Settings = loadSettings()
 const listeners: ((s: Settings) => void)[] = []
@@ -71,9 +74,6 @@ export function playSound(sound: Sound): void {
     osc.stop(now + start + length + 0.02)
   }
 }
-
-export type Chirper = 'sloth' | 'fox'
-export type Chirp = 'dismayed' | 'pleased' | 'thinking' | 'goodSport'
 
 /** An animal's voice: every chirp's shape is scaled to it. */
 export interface Timbre {
@@ -147,11 +147,55 @@ function envelope(ctx: AudioContext, peak: number, t0: number, t1: number, attac
   return gain
 }
 
-/** Plays an animal's chirp, at a pitch strayed a little; `timbre` replaces its voice, for tuning. */
-export function playChirp(chirper: Chirper, chirp: Chirp, timbre: Timbre = TIMBRES[chirper]): void {
+/** The generated chirps, by `chirpFileKey`: every `src/voice/chirps/<chirper>.<chirp>.mp3`. */
+const CHIRP_FILES: Record<string, string> = Object.fromEntries(
+  Object.entries(import.meta.glob('../voice/chirps/*.mp3', { eager: true, query: '?url', import: 'default' }) as Record<string, string>).map(([path, url]) => [
+    path.slice(path.lastIndexOf('/') + 1, -'.mp3'.length),
+    url,
+  ]),
+)
+
+/** Gain of a generated chirp, below the board's sounds and Pip's voice. */
+const CHIRP_FILE_VOLUME = 0.5
+/** How far a generated chirp's speed, and with it its pitch, may stray, as a fraction. */
+const CHIRP_FILE_SPREAD = 0.04
+
+/** Each file decoded once, on its first chirp; null when it fails to load. */
+const decoded = new Map<string, Promise<AudioBuffer | null>>()
+
+function chirpBuffer(ctx: AudioContext, url: string): Promise<AudioBuffer | null> {
+  let buffer = decoded.get(url)
+  if (!buffer) {
+    buffer = fetch(url)
+      .then((res) => res.arrayBuffer())
+      .then((bytes) => ctx.decodeAudioData(bytes))
+      .catch(() => null)
+    decoded.set(url, buffer)
+  }
+  return buffer
+}
+
+/** Plays an animal's chirp: its generated file when there is one, else made from its voice; `timbre` forces the made one, for tuning. */
+export function playChirp(chirper: Chirper, chirp: Chirp, timbre?: Timbre): void {
   const ctx = audio()
   if (!ctx) return
-  const pitch = timbre.base * (1 + (Math.random() * 2 - 1) * timbre.spread)
+  const url = CHIRP_FILES[chirpFileKey(chirper, chirp)]
+  if (!url || timbre) return makeChirp(ctx, chirper, chirp, timbre ?? TIMBRES[chirper])
+  void chirpBuffer(ctx, url).then((buffer) => {
+    if (!buffer) return makeChirp(ctx, chirper, chirp, TIMBRES[chirper])
+    const source = ctx.createBufferSource()
+    source.buffer = buffer
+    source.playbackRate.value = strayed(1, CHIRP_FILE_SPREAD, Math.random())
+    const gain = ctx.createGain()
+    gain.gain.value = CHIRP_FILE_VOLUME * CHIRPS[chirp].volume
+    source.connect(gain).connect(ctx.destination)
+    source.start()
+  })
+}
+
+/** Makes an animal's chirp from its voice, at a pitch strayed a little. */
+function makeChirp(ctx: AudioContext, chirper: Chirper, chirp: Chirp, timbre: Timbre): void {
+  const pitch = strayed(timbre.base, timbre.spread, Math.random())
   const peak = timbre.volume * CHIRPS[chirp].volume
   const now = ctx.currentTime + 0.01
   const filter = ctx.createBiquadFilter()

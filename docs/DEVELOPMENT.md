@@ -27,6 +27,7 @@ The address picks the screen: `#/` picks the game; `#/checkers`, `#/checkers/les
 - `src/progress/`: what each child has done, the profiles and the sound switches, as values, and reading them back from storage text.
 - `src/i18n/`: every text the child sees (`en.ts`): screen labels and Pip's lines.
 - `src/voice/en/`: Pip's generated lines, one `.m4a` per line, and `voice.json`, what each was generated from.
+- `src/voice/chirps/`: Sleepy Sloth's and Curious Fox's chirps, one `.mp3` per animal and chirp, and `chirps.json`, what each was generated from.
 - `src/ui/`: the screens, the SVG board, Pip, its voice, the board's sounds and the styles.
 - `src/dev/`: the sound board behind `sounds.html`, served by `npm run dev` and left out of the build.
 - `src/app/`: reading the address (`route.ts`), the router and `localStorage`.
@@ -67,6 +68,18 @@ npm run voice-script > voice-script.md   # every line, its file name, when Pip s
 `npm run voice` speaks each line with Gemini's `gemini-3.8-flash-tts` in the prebuilt voice "Puck", with the style `scripts/voiceDirections.ts` gives it, and writes `src/voice/en/<key>.m4a`: AAC at 48 kbps, converted from the model's WAV by macOS's `afconvert`, or `ffmpeg` elsewhere. `voice.json` records the text, style, voice and model behind each file, so a run generates only lines that are new or changed and deletes files of lines that are gone. Edit a line in `src/i18n/en.ts` or its delivery, run the command, and commit the files with the change.
 
 It reads the API key from `GEMINI_API_KEY` in the environment, else from the macOS keychain entry of that name (`security add-generic-password -s GEMINI_API_KEY -a "$USER" -w` stores it). The free tier allows 3 requests a minute and 10 a day: the script waits between lines, stops at the day's limit, and the next run carries on. A line without a file is read by the device's voice (`IMPLEMENTATION.md` §7).
+
+## The opponents' chirps
+
+```bash
+npm run chirps -- --dry                          # what would be generated
+npm run chirps                                   # generate every new or changed chirp
+npm run chirps -- --only=fox.pleased,sloth.thinking   # generate those again, a new take each time
+```
+
+`npm run chirps` makes each chirp with ElevenLabs sound effects (`eleven_text_to_sound_v3`) from the animal's character and the prompt and length `scripts/chirpDirections.ts` gives it, and writes `src/voice/chirps/<chirper>.<chirp>.mp3`. `chirps.json` records what each file was made from, so a run generates only chirps that are new or changed.
+
+Every take differs: listen on `sounds.html`, where "made" plays the browser's chirp for comparison, and redo a weak one with `--only`. It reads the API key from `ELEVENLABS_API_KEY` in the environment, else from the macOS keychain entry of that name (`security add-generic-password -s ELEVENLABS_API_KEY -a "$USER" -w` stores it).
 
 ## Link preview and icons
 

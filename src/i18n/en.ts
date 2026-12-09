@@ -137,6 +137,7 @@ export const lines = {
   'checkers.hello': 'Let’s play checkers! What shall we do?',
   'chess.hello': 'Let’s play chess! What shall we do?',
   'profiles.who': 'Who is playing? Tap your picture!',
+  'profiles.who.none': 'Tap the plus to add yourself!',
   'lessons.pick': 'Pick a lesson! I marked the next one for you.',
   'lessons.allDone': 'You finished every lesson! What shall we do next?',
   'practice.pick.sloth': 'Who do you want to play? Sleepy Sloth is the easiest.',

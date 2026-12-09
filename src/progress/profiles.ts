@@ -60,6 +60,9 @@ export function playing(profiles: Profiles, picked: string | null): Profile | nu
 /** Whether the site must ask who is playing before anything else. */
 export const mustAsk = (profiles: Profiles, picked: string | null): boolean => profiles.list.length > 1 && playing(profiles, picked) === null
 
+/** What Pip says on "Who is playing?": with nobody added yet there is no picture to tap. */
+export const whoLine = (profiles: Profiles): 'profiles.who' | 'profiles.who.none' => (profiles.list.length > 0 ? 'profiles.who' : 'profiles.who.none')
+
 const idNumber = (id: string): number => (/^p\d+$/.test(id) ? Number(id.slice(1)) : 0)
 
 /** Reads stored profiles, keeping each valid one, so a damaged entry never breaks the site. */

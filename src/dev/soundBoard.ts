@@ -2,7 +2,8 @@
 
 import { lines, type LineKey } from '../i18n/en'
 import { h } from '../ui/dom'
-import { CHIRPS, currentSettings, playChirp, playSound, soundNames, TIMBRES, type Chirp, type Chirper } from '../ui/sounds'
+import { CHIRP_KINDS, CHIRPERS } from '../ui/opponentChirp'
+import { currentSettings, playChirp, playSound, soundNames } from '../ui/sounds'
 import { speak } from '../ui/voice'
 
 const recorded = new Set(Object.keys(import.meta.glob('../voice/en/*.m4a')).map((path) => path.slice(path.lastIndexOf('/') + 1, -'.m4a'.length)))
@@ -16,8 +17,6 @@ function repeat(play: () => void, times: number): void {
   for (let i = 0; i < times; i++) setTimeout(play, i * REPEAT_MS)
 }
 
-const chirpers = Object.keys(TIMBRES) as Chirper[]
-const chirps = Object.keys(CHIRPS) as Chirp[]
 const lineKeys = Object.keys(lines) as LineKey[]
 
 const switches = currentSettings()
@@ -40,26 +39,25 @@ document.body.append(
   h(
     'table',
     {},
-    h('tr', {}, h('th', {}), ...chirps.map((chirp) => h('th', {}, chirp)), h('th', {})),
-    ...chirpers.map((chirper) =>
+    h('tr', {}, h('th', {}), ...CHIRP_KINDS.map((chirp) => h('th', {}, chirp)), h('th', {})),
+    ...CHIRPERS.map((chirper) =>
       h(
         'tr',
         {},
         h('th', {}, chirper),
-        ...chirps.map((chirp) =>
+        ...CHIRP_KINDS.map((chirp) =>
           h(
             'td',
             {},
             button('play', () => playChirp(chirper, chirp)),
             button('×3', () => repeat(() => playChirp(chirper, chirp), 3)),
-            button('made', () => playChirp(chirper, chirp, TIMBRES[chirper])),
           ),
         ),
-        h('td', {}, button('all four', () => chirps.forEach((chirp, i) => setTimeout(() => playChirp(chirper, chirp), i * 1500)))),
+        h('td', {}, button('all four', () => CHIRP_KINDS.forEach((chirp, i) => setTimeout(() => playChirp(chirper, chirp), i * 1500)))),
       ),
     ),
   ),
-  h('p', {}, '×3 plays a chirp three times, ', String(REPEAT_MS), ' ms apart, to hear tails and overlaps. Play uses the generated file when there is one; made plays the chirp made from the animal\'s voice.'),
+  h('p', {}, '×3 plays a chirp three times, ', String(REPEAT_MS), ' ms apart, to hear tails and overlaps.'),
   h('h2', {}, `Pip's lines: ${recorded.size} of ${lineKeys.length} recorded`),
   h('p', {}, 'Grey lines have no recording yet and play in the device voice.'),
   h(

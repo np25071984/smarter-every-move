@@ -79,7 +79,7 @@ npm run chirps -- --only=fox.pleased,sloth.thinking   # generate those again, a 
 
 `npm run chirps` makes each chirp with ElevenLabs sound effects (`eleven_text_to_sound_v3`) from the animal's character and the prompt and length `scripts/chirpDirections.ts` gives it, and writes `src/voice/chirps/<chirper>.<chirp>.mp3`. `chirps.json` records what each file was made from, so a run generates only chirps that are new or changed.
 
-Every take differs: listen on `sounds.html`, where "made" plays the browser's chirp for comparison, and redo a weak one with `--only`. It reads the API key from `ELEVENLABS_API_KEY` in the environment, else from the macOS keychain entry of that name (`security add-generic-password -s ELEVENLABS_API_KEY -a "$USER" -w` stores it).
+Every take differs: listen on `sounds.html` and redo a weak one with `--only`. It reads the API key from `ELEVENLABS_API_KEY` in the environment, else from the macOS keychain entry of that name (`security add-generic-password -s ELEVENLABS_API_KEY -a "$USER" -w` stores it).
 
 ## Link preview and icons
 

@@ -1,5 +1,6 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { childOutcome, chirpFileKey, chirperOf, strayed, hmmReply, HMM_REPLIES, moveChirp, type MoveFacts } from './opponentChirp'
+import { CHIRP_KINDS, CHIRPERS, childOutcome, chirpFileKey, chirperOf, strayed, hmmReply, HMM_REPLIES, moveChirp, type MoveFacts } from './opponentChirp'
 
 const move = (facts: Partial<MoveFacts>): MoveFacts => ({ byChild: true, captures: 0, crowns: false, outcome: 'playing', ...facts })
 
@@ -50,6 +51,11 @@ describe('chirperOf', () => {
 describe('chirp files', () => {
   it('are named by animal and chirp', () => {
     expect(chirpFileKey('sloth', 'goodSport')).toBe('sloth.goodSport')
+  })
+
+  it('exist for every animal and chirp, as a missing one is silent', () => {
+    const missing = CHIRPERS.flatMap((chirper) => CHIRP_KINDS.map((chirp) => chirpFileKey(chirper, chirp))).filter((key) => !existsSync(new URL(`../voice/chirps/${key}.mp3`, import.meta.url)))
+    expect(missing).toEqual([])
   })
 
   it('stray within the spread either way', () => {

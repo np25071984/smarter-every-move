@@ -1,11 +1,10 @@
-// Prints every line of Pip's: its file name, when Pip says it, how it is delivered, and whether its file exists (docs/DEVELOPMENT.md, "Pip's voice").
+// Prints every line of Pip's: its file name, when Pip says it, and whether its file exists (docs/DEVELOPMENT.md, "Pip's voice").
 // Usage: npm run voice-script > voice-script.md
 
 import { existsSync } from 'node:fs'
 import { labels, lines, type LineKey } from '../src/i18n/en'
 import { CHESS_LESSONS } from '../src/chess/lessonCatalog'
 import { LESSONS } from '../src/lessons/catalog'
-import { styleFor } from './voiceDirections'
 
 const WHEN: [prefix: string, when: string][] = [
   ['home.', 'On the home page, greeting the child.'],
@@ -48,6 +47,6 @@ const keys = Object.keys(lines) as LineKey[]
 const recorded = keys.filter((k) => existsSync(new URL(`../src/voice/en/${k}.m4a`, import.meta.url)))
 console.log(`# Pip's lines (English)\n`)
 console.log(`${keys.length} lines, ${recorded.length} recorded. Each line is its own file, named as in the first column.\n`)
-console.log('| File | Line | When Pip says it | Delivery | Recorded |')
-console.log('|---|---|---|---|---|')
-for (const key of keys) console.log(`| ${key}.m4a | ${lines[key]} | ${when(key)} | ${styleFor(key)} | ${recorded.includes(key) ? 'yes' : ''} |`)
+console.log('| File | Line | When Pip says it | Recorded |')
+console.log('|---|---|---|---|')
+for (const key of keys) console.log(`| ${key}.m4a | ${lines[key]} | ${when(key)} | ${recorded.includes(key) ? 'yes' : ''} |`)

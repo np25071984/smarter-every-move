@@ -9,7 +9,7 @@ Smarter Every Move is a free, open-source website where Pip the panda teaches ch
 - The rules are English checkers and standard chess, and each game's rules module is their one home: `src/rules` and `src/chess` (`SPEC.md` §1).
 - Nothing pulls the child back: no streaks, reminders or marks of being behind (`VISION.md` §2.2).
 - Pip speaks in one or two short sentences a 6-year-old can read, and answers a wrong move with a hint, never a scolding (`VISION.md` §2.2).
-- Every text the child sees is a key in `src/i18n/en.ts`, and each of Pip's lines is a fixed sentence spoken from one generated file, with no placeholder (`IMPLEMENTATION.md` §6). A change to a line's text or delivery runs `npm run voice` and commits the new files with it.
+- Every text the child sees is a key in `src/i18n/en.ts`, and each of Pip's lines is a fixed sentence spoken from one generated file, with no placeholder (`IMPLEMENTATION.md` §6). A change to a line's text runs `npm run voice` and commits the new files with it.
 - Lessons, puzzles, art and text are the project's own: nothing is copied from another site, book or game (`VISION.md` §1.1).
 
 ## Documentation rules

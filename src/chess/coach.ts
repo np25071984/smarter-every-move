@@ -1,6 +1,7 @@
 // Pip watching the child's chess moves against a coached level: warns before a move that gives a piece
 // away or passes up a free one, and suggests a move with its reason when asked (docs/SPEC.md §3).
 
+import { mayStop, type Stops } from '../ai/coach'
 import { backRow, opponent, rowOf, type Position, type Square } from './board'
 import { COACH_INTERRUPTIONS, COACH_MARGIN, HELP_DEPTH, HELP_WINDOW, PIECE_VALUES } from './levels'
 import { applyMove, inCheck, legalMoves, sameMove, type Move } from './moves'
@@ -107,17 +108,15 @@ export function missesCapture(pos: Position, move: Move, before: Before = weigh(
 /** Why Pip stops the child's move: it gives a piece away (`warnMove`), or it passes up a free one (`missesCapture`). */
 export type Interruption = { kind: 'careful'; warning: Warning } | { kind: 'missed' }
 
-/** What has stopped the child's moves this game. */
-export interface Interrupted {
-  /** How often Pip has stopped a move; at `COACH_INTERRUPTIONS` it stops no more. */
-  count: number
+/** The child's moves Pip has stopped this game, counted once a turn as in checkers. */
+export interface Interrupted extends Stops {
   /** Whether Pip has pointed out a free capture on this turn already, which it doesn't repeat. */
   missedThisTurn: boolean
 }
 
 /** Whether Pip stops `move` before it is played, and why: a piece given away comes first. */
 export function interruption(pos: Position, move: Move, so: Interrupted): Interruption | null {
-  if (so.count >= COACH_INTERRUPTIONS) return null
+  if (!mayStop(so, COACH_INTERRUPTIONS)) return null
   const before = weigh(pos)
   const warning = warnMove(pos, move, before)
   if (warning) return { kind: 'careful', warning }

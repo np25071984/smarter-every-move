@@ -31,7 +31,7 @@ export const CENTRE_VALUE = 6
 export const PAWN_ADVANCE_VALUE = 4
 /** How much worse than the best move, in hundredths of a pawn, a move must score for Pip to warn: most of a pawn. */
 export const COACH_MARGIN = 80
-/** How many of the child's moves Pip stops in a chess game, warnings and missed captures together, so the game stays the child's. */
+/** On how many of the child's turns Pip stops a move in a chess game, warnings and missed captures together, so the game stays the child's. */
 export const COACH_INTERRUPTIONS = 3
 /** How far Pip looks ahead to suggest a move when the child asks for help. */
 export const HELP_DEPTH = 2

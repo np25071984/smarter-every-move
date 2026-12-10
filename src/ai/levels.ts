@@ -36,7 +36,7 @@ export const ADVANCE_VALUE = 3
 export const BACK_ROW_VALUE = 6
 /** How much worse than the best move, in hundredths of a man, a move must score for Pip to warn: most of a man. */
 export const COACH_MARGIN = 70
-/** How many of the child's moves Pip stops with a warning in a checkers game, so the game stays the child's. */
+/** On how many of the child's turns Pip stops a move with a warning in a checkers game, so the game stays the child's. */
 export const COACH_INTERRUPTIONS = 3
 /** How far Pip looks ahead to suggest a move when the child asks for help. */
 export const HELP_DEPTH = 4

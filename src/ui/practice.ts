@@ -56,7 +56,7 @@ export function opponentListScreen(game: GameId): Screen {
   )
   const play = suggested ? [h('a', { class: 'btn primary', href: `#/${game}/play/${suggested}` }, `${ICONS[suggested]} ${t('practice.suggest', { name: levelName(suggested) })}`)] : []
   pagePip().say(suggested ? `practice.pick.${suggested}` : 'practice.pick.all', 'happy', play)
-  return { element: page(t('practice.title'), `#/${game}`, null, h('nav', { class: 'cards' }, ...cards)) }
+  return { element: page(t(`practice.title.${game}`), `#/${game}`, null, h('nav', { class: 'cards' }, ...cards)) }
 }
 
 export function practiceScreen(id: string): Screen {

@@ -262,5 +262,53 @@
     "style": "warm and cheerful",
     "voice": "Puck",
     "model": "gemini-3.8-flash-tts"
+  },
+  "lesson.board.1": {
+    "text": "Let’s learn checkers together! First, meet the board.",
+    "style": "gentle and clear, like explaining to a young child",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "lesson.board.2": {
+    "text": "Tap an empty dark square!",
+    "style": "friendly and inviting",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "lesson.board.2.hint": {
+    "text": "Find a dark square with no piece on it.",
+    "style": "kind and encouraging",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "lesson.board.3": {
+    "text": "Now tap a light square!",
+    "style": "friendly and inviting",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "lesson.board.3.hint": {
+    "text": "The light squares are the pale ones.",
+    "style": "kind and encouraging",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "lesson.board.4": {
+    "text": "We play only on the dark squares. Each side starts with 12 pieces.",
+    "style": "gentle and clear, like explaining to a young child",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "lesson.board.5": {
+    "text": "You play the dark pieces. I play the light ones. Dark always moves first.",
+    "style": "gentle and clear, like explaining to a young child",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "lesson.moving.1": {
+    "text": "A piece moves diagonally, one step, to a dark square.",
+    "style": "gentle and clear, like explaining to a young child",
+    "voice": "Puck",
+    "model": "gemini-3.8-flash-tts"
   }
 }

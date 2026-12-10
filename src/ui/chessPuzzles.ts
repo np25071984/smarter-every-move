@@ -21,7 +21,7 @@ const WRONG_MS = 1200
 const REPLY_MS = 500
 
 const IDS = CHESS_PUZZLES.map((p) => p.id)
-const title = (id: string): string => t('puzzle.title', { n: IDS.indexOf(id) + 1 })
+const title = (id: string): string => t('puzzle.title.chess', { n: IDS.indexOf(id) + 1 })
 
 /** The line naming a puzzle's goal and how many moves it takes. */
 export function chessPuzzleGoalLine(puzzle: ChessPuzzle): LineKey {

@@ -45,7 +45,7 @@ export function lessonListScreen(game: GameId, lessons: readonly ListedLesson[])
       lessons.map((l) => l.id),
     ),
   ])
-  return { element: page(t('lessons.title'), `#/${game}`, null, h('div', { class: 'rows' }, ...items)) }
+  return { element: page(t(`lessons.title.${game}`), `#/${game}`, null, h('div', { class: 'rows' }, ...items)) }
 }
 
 export function lessonScreen(id: string): Screen {

@@ -31,7 +31,7 @@ export function today(): string {
 }
 
 const PUZZLE_IDS = PUZZLES.map((p) => p.id)
-const puzzleTitle = (id: string): string => t('puzzle.title', { n: PUZZLE_IDS.indexOf(id) + 1 })
+const puzzleTitle = (id: string): string => t('puzzle.title.checkers', { n: PUZZLE_IDS.indexOf(id) + 1 })
 
 /** The home page's puzzle card: where it leads, whether today's puzzle is solved, and how many are. */
 export function todaysPuzzle(): { href: string; solvedToday: boolean; solved: number } {

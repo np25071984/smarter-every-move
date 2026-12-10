@@ -110,12 +110,14 @@ describe('Pip’s missed capture', () => {
   it('stops a move for a piece given away first, a few times a game, and a missed capture once a turn', () => {
     // The pawn on e6 guards d5, and the knight on a8 is free.
     const both = fromFen('n3k3/8/4p3/8/8/8/8/R2QK3 w - - 0')
-    const fresh = { count: 0, missedThisTurn: false }
+    const fresh = { count: 0, thisTurn: false, missedThisTurn: false }
     expect(interruption(both, findMove(both, 'd1-d5'), fresh)?.kind).toBe('careful')
     expect(interruption(both, findMove(both, 'd1-d2'), fresh)?.kind).toBe('missed')
-    expect(interruption(both, findMove(both, 'd1-d2'), { count: 0, missedThisTurn: true })).toBeNull()
-    expect(interruption(both, findMove(both, 'd1-d5'), { count: 0, missedThisTurn: true })?.kind).toBe('careful')
-    expect(interruption(both, findMove(both, 'd1-d5'), { count: COACH_INTERRUPTIONS, missedThisTurn: false })).toBeNull()
+    expect(interruption(both, findMove(both, 'd1-d2'), { ...fresh, thisTurn: true, missedThisTurn: true })).toBeNull()
+    expect(interruption(both, findMove(both, 'd1-d5'), { ...fresh, thisTurn: true, missedThisTurn: true })?.kind).toBe('careful')
+    expect(interruption(both, findMove(both, 'd1-d5'), { ...fresh, count: COACH_INTERRUPTIONS })).toBeNull()
+    // A turn already stopped may be stopped again, past the game's last stop.
+    expect(interruption(both, findMove(both, 'd1-d5'), { ...fresh, count: COACH_INTERRUPTIONS, thisTurn: true })?.kind).toBe('careful')
     expect(interruption(both, findMove(both, 'a1xa8'), fresh)).toBeNull()
   })
 })

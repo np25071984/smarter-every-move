@@ -6,6 +6,7 @@ import { startPosition, type Position, type Side } from '../chess/board'
 import { addPosition, currentPosition, gameOutcome, opponentOpened, pickSide, startChessGame, takeBack, type ChessGame } from '../chess/game'
 import { chessLevelById, CHESS_LEVELS } from '../chess/levels'
 import { applyMove, inCheck, type DrawReason, type Move } from '../chess/moves'
+import { addStop, NO_STOPS } from '../ai/coach'
 import { interruption, suggestMove, type ChessHelpReason, type Interrupted } from '../chess/coach'
 import { chooseMove } from '../chess/search'
 import { loadProgress, updateProgress } from '../app/storage'
@@ -68,7 +69,7 @@ class ChessPlay {
   /** The lines Pip has said aloud this game, so those that come every move are said once (`speaksAloud`). */
   private said = new Set<LineKey>()
   /** What Pip has stopped this game, so it stops only a few moves and points out a missed capture once a turn. */
-  private interrupted: Interrupted = { count: 0, missedThisTurn: false }
+  private interrupted: Interrupted = { ...NO_STOPS, missedThisTurn: false }
   private over = false
   /** Counts restarts and take-backs, so a move still animating for an old position is dropped. */
   private version = 0
@@ -151,7 +152,7 @@ class ChessPlay {
 
   private newGame(): void {
     this.said.clear()
-    this.interrupted = { count: 0, missedThisTurn: false }
+    this.interrupted = { ...NO_STOPS, missedThisTurn: false }
     this.side = pickSide(this.rng())
     this.chirps.newGame(this.rng())
     this.board.setFlipped(this.side === 'black')
@@ -175,7 +176,7 @@ class ChessPlay {
     this.replying = false
     this.moving = false
     this.queued = null
-    this.interrupted.missedThisTurn = false
+    this.interrupted = { ...this.interrupted, thisTurn: false, missedThisTurn: false }
     this.lastReply = null
     window.clearTimeout(this.glowTimer)
     this.board.show(this.pos, { interactive: line !== null })
@@ -219,7 +220,7 @@ class ChessPlay {
     if (version !== this.version) return
     const after = applyMove(this.pos, move)
     if (!stop) return this.play(move, after)
-    this.interrupted.count++
+    this.interrupted = addStop(this.interrupted)
     const answer = oneAnswer(() => version === this.version)
     const play = answer(() => this.play(move, after))
     const back = answer(() => {
@@ -229,7 +230,7 @@ class ChessPlay {
     // The move stays on the board, unplayed, until the child decides.
     if (stop.kind === 'missed') {
       // Nothing is marked: finding the free piece is the child's to do.
-      this.interrupted.missedThisTurn = true
+      this.interrupted = { ...this.interrupted, missedThisTurn: true }
       this.board.show(after, { lastMove: move })
       return this.pip.say('chess.freeCapture', 'hmm', [button('practice.lookAgain', back, 'primary'), button('practice.moveAnyway', play)])
     }
@@ -241,7 +242,7 @@ class ChessPlay {
 
   /** Plays the child's move, already shown on the board, and starts the opponent's turn. */
   private play(move: Move, after: Position): void {
-    this.interrupted.missedThisTurn = false
+    this.interrupted = { ...this.interrupted, thisTurn: false, missedThisTurn: false }
     this.game = addPosition(this.game, after, true)
     this.board.show(this.pos, { lastMove: move })
     this.chirps.moved({ byChild: true, captures: move.capture === null ? 0 : 1, crowns: !!move.promotion, outcome: childOutcome(gameOutcome(this.game), this.side) })

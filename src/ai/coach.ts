@@ -3,7 +3,7 @@
 
 import { crownRow, rowOf, type Position, type Square } from '../rules/board'
 import { applyMove, destination, mustCapture, sameMove, type Move } from '../rules/moves'
-import { COACH_MARGIN, HELP_DEPTH } from './levels'
+import { COACH_INTERRUPTIONS, COACH_MARGIN, HELP_DEPTH } from './levels'
 import { evaluate, scoreMoves } from './search'
 
 export interface Warning {
@@ -28,6 +28,25 @@ export function warnMove(pos: Position, move: Move): Warning | null {
   return { reply, lost: reply.captures }
 }
 
+/** The child's moves Pip has stopped this game, counted once a turn, so retrying one mistake uses up one stop. */
+export interface Stops {
+  /** The turns with a stop. */
+  count: number
+  /** Whether this turn has a stop, so Pip may stop it again for free. */
+  thisTurn: boolean
+}
+
+export const NO_STOPS: Stops = { count: 0, thisTurn: false }
+/** Whether Pip may stop a move, with `limit` stops a game. */
+export const mayStop = (stops: Stops, limit: number): boolean => stops.thisTurn || stops.count < limit
+/** The stops after one more on this turn. */
+export const addStop = <S extends Stops>(stops: S): S => (stops.thisTurn ? stops : { ...stops, count: stops.count + 1, thisTurn: true })
+/** The stops once the child's move is played or taken back. */
+export const nextTurn = (stops: Stops): Stops => ({ ...stops, thisTurn: false })
+
+/** The warning Pip stops `move` with, while the game has had fewer than `COACH_INTERRUPTIONS` turns stopped. */
+export const interruption = (pos: Position, move: Move, stops: Stops): Warning | null =>
+  mayStop(stops, COACH_INTERRUPTIONS) ? warnMove(pos, move) : null
 
 /**
  * Why a suggested move is good, each with one of Pip's lines:

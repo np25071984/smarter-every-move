@@ -2,7 +2,7 @@
 
 import { levelById, LEVELS, type LevelId } from '../ai/levels'
 import { seededRng, type Rng } from '../ai/rng'
-import { suggestMove, warnMove } from '../ai/coach'
+import { interruption, suggestMove } from '../ai/coach'
 import { chooseMove } from '../ai/search'
 import { loadProgress, updateProgress } from '../app/storage'
 import { t, type LineKey, type TextKey } from '../i18n/text'
@@ -80,6 +80,8 @@ class PracticeGame {
   private lastReply: Trail | null = null
   /** The lines Pip has said aloud this game, so those that come every move are said once (`speaksAloud`). */
   private said = new Set<LineKey>()
+  /** How many of the child's moves Pip has stopped with a warning this game (`interruption`). */
+  private stopped = 0
   /** True from the child's move until it is played or taken back, so Help and a second move wait. */
   private moving = false
   /** Whether Help glows: the child has been on this turn for a while. */
@@ -160,6 +162,7 @@ class PracticeGame {
   private newGame(): void {
     this.version++
     this.said.clear()
+    this.stopped = 0
     window.clearTimeout(this.timer)
     this.game = startGame(startPosition())
     this.side = pickSide(this.rng())
@@ -206,12 +209,13 @@ class PracticeGame {
     this.moving = true
     window.clearTimeout(this.glowTimer)
     const version = this.version
-    const warning = levelById(this.level).coach ? warnMove(this.pos, move) : null
+    const warning = levelById(this.level).coach ? interruption(this.pos, move, this.stopped) : null
     this.board.setInteractive(false)
     await this.board.animate(move)
     if (version !== this.version) return
     const after = applyMove(this.pos, move)
     if (!warning) return this.play(move, after)
+    this.stopped++
     // The move stays on the board, unplayed, with the danger marked, until the child decides.
     this.board.show(after, { lastMove: move, danger: warning.lost, threat: [warning.reply.from] })
     // en.test.ts checks every coached level has this line.

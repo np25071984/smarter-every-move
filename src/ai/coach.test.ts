@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { fromDiagram, parseSquare, startPosition } from '../rules/board'
 import { findMove, legalMoves, moveName } from '../rules/moves'
-import { helpReason, suggestMove, warnMove } from './coach'
+import { helpReason, interruption, suggestMove, warnMove } from './coach'
+import { COACH_INTERRUPTIONS } from './levels'
 
 describe('Pip’s warning', () => {
   // c3-d4 walks into e5xc3; c3-b4 is safe.
@@ -27,6 +28,11 @@ describe('Pip’s warning', () => {
     // Either move walks into a capture, so there is nothing better to suggest.
     const cornered = fromDiagram(['........', '........', '........', '..l...l.', '........', '....d...', '........', '........'])
     for (const move of legalMoves(cornered)) expect(warnMove(cornered, move)).toBeNull()
+  })
+
+  it('warns only a few times a game', () => {
+    expect(interruption(pos, findMove(pos, 'c3-d4'), COACH_INTERRUPTIONS - 1)?.reply.from).toBe(parseSquare('e5'))
+    expect(interruption(pos, findMove(pos, 'c3-d4'), COACH_INTERRUPTIONS)).toBeNull()
   })
 
   it('stays quiet for every opening move', () => {

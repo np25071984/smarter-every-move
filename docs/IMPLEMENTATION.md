@@ -64,7 +64,7 @@ The AI is a hand-written search, not a trained model. It picks only among the le
 ### The AI and the coach
 
 - `evaluate` counts material and a little shape: men advanced and men on their own back row. A side that can't move scores `-WIN + ply`, so a nearer win scores higher.
-- `warnMove` scores the child's moves at depth 0, which follows only the opponent's captures, and warns when the move scores `COACH_MARGIN` below the best, so a loss every move shares passes in silence. The screen shows the move but plays it, and records it for taking back, only once the child confirms.
+- `warnMove` scores the child's moves at depth 0, which follows only the opponent's captures, and warns when the move scores `COACH_MARGIN` below the best, so a loss every move shares passes in silence. The screen shows the move but plays it, and records it for taking back, only once the child confirms. `interruption` drops the warning once the game has had `COACH_INTERRUPTIONS`.
 - `suggestMove` picks the best move at `HELP_DEPTH` among those `warnMove` lets pass, since a sacrifice that pays off later can't be explained by any of the reasons. `helpReason` sorts a move into one of `HELP_REASONS`, each with its line; a reason must be true of the move, as `coach.test.ts` checks for each.
 
 ### Lessons and puzzles

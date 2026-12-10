@@ -3,7 +3,7 @@
 
 import { crownRow, rowOf, type Position, type Square } from '../rules/board'
 import { applyMove, destination, mustCapture, sameMove, type Move } from '../rules/moves'
-import { COACH_MARGIN, HELP_DEPTH } from './levels'
+import { COACH_INTERRUPTIONS, COACH_MARGIN, HELP_DEPTH } from './levels'
 import { evaluate, scoreMoves } from './search'
 
 export interface Warning {
@@ -27,6 +27,10 @@ export function warnMove(pos: Position, move: Move): Warning | null {
   if (!reply || reply.captures.length === 0) return null
   return { reply, lost: reply.captures }
 }
+
+/** The warning Pip stops `move` with, after `stopped` warnings this game: none past `COACH_INTERRUPTIONS`. */
+export const interruption = (pos: Position, move: Move, stopped: number): Warning | null =>
+  stopped >= COACH_INTERRUPTIONS ? null : warnMove(pos, move)
 
 
 /**

@@ -9,7 +9,7 @@ export interface ChessLevel {
   depth: number
   /** How freely it picks a worse move: a move a pawn worse than the best is chosen e^(-100 / temperature) times as often. */
   temperature: number
-  /** Whether Pip warns the child before a move that gives a piece away, and offers help. */
+  /** Whether Pip warns the child before a move that gives a piece away or passes up a free one, and offers help. */
   coach: boolean
   /** Whether the child can take back a move. */
   takeBack: boolean
@@ -31,6 +31,8 @@ export const CENTRE_VALUE = 6
 export const PAWN_ADVANCE_VALUE = 4
 /** How much worse than the best move, in hundredths of a pawn, a move must score for Pip to warn: most of a pawn. */
 export const COACH_MARGIN = 80
+/** How many of the child's moves Pip stops in a chess game, warnings and missed captures together, so the game stays the child's. */
+export const COACH_INTERRUPTIONS = 3
 /** How far Pip looks ahead to suggest a move when the child asks for help. */
 export const HELP_DEPTH = 2
 /** Moves scoring this far below the best are cut short when Pip looks for help, which keeps Help quick. */

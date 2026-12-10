@@ -1,8 +1,8 @@
 // Pip watching the child's chess moves against a coached level: warns before a move that gives a piece
-// away, and suggests a move with its reason when asked (docs/SPEC.md §3).
+// away or passes up a free one, and suggests a move with its reason when asked (docs/SPEC.md §3).
 
 import { backRow, opponent, rowOf, type Position, type Square } from './board'
-import { COACH_MARGIN, HELP_DEPTH, HELP_WINDOW, PIECE_VALUES } from './levels'
+import { COACH_INTERRUPTIONS, COACH_MARGIN, HELP_DEPTH, HELP_WINDOW, PIECE_VALUES } from './levels'
 import { applyMove, inCheck, legalMoves, sameMove, type Move } from './moves'
 import { evaluate, scoreMoves, WIN } from './search'
 
@@ -94,6 +94,37 @@ export function warnMove(pos: Position, move: Move, before: Before = weigh(pos))
 }
 
 /**
+ * Whether `move`, a quiet one, passes up a capture the opponent can't take back at once and that scores
+ * `COACH_MARGIN` or more above it, so a move that mates or saves a bigger piece passes in silence.
+ */
+export function missesCapture(pos: Position, move: Move, before: Before = weigh(pos)): boolean {
+  if (move.capture !== null) return false
+  const mine = before.scored.find((s) => sameMove(s.move, move))
+  if (!mine) return false
+  return before.scored.some((s) => s.move.capture !== null && s.score >= mine.score + COACH_MARGIN && !takenBack(pos, s.move))
+}
+
+/** Why Pip stops the child's move: it gives a piece away (`warnMove`), or it passes up a free one (`missesCapture`). */
+export type Interruption = { kind: 'careful'; warning: Warning } | { kind: 'missed' }
+
+/** What has stopped the child's moves this game. */
+export interface Interrupted {
+  /** How often Pip has stopped a move; at `COACH_INTERRUPTIONS` it stops no more. */
+  count: number
+  /** Whether Pip has pointed out a free capture on this turn already, which it doesn't repeat. */
+  missedThisTurn: boolean
+}
+
+/** Whether Pip stops `move` before it is played, and why: a piece given away comes first. */
+export function interruption(pos: Position, move: Move, so: Interrupted): Interruption | null {
+  if (so.count >= COACH_INTERRUPTIONS) return null
+  const before = weigh(pos)
+  const warning = warnMove(pos, move, before)
+  if (warning) return { kind: 'careful', warning }
+  return !so.missedThisTurn && missesCapture(pos, move, before) ? { kind: 'missed' } : null
+}
+
+/**
  * Why a suggested move is good, each with one of Pip's lines: `mate` ends the game; `least` loses a
  * piece where every move does, this one the least; `capture` takes a piece; `promote` makes a queen;
  * `trade` lets the moved piece be taken but wins one back; `check` attacks the king; `rescue` moves a
@@ -133,9 +164,11 @@ function wonByCapture(pos: Position, capture: Move): number {
   const capturer = PIECE_VALUES[pos.board[capture.from]!.kind]
   const promotion = capture.promotion ? PIECE_VALUES[capture.promotion] - capturer : 0
   const taken = PIECE_VALUES[pos.board[capture.capture!]!.kind] + promotion
-  const back = legalMoves(applyMove(pos, capture)).some((m) => m.capture === capture.to)
-  return taken - (back ? (capture.promotion ? PIECE_VALUES[capture.promotion] : capturer) : 0)
+  return taken - (takenBack(pos, capture) ? (capture.promotion ? PIECE_VALUES[capture.promotion] : capturer) : 0)
 }
+
+/** Whether the opponent can take back at once on the square `capture` lands on. */
+const takenBack = (pos: Position, capture: Move): boolean => legalMoves(applyMove(pos, capture)).some((m) => m.capture === capture.to)
 
 /** Whether the opponent can checkmate at once after `move`. */
 export function allowsMate(pos: Position, move: Move): boolean {

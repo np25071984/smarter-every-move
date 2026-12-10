@@ -1090,5 +1090,11 @@
     "voice": "pip-7180e8cf98b9",
     "model": "Qwen3-TTS-12Hz-1.7B-Base",
     "take": 0
+  },
+  "chess.freeCapture": {
+    "text": "Wait! You can capture a piece for free. Do you still want to make this move?",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   }
 }

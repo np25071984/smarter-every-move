@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { fromFen, parseSquare, startPosition } from './board'
-import { allowsMate, helpReason, standing, suggestMove, warnMove } from './coach'
+import { allowsMate, helpReason, interruption, missesCapture, standing, suggestMove, warnMove } from './coach'
+import { COACH_INTERRUPTIONS } from './levels'
 import { findMove, legalMoves, moveName } from './moves'
 
 const reason = (fen: string, name: string) => {
@@ -79,6 +80,43 @@ describe('Pip’s chess warning', () => {
     expect(warnMove(both, findMove(both, 'c3-c4'))?.lost).toBe(parseSquare('d4'))
     const start = startPosition()
     for (const move of legalMoves(start)) expect(warnMove(start, move), moveName(move)).toBeNull()
+  })
+})
+
+describe('Pip’s missed capture', () => {
+  // The knight on a8 is free: the king on e8 can't reach it.
+  const free = fromFen('n3k3/8/8/8/8/8/7P/R3K3 w - - 0')
+
+  it('sees a quiet move pass up a piece that can’t be taken back', () => {
+    expect(missesCapture(free, findMove(free, 'e1-d1'))).toBe(true)
+    expect(missesCapture(free, findMove(free, 'h2-h3'))).toBe(true)
+    expect(missesCapture(free, findMove(free, 'a1xa8'))).toBe(false)
+  })
+
+  it('stays quiet for a piece taken back, a move that saves more, a mate and the opening', () => {
+    // The king on b8 takes back on a8.
+    const guarded = fromFen('rk6/8/8/8/8/8/8/R3K3 w - - 0')
+    expect(missesCapture(guarded, findMove(guarded, 'e1-e2'))).toBe(false)
+    // The knight on c6 attacks the queen: Qd4-d3 saves it, and Rxh7 would lose it for a pawn.
+    const queen = fromFen('4k3/1p5p/2n5/8/3Q4/8/8/4K2R w - - 0')
+    expect(missesCapture(queen, findMove(queen, 'd4-d3'))).toBe(false)
+    // Ra1-a8 mates, so the free pawn on h3 can wait.
+    const mate = fromFen('6k1/5ppp/8/8/8/7p/6P1/R5K1 w - - 0')
+    expect(missesCapture(mate, findMove(mate, 'a1-a8'))).toBe(false)
+    const start = startPosition()
+    for (const move of legalMoves(start)) expect(missesCapture(start, move), moveName(move)).toBe(false)
+  })
+
+  it('stops a move for a piece given away first, a few times a game, and a missed capture once a turn', () => {
+    // The pawn on e6 guards d5, and the knight on a8 is free.
+    const both = fromFen('n3k3/8/4p3/8/8/8/8/R2QK3 w - - 0')
+    const fresh = { count: 0, missedThisTurn: false }
+    expect(interruption(both, findMove(both, 'd1-d5'), fresh)?.kind).toBe('careful')
+    expect(interruption(both, findMove(both, 'd1-d2'), fresh)?.kind).toBe('missed')
+    expect(interruption(both, findMove(both, 'd1-d2'), { count: 0, missedThisTurn: true })).toBeNull()
+    expect(interruption(both, findMove(both, 'd1-d5'), { count: 0, missedThisTurn: true })?.kind).toBe('careful')
+    expect(interruption(both, findMove(both, 'd1-d5'), { count: COACH_INTERRUPTIONS, missedThisTurn: false })).toBeNull()
+    expect(interruption(both, findMove(both, 'a1xa8'), fresh)).toBeNull()
   })
 })
 

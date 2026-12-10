@@ -7,7 +7,7 @@ The milestones, what each is for, and their remaining tasks in order.
 The rules, seven lessons, three practice levels, puzzles, progress in the browser with a profile for each child, sound and Pip's generated voice (`SPEC.md`).
 
 1. Play the site through with a child of 6–10 on a tablet, and fix what confuses them.
-2. Generate the rest of Pip's lines (`npm run voice`; the free tier allows 10 a day). Check Google's terms for publishing the generated audio in an open-source project, and pick the license for the audio.
+2. Check Qwen3-TTS's license for publishing the generated audio in an open-source project, and pick the license for the audio.
 
 ## M2: Polish
 

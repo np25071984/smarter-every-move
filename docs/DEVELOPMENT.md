@@ -32,7 +32,7 @@ The address picks the screen: `#/` picks the game; `#/checkers`, `#/checkers/les
 - `src/dev/`: the sound board behind `sounds.html`, served by `npm run dev` and left out of the build.
 - `src/app/`: reading the address (`route.ts`), the router and `localStorage`.
 - `public/`: files served as they are: the site's icon, the link preview picture and the sitemap.
-- `scripts/`: tools run by hand: the puzzle finder, the voice generator with each line's delivery (`voiceDirections.ts`), the voice script, and the link preview's drawing (`preview.svg`). `tsconfig.scripts.json` typechecks them with Node's types.
+- `scripts/`: tools run by hand: the puzzle finder, the voice generator with the reference Pip's voice is cloned from (`voice/`), the voice script, and the link preview's drawing (`preview.svg`). `tsconfig.scripts.json` typechecks them with Node's types.
 
 Tests sit next to the code they test, as `*.test.ts`.
 
@@ -61,13 +61,21 @@ It sets a few pieces at random and prints, easiest first, every position where e
 ```bash
 npm run voice -- --dry                   # what would be generated or deleted
 npm run voice                            # generate every new or changed line
-npm run voice -- --only=a,b              # generate only those lines, to spend a day's quota on the ones heard most
-npm run voice-script > voice-script.md   # every line, its file name, when Pip says it, its delivery, and whether it exists
+npm run voice -- --only=a,b              # generate only those lines
+npm run voice -- --redo=a,b              # take those lines again with fresh seeds, to replace a weak take
+npm run voice-script > voice-script.md   # every line, its file name, when Pip says it, and whether it exists
 ```
 
-`npm run voice` speaks each line with Gemini's `gemini-3.8-flash-tts` in the prebuilt voice "Puck", with the style `scripts/voiceDirections.ts` gives it, and writes `src/voice/en/<key>.m4a`: AAC at 48 kbps, converted from the model's WAV by macOS's `afconvert`, or `ffmpeg` elsewhere. `voice.json` records the text, style, voice and model behind each file, so a run generates only lines that are new or changed and deletes files of lines that are gone. Edit a line in `src/i18n/en.ts` or its delivery, run the command, and commit the files with the change.
+`npm run voice` speaks each line on this computer with Qwen3-TTS (`Qwen3-TTS-12Hz-1.7B-Base`) in the voice cloned from `scripts/voice/pip.wav`, whose words are `pip.txt`, and writes `src/voice/en/<key>.m4a`: AAC at 48 kbps, converted from the model's WAV by macOS's `afconvert`, or `ffmpeg` elsewhere. Whisper hears each take back, and a take whose words differ from the text is taken again with the next seed, up to four; a line still heard differently is named at the end. The model takes no direction on mood: a line sounds as its words read. `voice.json` records the text, voice, model and round of seeds behind each file, so a run generates only lines that are new or changed, makes the same take each time, and deletes files of lines that are gone. Edit a line in `src/i18n/en.ts`, run the command, listen, and commit the files with the change. A new `pip.wav` changes Pip's voice and regenerates every line.
 
-It reads the API key from `GEMINI_API_KEY` in the environment, else from the macOS keychain entry of that name (`security add-generic-password -s GEMINI_API_KEY -a "$USER" -w` stores it). The free tier allows 3 requests a minute and 10 a day: the script waits between lines, stops at the day's limit, and the next run carries on. A line without a file is read by the device's voice (`IMPLEMENTATION.md` §7).
+`scripts/voice/speak.py` does the speaking, run by the Python in `PIP_VOICE_PYTHON`, else `scripts/voice/.venv`. It needs an Apple Silicon Mac, for the model on the GPU and Whisper on MLX, and downloads about 6 GB of models into the Hugging Face cache on its first run:
+
+```bash
+python3.12 -m venv scripts/voice/.venv
+scripts/voice/.venv/bin/pip install -r scripts/voice/requirements.txt
+```
+
+A line without a file is read by the device's voice (`IMPLEMENTATION.md` §7).
 
 ## The opponents' chirps
 

@@ -1,314 +1,1094 @@
 {
   "home.greeting": {
     "text": "Hi! I’m Pip. What shall we do today?",
-    "style": "warm and cheerful",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "lesson.capture.1": {
     "text": "See my piece right in front of yours? You can jump over it to capture it!",
-    "style": "gentle and clear, like explaining to a young child",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "lesson.capture.4.hint": {
     "text": "Look for my piece with an empty square behind it.",
-    "style": "kind and encouraging",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "home.greeting.next": {
     "text": "Hi again! Ready for the next lesson?",
-    "style": "warm and cheerful",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "checkers.hello": {
     "text": "Let’s play checkers! What shall we do?",
-    "style": "cheerful and friendly",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "chess.hello": {
     "text": "Let’s play chess! What shall we do?",
-    "style": "warm and cheerful",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "lesson.complete": {
     "text": "You finished the lesson! Hooray!",
-    "style": "excited and happy",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "praise.1": {
     "text": "Well done!",
-    "style": "excited and proud",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "praise.2": {
     "text": "Great move!",
-    "style": "excited and proud",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "praise.3": {
     "text": "You got it!",
-    "style": "excited and proud",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "praise.4": {
     "text": "Super!",
-    "style": "excited and proud",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "oops.mustCapture": {
     "text": "You can capture! When you can capture, you must.",
-    "style": "kind and patient",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "oops.noMoves": {
     "text": "That piece can’t move right now. Try another one.",
-    "style": "kind and patient",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "oops.notYours": {
     "text": "That’s my piece! Yours are the dark ones.",
-    "style": "kind and patient",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "practice.pick.sloth": {
     "text": "Who do you want to play? Sleepy Sloth is the easiest.",
-    "style": "cheerful and friendly",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "oops.notYours.light": {
     "text": "That’s my piece! Yours are the light ones.",
-    "style": "kind and patient",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "practice.yourTurn": {
     "text": "Your turn!",
-    "style": "cheerful and friendly",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "practice.youFirst": {
     "text": "You have the dark pieces, so you go first!",
-    "style": "cheerful and friendly",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "practice.lightFirst": {
     "text": "You have the light pieces, so your friend went first. Your turn!",
-    "style": "cheerful and friendly",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "practice.thinking.sloth": {
     "text": "Sleepy Sloth is thinking…",
-    "style": "playful, a little mysterious",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "practice.won.fox": {
     "text": "You won! Ready to try Curious Fox?",
-    "style": "excited and happy",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "practice.lost.sloth": {
     "text": "Sleepy Sloth won this time. Want to play again?",
-    "style": "warm and comforting",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "practice.careful.sloth": {
     "text": "Careful, Sleepy Sloth can capture your piece there! Do you still want to move it?",
-    "style": "gentle and caring, a friendly warning",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "profiles.who": {
     "text": "Who is playing? Tap your picture!",
-    "style": "warm and cheerful",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "lessons.pick": {
     "text": "Pick a lesson! I marked the next one for you.",
-    "style": "warm and cheerful",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "practice.pick.fox": {
     "text": "Who do you want to play? Try Curious Fox next!",
-    "style": "cheerful and friendly",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "practice.thinking.fox": {
     "text": "Curious Fox is thinking…",
-    "style": "playful, a little mysterious",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "practice.lost.fox": {
     "text": "Curious Fox won this time. Want to play again?",
-    "style": "warm and comforting",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "help.capture": {
     "text": "Try this move: it captures a piece!",
-    "style": "warm and encouraging, sharing a good idea",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "help.forward": {
     "text": "Try this move: it’s safe, and your piece gets closer to becoming a king.",
-    "style": "warm and encouraging, sharing a good idea",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "puzzle.wrong": {
     "text": "Not that one. Look again!",
-    "style": "kind and patient",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "puzzle.good": {
     "text": "Good! Now my move…",
-    "style": "pleased and encouraging",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "puzzle.solved": {
     "text": "You solved it!",
-    "style": "excited and proud",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "lessons.allDone": {
     "text": "You finished every lesson! What shall we do next?",
-    "style": "warm and cheerful",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "practice.pick.owl": {
     "text": "Who do you want to play? Wise Owl is waiting for you!",
-    "style": "cheerful and friendly",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "practice.pick.all": {
     "text": "You beat everyone! Pick any friend to play again.",
-    "style": "cheerful and friendly",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "profiles.new": {
     "text": "Pick your animal, then write your name.",
-    "style": "warm and cheerful",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "practice.thinking.owl": {
     "text": "Wise Owl is thinking…",
-    "style": "playful, a little mysterious",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "practice.won.owl": {
     "text": "You won! Ready to try Wise Owl?",
-    "style": "excited and happy",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "practice.won.last": {
     "text": "You won! You beat even Wise Owl. Hooray!",
-    "style": "excited and happy",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "practice.lost.owl": {
     "text": "Wise Owl won this time. Want to play again?",
-    "style": "warm and comforting",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "help.crown": {
     "text": "Try this move: your piece becomes a king!",
-    "style": "warm and encouraging, sharing a good idea",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "help.rescue": {
     "text": "Try this move: it gets your piece out of danger!",
-    "style": "warm and encouraging, sharing a good idea",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "profiles.who.none": {
     "text": "Tap the plus to add yourself!",
-    "style": "warm and cheerful",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "lesson.board.1": {
     "text": "Let’s learn checkers together! First, meet the board.",
-    "style": "gentle and clear, like explaining to a young child",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "lesson.board.2": {
     "text": "Tap an empty dark square!",
-    "style": "friendly and inviting",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "lesson.board.2.hint": {
     "text": "Find a dark square with no piece on it.",
-    "style": "kind and encouraging",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "lesson.board.3": {
     "text": "Now tap a light square!",
-    "style": "friendly and inviting",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "lesson.board.3.hint": {
     "text": "The light squares are the pale ones.",
-    "style": "kind and encouraging",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "lesson.board.4": {
     "text": "We play only on the dark squares. Each side starts with 12 pieces.",
-    "style": "gentle and clear, like explaining to a young child",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "lesson.board.5": {
     "text": "You play the dark pieces. I play the light ones. Dark always moves first.",
-    "style": "gentle and clear, like explaining to a young child",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   },
   "lesson.moving.1": {
     "text": "A piece moves diagonally, one step, to a dark square.",
-    "style": "gentle and clear, like explaining to a young child",
-    "voice": "Puck",
-    "model": "gemini-3.8-flash-tts"
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "help.safe": {
+    "text": "Try this move: your king is safe there.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "help.trade": {
+    "text": "Try this move. If your piece is taken, you can take one back!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "help.least": {
+    "text": "Every move loses a piece here. This one loses the least.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.oops.notYours": {
+    "text": "That’s my piece! Yours are the white ones.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.oops.notYours.black": {
+    "text": "That’s my piece! Yours are the black ones.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.youFirst": {
+    "text": "You have the white pieces, so you go first!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.blackFirst": {
+    "text": "You have the black pieces, so your friend went first. Your turn!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.oops.check": {
+    "text": "Your king is in check! Keep it safe first.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.help.mate": {
+    "text": "Try this move: it’s checkmate!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.help.promote": {
+    "text": "Try this move: your pawn becomes a queen!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.help.check": {
+    "text": "Try this move: it puts my king in check!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.help.develop": {
+    "text": "Try this move: it brings a piece out, where it can help.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.help.safe": {
+    "text": "Try this move: it keeps all your pieces safe.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.check": {
+    "text": "Check! Your king is under attack. Keep it safe!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.promote": {
+    "text": "Your pawn reached the end! What should it become?",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.draw.stalemate": {
+    "text": "It’s a draw! The king can’t move, but it isn’t in check.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.draw.material": {
+    "text": "It’s a draw! Nobody has enough pieces left to win.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.draw.quiet": {
+    "text": "It’s a draw! Nobody has captured or moved a pawn for a long time.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "practice.offerDraw": {
+    "text": "Nobody has captured anything for a while. Shall we call it a draw?",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "practice.draw.repeat": {
+    "text": "It’s a draw! The same moves keep coming back.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "practice.draw": {
+    "text": "It’s a draw! Nobody has captured anything for a long time.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "puzzle.goal.win.2": {
+    "text": "Win the game in 2 moves!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "puzzle.goal.material.2": {
+    "text": "Win more pieces than you lose, in 2 moves!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "puzzle.goal.win.3": {
+    "text": "Win the game in 3 moves!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "puzzle.goal.material.3": {
+    "text": "Win more pieces than you lose, in 3 moves!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "puzzle.goal.hint": {
+    "text": "Tip: sometimes you have to give a piece to win more.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.puzzle.goal.mate.1": {
+    "text": "Checkmate my king in 1 move!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.puzzle.goal.mate.2": {
+    "text": "Checkmate my king in 2 moves!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.puzzle.goal.material.1": {
+    "text": "Win one of my pieces in 1 move!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.puzzle.goal.material.2": {
+    "text": "Win one of my pieces in 2 moves!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.moving.2": {
+    "text": "And always forward, towards my side. Never backwards!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.moving.3": {
+    "text": "Tap your piece, then tap the shining square.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.moving.3.hint": {
+    "text": "Tap your piece first. Dots show where it can go.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.moving.4": {
+    "text": "A square with a piece on it is taken. Find a free square for your piece!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.moving.4.hint": {
+    "text": "One way is blocked by my piece. Try the other way.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.capture.2": {
+    "text": "Jump over my piece: tap yours, then tap the empty square behind mine.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.capture.2.hint": {
+    "text": "Land on the shining square behind my piece.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.capture.3": {
+    "text": "You can only jump when the square behind my piece is empty.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.capture.4": {
+    "text": "Which of my pieces can you capture? Find it!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.must.1": {
+    "text": "An important rule: when you can capture, you must!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.must.2": {
+    "text": "Only one of your pieces can move now. Find the capture!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.must.2.hint": {
+    "text": "Look for my piece right next to one of yours.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.must.3": {
+    "text": "When you can capture in two ways, you choose which one.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.must.4": {
+    "text": "Two captures! Pick either one.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.must.4.hint": {
+    "text": "Jump over one of the pieces in front of yours.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.double.1": {
+    "text": "After a jump, if you can jump again, you keep going in the same move!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.double.2": {
+    "text": "Capture two pieces in one move!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.double.2.hint": {
+    "text": "Jump once, then jump again from where you land.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.double.3": {
+    "text": "Now three! Keep jumping until you can’t.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.double.3.hint": {
+    "text": "Jump, jump and jump, all up the diagonal.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.king.1": {
+    "text": "Reach the far side of the board, and your piece becomes a king!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.king.2": {
+    "text": "Move your piece to the last row to crown it.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.king.2.hint": {
+    "text": "One more step forward!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.king.3": {
+    "text": "A king can move forward and backward. That makes it strong!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.king.4": {
+    "text": "Use your king to capture backwards!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.king.4.hint": {
+    "text": "My piece is behind your king. Jump down over it.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.win.1": {
+    "text": "You win when I have no pieces left…",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.win.2": {
+    "text": "Capture my last piece to win!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.win.2.hint": {
+    "text": "Jump over my piece.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.win.3": {
+    "text": "…or when my pieces can’t move at all!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.win.4": {
+    "text": "Block my last piece so it can’t move.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.win.4.hint": {
+    "text": "Put your king right in front of my piece. Your other piece guards it.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "lesson.win.5": {
+    "text": "Now you know all the rules. Let’s play a game!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.board.1": {
+    "text": "Let’s learn chess! Each side has 16 pieces of six kinds.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.board.2": {
+    "text": "You play the white pieces. I play the black ones. White always moves first.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.board.3": {
+    "text": "Your big pieces start on the back row, with the king and queen in the middle.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.board.4": {
+    "text": "Your turn! Tap a glowing piece, then tap a dot to move it.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.board.4.hint": {
+    "text": "Only the glowing pieces can move now. Dots show where they can go.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.rook.1": {
+    "text": "This is a rook. It moves in straight lines, as far as it likes.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.rook.2": {
+    "text": "Move the rook up to the shining square!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.rook.2.hint": {
+    "text": "Go straight up and stop on the shining square.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.rook.3": {
+    "text": "A piece captures by landing on an enemy piece. Then the enemy piece leaves the board.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.rook.4": {
+    "text": "Capture the black rook with your rook!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.rook.4.hint": {
+    "text": "Slide your rook along its row onto the black rook.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.rook.5": {
+    "text": "In chess, you never have to capture. You choose!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.bishop.1": {
+    "text": "This is a bishop. It moves on slanted lines, as far as it likes.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.bishop.2": {
+    "text": "A bishop always stays on squares of one colour.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.bishop.3": {
+    "text": "Move the bishop to the shining square!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.bishop.3.hint": {
+    "text": "Slide up and to the right, and stop on the shining square.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.queen.1": {
+    "text": "This is the queen. She moves like a rook and a bishop together!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.queen.2": {
+    "text": "Capture the black rook or bishop with your queen!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.queen.2.hint": {
+    "text": "Both are on slanted lines from the queen. Slide onto one.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.king.1": {
+    "text": "This is the king. He steps one square in any direction.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.king.2": {
+    "text": "The king is the most important piece. Keep him safe!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.king.3": {
+    "text": "Step the king to the shining square!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.king.3.hint": {
+    "text": "Just one step, up and to the right.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.knight.1": {
+    "text": "This is a knight. It jumps in an L: two squares one way, then one to the side.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.knight.2": {
+    "text": "Only the knight can jump over other pieces, yours and mine!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.knight.3": {
+    "text": "Jump over your own pieces to capture the black queen!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.knight.3.hint": {
+    "text": "Two squares up, then one to the right.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.pawn.1": {
+    "text": "This is a pawn. It steps straight forward. On its first move it may step two.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.pawn.2": {
+    "text": "Move the pawn two squares forward!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.pawn.2.hint": {
+    "text": "Tap the pawn, then the shining square two steps up.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.pawn.3": {
+    "text": "A pawn captures one step slanted forward, not straight.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.pawn.4": {
+    "text": "Capture the black pawn!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.pawn.4.hint": {
+    "text": "Step slanted, up and to the left, onto the black pawn.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.promotion.1": {
+    "text": "When a pawn reaches the far end, it becomes a new piece!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.promotion.2": {
+    "text": "Move the pawn to the end and pick what it becomes!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.promotion.2.hint": {
+    "text": "Step the pawn up to the top row.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.check.1": {
+    "text": "When a piece attacks the king, that is called check.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.check.2": {
+    "text": "Put my king in check with your rook!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.check.2.hint": {
+    "text": "Move the rook to a line that reaches my king.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.check.3": {
+    "text": "Now your king is in check! You must keep him safe right away.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.check.4": {
+    "text": "Move your king out of check!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.check.4.hint": {
+    "text": "Step the king off the rook’s line.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.mate.1": {
+    "text": "Checkmate is check with no way out. Then the game is won!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.mate.2": {
+    "text": "My king is stuck behind his pawns. Checkmate him with your rook!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.mate.2.hint": {
+    "text": "Move the rook up to my king’s row.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.mate.3": {
+    "text": "Your king helps too. Checkmate with your queen!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.mate.3.hint": {
+    "text": "Put the queen on my king’s row, where he can’t take her.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.castling.1": {
+    "text": "Once a game, the king and a rook can move together. That is castling.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.castling.2": {
+    "text": "The king steps two squares, and the rook jumps over to his other side.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.castling.3": {
+    "text": "Castle! Move your king two squares towards a rook.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.castling.3.hint": {
+    "text": "Tap the king, then the square two steps to the side.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.castling.4": {
+    "text": "You can’t castle if the king or that rook has moved, or the king is in check.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.enpassant.1": {
+    "text": "My pawn just stepped two squares, right past yours.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.enpassant.2": {
+    "text": "Your pawn can capture it as if it stepped only one. Try it!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.enpassant.2.hint": {
+    "text": "Step slanted onto the empty square behind my pawn.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.enpassant.3": {
+    "text": "This capture is called en passant. You may only do it right away.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.draws.1": {
+    "text": "Here my king isn’t in check, but he can’t move. That is a draw, called stalemate.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.draws.2": {
+    "text": "It is a draw too when only the two kings are left, or the same position comes three times.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.draws.3": {
+    "text": "Checkmate my king, but don’t leave him stuck without check!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.draws.3.hint": {
+    "text": "Put the queen on my king’s row, so he is in check.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.coordinates.1": {
+    "text": "Every square has a name. Letters run along the bottom, numbers up the side.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.coordinates.2": {
+    "text": "A square’s name is its letter, then its number. This one is e4.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.coordinates.3": {
+    "text": "Move the rook to d5!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.coordinates.3.hint": {
+    "text": "Find d along the bottom and 5 up the side. Where they meet is d5.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.coordinates.4": {
+    "text": "Now move the knight to f3!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.coordinates.4.hint": {
+    "text": "Find f along the bottom and 3 up the side.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.coordinates.5": {
+    "text": "Now you know every square’s name. The names stay on your board!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
   }
 }

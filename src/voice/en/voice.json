@@ -852,37 +852,31 @@
     "take": 0
   },
   "chess.lesson.pawn.1": {
-    "text": "This is a pawn. It steps straight forward. On its first move it may step two.",
+    "text": "This is a pawn. It steps one square straight forward, and never back.",
     "voice": "pip-7180e8cf98b9",
     "model": "Qwen3-TTS-12Hz-1.7B-Base",
     "take": 0
   },
   "chess.lesson.pawn.2": {
-    "text": "Move the pawn two squares forward!",
+    "text": "Move the pawn one square forward!",
     "voice": "pip-7180e8cf98b9",
     "model": "Qwen3-TTS-12Hz-1.7B-Base",
     "take": 0
   },
   "chess.lesson.pawn.2.hint": {
-    "text": "Tap the pawn, then the shining square two steps up.",
+    "text": "Tap the pawn, then the shining square just above it.",
     "voice": "pip-7180e8cf98b9",
     "model": "Qwen3-TTS-12Hz-1.7B-Base",
     "take": 0
   },
   "chess.lesson.pawn.3": {
-    "text": "A pawn captures one step slanted forward, not straight.",
+    "text": "On its first move, a pawn may step two squares. Try it!",
     "voice": "pip-7180e8cf98b9",
     "model": "Qwen3-TTS-12Hz-1.7B-Base",
     "take": 0
   },
   "chess.lesson.pawn.4": {
-    "text": "Capture the black pawn!",
-    "voice": "pip-7180e8cf98b9",
-    "model": "Qwen3-TTS-12Hz-1.7B-Base",
-    "take": 0
-  },
-  "chess.lesson.pawn.4.hint": {
-    "text": "Step slanted, up and to the left, onto the black pawn.",
+    "text": "A pawn can’t capture straight ahead, so a piece in front of it stops it.",
     "voice": "pip-7180e8cf98b9",
     "model": "Qwen3-TTS-12Hz-1.7B-Base",
     "take": 0
@@ -1093,6 +1087,36 @@
   },
   "chess.freeCapture": {
     "text": "Wait! You can capture a piece for free.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.pawn.3.hint": {
+    "text": "Tap the pawn, then the shining square two steps up.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.pawn.5": {
+    "text": "Move the pawn that can still move!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.pawn.5.hint": {
+    "text": "The black knight stops one pawn. Move the other one.",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.pawn.6": {
+    "text": "A pawn captures one step slanted forward. Capture the black knight!",
+    "voice": "pip-7180e8cf98b9",
+    "model": "Qwen3-TTS-12Hz-1.7B-Base",
+    "take": 0
+  },
+  "chess.lesson.pawn.6.hint": {
+    "text": "Step slanted, up and to the left, onto the black knight.",
     "voice": "pip-7180e8cf98b9",
     "model": "Qwen3-TTS-12Hz-1.7B-Base",
     "take": 0

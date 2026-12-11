@@ -6,8 +6,8 @@ import { startPosition, type Position, type Side } from '../chess/board'
 import { addPosition, currentPosition, gameOutcome, opponentOpened, pickSide, startChessGame, takeBack, type ChessGame } from '../chess/game'
 import { chessLevelById, CHESS_LEVELS } from '../chess/levels'
 import { applyMove, inCheck, type DrawReason, type Move } from '../chess/moves'
-import { addStop, NO_STOPS } from '../ai/coach'
-import { interruption, suggestMove, type ChessHelpReason, type Interrupted } from '../chess/coach'
+import { addStop } from '../ai/coach'
+import { afterMove, interruption, missedStop, NO_INTERRUPTIONS, suggestMove, type ChessHelpReason, type Interrupted } from '../chess/coach'
 import { chooseMove } from '../chess/search'
 import { loadProgress, updateProgress } from '../app/storage'
 import { CHESS_LESSONS } from '../chess/lessonCatalog'
@@ -68,8 +68,8 @@ class ChessPlay {
   private lastReply: Move | null = null
   /** The lines Pip has said aloud this game, so those that come every move are said once (`speaksAloud`). */
   private said = new Set<LineKey>()
-  /** What Pip has stopped this game, so it stops only a few moves and points out a missed capture once a turn. */
-  private interrupted: Interrupted = { ...NO_STOPS, missedThisTurn: false }
+  /** What Pip has stopped this game, so it stops only a few moves and points out each free piece once. */
+  private interrupted: Interrupted = NO_INTERRUPTIONS
   private over = false
   /** Counts restarts and take-backs, so a move still animating for an old position is dropped. */
   private version = 0
@@ -118,11 +118,11 @@ class ChessPlay {
     return buttons
   }
 
-  /** Starts the child's turn: Pip says so, or warns of check, and Help glows if the child takes a while. */
-  private yourTurn(line: LineKey = 'practice.yourTurn'): void {
+  /** Starts the child's turn: Pip says `line`, or warns of check, and Help glows if the child takes a while. */
+  private yourTurn(line: LineKey = 'practice.yourTurn', mood: Mood = 'happy'): void {
     this.moving = false
     this.helpGlows = false
-    this.tell(inCheck(this.pos) ? 'chess.check' : line, inCheck(this.pos) ? 'hmm' : 'happy', this.buttons())
+    this.tell(inCheck(this.pos) ? 'chess.check' : line, inCheck(this.pos) ? 'hmm' : mood, this.buttons())
     window.clearTimeout(this.glowTimer)
     if (!chessLevelById(this.level).coach) return
     this.glowTimer = window.setTimeout(() => {
@@ -152,7 +152,7 @@ class ChessPlay {
 
   private newGame(): void {
     this.said.clear()
-    this.interrupted = { ...NO_STOPS, missedThisTurn: false }
+    this.interrupted = NO_INTERRUPTIONS
     this.side = pickSide(this.rng())
     this.chirps.newGame(this.rng())
     this.board.setFlipped(this.side === 'black')
@@ -176,7 +176,8 @@ class ChessPlay {
     this.replying = false
     this.moving = false
     this.queued = null
-    this.interrupted = { ...this.interrupted, thisTurn: false, missedThisTurn: false }
+    // A take-back undoes the positions the pointed-out pieces were seen in.
+    this.interrupted = { ...this.interrupted, thisTurn: false, pointedOut: [] }
     this.lastReply = null
     window.clearTimeout(this.glowTimer)
     this.board.show(this.pos, { interactive: line !== null })
@@ -215,6 +216,12 @@ class ChessPlay {
     window.clearTimeout(this.glowTimer)
     const version = this.version
     const stop = chessLevelById(this.level).coach ? interruption(this.pos, move, this.interrupted) : null
+    if (stop?.kind === 'missed') {
+      // The move isn't played, and nothing is marked: finding the free piece is the child's to do.
+      this.interrupted = missedStop(this.interrupted, stop.free)
+      this.board.show(this.pos, { interactive: true, lastMove: this.lastReply })
+      return this.yourTurn('chess.freeCapture', 'hmm')
+    }
     this.board.setInteractive(false)
     await this.board.animate(move)
     if (version !== this.version) return
@@ -228,12 +235,6 @@ class ChessPlay {
       this.yourTurn()
     })
     // The move stays on the board, unplayed, until the child decides.
-    if (stop.kind === 'missed') {
-      // Nothing is marked: finding the free piece is the child's to do.
-      this.interrupted = { ...this.interrupted, missedThisTurn: true }
-      this.board.show(after, { lastMove: move })
-      return this.pip.say('chess.freeCapture', 'hmm', [button('practice.lookAgain', back, 'primary'), button('practice.moveAnyway', play)])
-    }
     const { warning } = stop
     this.board.show(after, { lastMove: move, danger: [warning.lost], threat: [warning.reply.from] })
     // en.test.ts checks every coached level has this line.
@@ -242,7 +243,7 @@ class ChessPlay {
 
   /** Plays the child's move, already shown on the board, and starts the opponent's turn. */
   private play(move: Move, after: Position): void {
-    this.interrupted = { ...this.interrupted, thisTurn: false, missedThisTurn: false }
+    this.interrupted = afterMove({ ...this.interrupted, thisTurn: false }, move)
     this.game = addPosition(this.game, after, true)
     this.board.show(this.pos, { lastMove: move })
     this.chirps.moved({ byChild: true, captures: move.capture === null ? 0 : 1, crowns: !!move.promotion, outcome: childOutcome(gameOutcome(this.game), this.side) })
@@ -266,6 +267,7 @@ class ChessPlay {
     this.game = next
     this.chirps.moved({ byChild: false, captures: move.capture === null ? 0 : 1, crowns: !!move.promotion, outcome: childOutcome(gameOutcome(this.game), this.side) })
     this.lastReply = move
+    this.interrupted = afterMove(this.interrupted, move)
     const queued = this.queued
     this.queued = null
     this.board.show(this.pos, { interactive: !queued, lastMove: move, keepSelection: true })

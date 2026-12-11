@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { fromFen, parseSquare, startPosition } from './board'
-import { allowsMate, helpReason, interruption, missesCapture, standing, suggestMove, warnMove } from './coach'
+import { afterMove, allowsMate, exchange, helpReason, interruption, missedCaptures, missedStop, NO_INTERRUPTIONS, standing, suggestMove, warnMove } from './coach'
 import { COACH_INTERRUPTIONS } from './levels'
-import { findMove, legalMoves, moveName } from './moves'
+import { applyMove, findMove, legalMoves, moveName } from './moves'
 
 const reason = (fen: string, name: string) => {
   const pos = fromFen(fen)
@@ -10,6 +10,31 @@ const reason = (fen: string, name: string) => {
 }
 
 describe('Pip’s chess warning', () => {
+  it('counts the exchange on a capture’s square, each side taking back with its cheapest piece', () => {
+    const exchangeAfter = (fen: string, name: string, reply: string) => {
+      const after = applyMove(fromFen(fen), findMove(fromFen(fen), name))
+      return exchange(after, findMove(after, reply))
+    }
+    // Knight for knight, the e4 pawn taking back.
+    expect(exchangeAfter('4k3/8/5n2/8/4P3/2N5/8/4K3 w - - 0', 'c3-d5', 'f6xd5')).toBe(0)
+    // A knight on a square no white piece guards.
+    expect(exchangeAfter('4k3/8/5n2/8/8/2N5/8/4K3 w - - 0', 'c3-d5', 'f6xd5')).toBe(300)
+    // The pawn takes the bishop and becomes a queen; the rook takes the queen back.
+    expect(exchangeAfter('rn2kb1r/p3pppp/b2p4/1p1Q4/qN5P/B4PP1/P2pPK2/1R3B1R w kq - 0', 'a3-c1', 'd2xc1=Q')).toBe(220)
+  })
+
+  it('does not mark a capture that only trades, even when the move loses something further on', () => {
+    // c5xb4 c3xb4 is pawn for pawn.
+    const pawns = fromFen('2q1kbr1/3n1ppp/4p3/2pp4/1P3P1N/2P1P1nP/P1NP2PR/R1B1K3 w - - 0')
+    expect(warnMove(pawns, findMove(pawns, 'd2-d3'))).toBeNull()
+    // d6xe5 d4xe5 is pawn for pawn.
+    const centre = fromFen('r1b1kbnr/3q1pp1/p1ppp3/1p5p/3PP3/QRN3P1/P1P1KP1P/2B2BNR w k - 1')
+    expect(warnMove(centre, findMove(centre, 'e4-e5'))).toBeNull()
+    // A capture that promotes wins the exchange, so it is still marked.
+    const promotes = fromFen('rn2kb1r/p3pppp/b2p4/1p1Q4/qN5P/B4PP1/P2pPK2/1R3B1R w kq - 0')
+    expect(warnMove(promotes, findMove(promotes, 'a3-c1'))?.lost).toBe(parseSquare('c1'))
+  })
+
   // The pawn on e6 guards d5.
   const hanging = fromFen('4k3/8/4p3/8/8/8/8/3QK3 w - - 0')
 
@@ -88,37 +113,74 @@ describe('Pip’s missed capture', () => {
   const free = fromFen('n3k3/8/8/8/8/8/7P/R3K3 w - - 0')
 
   it('sees a quiet move pass up a piece that can’t be taken back', () => {
-    expect(missesCapture(free, findMove(free, 'e1-d1'))).toBe(true)
-    expect(missesCapture(free, findMove(free, 'h2-h3'))).toBe(true)
-    expect(missesCapture(free, findMove(free, 'a1xa8'))).toBe(false)
+    expect(missedCaptures(free, findMove(free, 'e1-d1'))).not.toEqual([])
+    expect(missedCaptures(free, findMove(free, 'h2-h3'))).not.toEqual([])
+    expect(missedCaptures(free, findMove(free, 'a1xa8'))).toEqual([])
   })
 
   it('stays quiet for a piece taken back, a move that saves more, a mate and the opening', () => {
     // The king on b8 takes back on a8.
     const guarded = fromFen('rk6/8/8/8/8/8/8/R3K3 w - - 0')
-    expect(missesCapture(guarded, findMove(guarded, 'e1-e2'))).toBe(false)
+    expect(missedCaptures(guarded, findMove(guarded, 'e1-e2'))).toEqual([])
     // The knight on c6 attacks the queen: Qd4-d3 saves it, and Rxh7 would lose it for a pawn.
     const queen = fromFen('4k3/1p5p/2n5/8/3Q4/8/8/4K2R w - - 0')
-    expect(missesCapture(queen, findMove(queen, 'd4-d3'))).toBe(false)
+    expect(missedCaptures(queen, findMove(queen, 'd4-d3'))).toEqual([])
     // Ra1-a8 mates, so the free pawn on h3 can wait.
     const mate = fromFen('6k1/5ppp/8/8/8/7p/6P1/R5K1 w - - 0')
-    expect(missesCapture(mate, findMove(mate, 'a1-a8'))).toBe(false)
+    expect(missedCaptures(mate, findMove(mate, 'a1-a8'))).toEqual([])
     const start = startPosition()
-    for (const move of legalMoves(start)) expect(missesCapture(start, move), moveName(move)).toBe(false)
+    for (const move of legalMoves(start)) expect(missedCaptures(start, move), moveName(move)).toEqual([])
   })
 
-  it('stops a move for a piece given away first, a few times a game, and a missed capture once a turn', () => {
+  it('stops a move for a piece given away first, a few times a game, and a missed capture once a piece', () => {
     // The pawn on e6 guards d5, and the knight on a8 is free.
     const both = fromFen('n3k3/8/4p3/8/8/8/8/R2QK3 w - - 0')
-    const fresh = { count: 0, thisTurn: false, missedThisTurn: false }
-    expect(interruption(both, findMove(both, 'd1-d5'), fresh)?.kind).toBe('careful')
-    expect(interruption(both, findMove(both, 'd1-d2'), fresh)?.kind).toBe('missed')
-    expect(interruption(both, findMove(both, 'd1-d2'), { ...fresh, thisTurn: true, missedThisTurn: true })).toBeNull()
-    expect(interruption(both, findMove(both, 'd1-d5'), { ...fresh, thisTurn: true, missedThisTurn: true })?.kind).toBe('careful')
-    expect(interruption(both, findMove(both, 'd1-d5'), { ...fresh, count: COACH_INTERRUPTIONS })).toBeNull()
+    const shown = { ...NO_INTERRUPTIONS, thisTurn: true, pointedOut: [parseSquare('a8')] }
+    expect(interruption(both, findMove(both, 'd1-d5'), NO_INTERRUPTIONS)?.kind).toBe('careful')
+    expect(interruption(both, findMove(both, 'd1-d2'), NO_INTERRUPTIONS)).toEqual({ kind: 'missed', free: [parseSquare('a8')] })
+    expect(interruption(both, findMove(both, 'd1-d2'), shown)).toBeNull()
+    expect(interruption(both, findMove(both, 'd1-d5'), shown)?.kind).toBe('careful')
+    expect(interruption(both, findMove(both, 'd1-d5'), { ...NO_INTERRUPTIONS, count: COACH_INTERRUPTIONS })).toBeNull()
     // A turn already stopped may be stopped again, past the game's last stop.
-    expect(interruption(both, findMove(both, 'd1-d5'), { ...fresh, count: COACH_INTERRUPTIONS, thisTurn: true })?.kind).toBe('careful')
-    expect(interruption(both, findMove(both, 'a1xa8'), fresh)).toBeNull()
+    expect(interruption(both, findMove(both, 'd1-d5'), { ...NO_INTERRUPTIONS, count: COACH_INTERRUPTIONS, thisTurn: true })?.kind).toBe('careful')
+    expect(interruption(both, findMove(both, 'a1xa8'), NO_INTERRUPTIONS)).toBeNull()
+  })
+
+  it('points out a free piece once while it stands still, playing the move again or another in silence', () => {
+    const both = fromFen('n3k3/8/4p3/8/8/8/8/R2QK3 w - - 0')
+    const a8 = parseSquare('a8')
+    const shown = missedStop(NO_INTERRUPTIONS, [a8])
+    expect(shown).toEqual({ count: 1, thisTurn: true, pointedOut: [a8] })
+    expect(missedStop(shown, [a8])).toEqual(shown)
+    expect(interruption(both, findMove(both, 'd1-d2'), shown)).toBeNull()
+    expect(interruption(both, findMove(both, 'd1-d3'), shown)).toBeNull()
+    // Next turn the knight is still on a8 and still free: Pip says nothing.
+    const next = afterMove({ ...shown, thisTurn: false }, findMove(both, 'd1-d2'))
+    expect(next.pointedOut).toEqual([a8])
+    expect(interruption(both, findMove(both, 'd1-d3'), next)).toBeNull()
+    // Once it moves or is taken, a piece on a8 is new.
+    const knight = fromFen('n3k3/8/4p3/8/8/8/8/R2QK3 b - - 0')
+    expect(afterMove(next, findMove(knight, 'a8-b6')).pointedOut).toEqual([])
+    expect(afterMove(next, findMove(both, 'a1xa8')).pointedOut).toEqual([])
+  })
+
+  it('forgets a pointed-out square a castling rook leaves or a piece lands on', () => {
+    const castles = fromFen('r3k2r/8/8/8/8/8/8/4K3 b kq - 0')
+    const corners = { ...NO_INTERRUPTIONS, pointedOut: [parseSquare('h8'), parseSquare('a8')] }
+    expect(afterMove(corners, findMove(castles, 'e8-g8')).pointedOut).toEqual([parseSquare('a8')])
+    expect(afterMove(corners, findMove(castles, 'e8-c8')).pointedOut).toEqual([parseSquare('h8')])
+    const empty = { ...NO_INTERRUPTIONS, pointedOut: [parseSquare('d5')] }
+    const knight = fromFen('4k3/8/2n5/8/8/8/8/4K3 b - - 0')
+    expect(afterMove(empty, findMove(knight, 'c6-d4')).pointedOut).toEqual([parseSquare('d5')])
+    expect(afterMove(empty, findMove(knight, 'c6-e5')).pointedOut).toEqual([parseSquare('d5')])
+    expect(afterMove({ ...NO_INTERRUPTIONS, pointedOut: [parseSquare('e5')] }, findMove(knight, 'c6-e5')).pointedOut).toEqual([])
+  })
+
+  it('does not point out a missed capture in check', () => {
+    // The bishop on b4 gives check, and the knight on a2 can take it for free.
+    const check = fromFen('4k3/7p/8/8/1b6/8/N6P/4K3 w - - 0')
+    expect(missedCaptures(check, findMove(check, 'e1-f2'))).not.toEqual([])
+    expect(interruption(check, findMove(check, 'e1-f2'), NO_INTERRUPTIONS)).toBeNull()
   })
 })
 

@@ -1,8 +1,8 @@
 // Pip watching the child's chess moves against a coached level: warns before a move that gives a piece
 // away or passes up a free one, and suggests a move with its reason when asked (docs/SPEC.md §3).
 
-import { mayStop, type Stops } from '../ai/coach'
-import { backRow, opponent, rowOf, type Position, type Square } from './board'
+import { addStop, mayStop, NO_STOPS, type Stops } from '../ai/coach'
+import { backRow, opponent, rowOf, squareAt, type Position, type Square } from './board'
 import { COACH_INTERRUPTIONS, COACH_MARGIN, HELP_DEPTH, HELP_WINDOW, PIECE_VALUES } from './levels'
 import { applyMove, inCheck, legalMoves, sameMove, type Move } from './moves'
 import { evaluate, scoreMoves, WIN } from './search'
@@ -74,16 +74,18 @@ function givesAway(move: Move, before: Before): boolean {
 /**
  * Warns before a move that gives something away (`givesAway`), naming the capture the move made worth the
  * most more: a new one counts from standing still, one whose guard the move took from what it was worth
- * before. In check there is no before to measure from, so Pip warns only when taking the piece just moved
- * wins the opponent `COACH_MARGIN` or more, net of what it loses taking back (`wonByCapture`). No capture to name means the loss is something no mark can show, such
- * as a pawn let through to queen, so no warning; Help still keeps away from such a move (`suggestMove`).
+ * before; in check, where there is no before, only a capture of the piece just moved. Either way the marked
+ * capture must win the opponent `COACH_MARGIN` or more in the exchange on its square (`exchange`), or the
+ * mark would show a fair trade. No capture to name means the loss is something no mark can show, such as a
+ * pawn let through to queen or a loss further down the exchange, so no warning; Help still keeps away from
+ * such a move (`suggestMove`).
  */
 export function warnMove(pos: Position, move: Move, before: Before = weigh(pos)): Warning | null {
   if (!givesAway(move, before)) return null
   const after = applyMove(pos, move)
   const earlier = before.earlier
   if (earlier === null) {
-    const reply = legalMoves(after).find((m) => m.capture === move.to && wonByCapture(after, m) >= COACH_MARGIN)
+    const reply = legalMoves(after).find((m) => m.capture === move.to && exchange(after, m) >= COACH_MARGIN)
     return reply ? { reply, lost: move.to } : null
   }
   const worthBefore = (m: Move) => earlier.find((s) => sameMove(s.move, m))?.score ?? before.still
@@ -91,36 +93,74 @@ export function warnMove(pos: Position, move: Move, before: Before = weigh(pos))
     .filter((s) => s.move.capture !== null)
     .map((s) => ({ move: s.move, rise: s.score - Math.max(worthBefore(s.move), before.still) }))
     .sort((a, b) => b.rise - a.rise)[0]
-  return best && best.rise > 0 ? { reply: best.move, lost: best.move.capture! } : null
+  if (!best || best.rise <= 0 || exchange(after, best.move) < COACH_MARGIN) return null
+  return { reply: best.move, lost: best.move.capture! }
 }
 
 /**
- * Whether `move`, a quiet one, passes up a capture the opponent can't take back at once and that scores
- * `COACH_MARGIN` or more above it, so a move that mates or saves a bigger piece passes in silence.
+ * What `capture` wins its side once both sides take back on its square, each with its cheapest piece,
+ * and either may stop: the exchange a child counts on the board. A promotion counts as its piece gained.
  */
-export function missesCapture(pos: Position, move: Move, before: Before = weigh(pos)): boolean {
-  if (move.capture !== null) return false
-  const mine = before.scored.find((s) => sameMove(s.move, move))
-  if (!mine) return false
-  return before.scored.some((s) => s.move.capture !== null && s.score >= mine.score + COACH_MARGIN && !takenBack(pos, s.move))
+export function exchange(pos: Position, capture: Move): number {
+  const taken = PIECE_VALUES[pos.board[capture.capture!]!.kind] + (capture.promotion ? PIECE_VALUES[capture.promotion] - PIECE_VALUES.pawn : 0)
+  const after = applyMove(pos, capture)
+  const backs = legalMoves(after).filter((m) => m.capture === capture.to)
+  if (backs.length === 0) return taken
+  const worth = (m: Move) => PIECE_VALUES[after.board[m.from]!.kind]
+  const cheapest = backs.reduce((a, b) => (worth(b) < worth(a) ? b : a))
+  return taken - Math.max(0, exchange(after, cheapest))
 }
 
-/** Why Pip stops the child's move: it gives a piece away (`warnMove`), or it passes up a free one (`missesCapture`). */
-export type Interruption = { kind: 'careful'; warning: Warning } | { kind: 'missed' }
+/**
+ * The squares of the pieces `move`, a quiet one, passes up: each a capture the opponent can't take back at
+ * once and that scores `COACH_MARGIN` or more above the move, so a move that mates or saves a bigger piece
+ * passes up nothing.
+ */
+export function missedCaptures(pos: Position, move: Move, before: Before = weigh(pos)): Square[] {
+  if (move.capture !== null) return []
+  const mine = before.scored.find((s) => sameMove(s.move, move))
+  if (!mine) return []
+  const free = before.scored.filter((s) => s.move.capture !== null && s.score >= mine.score + COACH_MARGIN && !takenBack(pos, s.move))
+  return [...new Set(free.map((s) => s.move.capture!))]
+}
+
+/** Why Pip stops the child's move: it gives a piece away (`warnMove`), or it passes up free ones (`missedCaptures`). */
+export type Interruption = { kind: 'careful'; warning: Warning } | { kind: 'missed'; free: Square[] }
 
 /** The child's moves Pip has stopped this game, counted once a turn as in checkers. */
 export interface Interrupted extends Stops {
-  /** Whether Pip has pointed out a free capture on this turn already, which it doesn't repeat. */
-  missedThisTurn: boolean
+  /** The free pieces Pip has pointed out, each by its square while it stands there: Pip doesn't point one out twice. */
+  pointedOut: Square[]
 }
 
-/** Whether Pip stops `move` before it is played, and why: a piece given away comes first. */
+export const NO_INTERRUPTIONS: Interrupted = { ...NO_STOPS, pointedOut: [] }
+
+/**
+ * Whether Pip stops `move` before it is played, and why: a piece given away comes first. A missed capture
+ * stops the move only for a free piece not pointed out yet, and never in check, where getting out of it
+ * is the child's task.
+ */
 export function interruption(pos: Position, move: Move, so: Interrupted): Interruption | null {
   if (!mayStop(so, COACH_INTERRUPTIONS)) return null
   const before = weigh(pos)
   const warning = warnMove(pos, move, before)
   if (warning) return { kind: 'careful', warning }
-  return !so.missedThisTurn && missesCapture(pos, move, before) ? { kind: 'missed' } : null
+  if (inCheck(pos)) return null
+  const free = missedCaptures(pos, move, before)
+  return free.some((sq) => !so.pointedOut.includes(sq)) ? { kind: 'missed', free } : null
+}
+
+/** The stops after Pip points out the free pieces `free`: playing the move again, or another, passes them up in silence. */
+export const missedStop = (so: Interrupted, free: Square[]): Interrupted => ({
+  ...addStop(so),
+  pointedOut: [...new Set([...so.pointedOut, ...free])],
+})
+
+/** The stops after `move`, by either side: a square a piece leaves, is taken on or lands on holds no pointed-out piece. */
+export function afterMove(so: Interrupted, move: Move): Interrupted {
+  const rook = move.castle ? [squareAt(rowOf(move.from), move.castle === 'short' ? 7 : 0)] : []
+  const touched = [move.from, move.to, move.capture, ...rook]
+  return { ...so, pointedOut: so.pointedOut.filter((sq) => !touched.includes(sq)) }
 }
 
 /**
@@ -153,17 +193,6 @@ export function suggestMove(pos: Position): ChessSuggestion | null {
   const rest = [...before.scored].sort((a, b) => b.score - a.score).filter((s) => !mated(s.move))
   const move = (exact.find(passes) ?? rest.find((s) => passes(s) && !allowsMate(pos, s.move)) ?? deep[0]!).move
   return { move, reason: helpReason(pos, move, before.scored) }
-}
-
-/**
- * What `capture` wins its side: the piece taken (behind `to` for en passant) and any promotion, less the
- * piece then standing on `to`, the promoted one after a promotion, if it can be taken back.
- */
-function wonByCapture(pos: Position, capture: Move): number {
-  const capturer = PIECE_VALUES[pos.board[capture.from]!.kind]
-  const promotion = capture.promotion ? PIECE_VALUES[capture.promotion] - capturer : 0
-  const taken = PIECE_VALUES[pos.board[capture.capture!]!.kind] + promotion
-  return taken - (takenBack(pos, capture) ? (capture.promotion ? PIECE_VALUES[capture.promotion] : capturer) : 0)
 }
 
 /** Whether the opponent can take back at once on the square `capture` lands on. */

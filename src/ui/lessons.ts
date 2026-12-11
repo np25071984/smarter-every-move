@@ -5,7 +5,7 @@ import { t } from '../i18n/text'
 import { LESSONS, lessonById } from '../lessons/catalog'
 import { afterStep, boardAt, goalReached, touchReached, type Lesson } from '../lessons/lessons'
 import type { TextKey } from '../i18n/en'
-import { completeLesson, firstNotDone, gameProgress, type GameId } from '../progress/progress'
+import { completeLesson, firstNotDone, gameProgress, nextNotDone, type GameId } from '../progress/progress'
 import { fromDiagram, type Square } from '../rules/board'
 import { applyMove, type Move } from '../rules/moves'
 import { BoardView } from './board'
@@ -175,9 +175,10 @@ class LessonPlayer {
 
   private finish(): void {
     const progress = updateProgress((p) => completeLesson(p, this.lesson.id))
-    const next = firstNotDone(
+    const next = nextNotDone(
       LESSONS.map((l) => l.id),
       progress.lessons,
+      this.lesson.id,
     )
     const buttons = [next ? link('lesson.nextLesson', `#/checkers/lesson/${next}`, 'primary') : link('home.practice', '#/checkers/play', 'primary'), link('lesson.toList', '#/checkers/lessons')]
     playSound('win')

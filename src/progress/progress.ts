@@ -41,6 +41,12 @@ export const recordWin = <P extends GameProgress>(p: P, level: LevelId): P => ({
 /** The first id of `ids` not yet done, or null when all are. */
 export const firstNotDone = (ids: readonly string[], done: readonly string[]): string | null => ids.find((id) => !done.includes(id)) ?? null
 
+/** The lesson to offer after finishing `current`: the first not done after it, else the first not done before it, else null. */
+export function nextNotDone(ids: readonly string[], done: readonly string[], current: string): string | null {
+  const i = ids.indexOf(current) + 1
+  return firstNotDone([...ids.slice(i), ...ids.slice(0, i)], [...done, current])
+}
+
 /** Today's puzzle: the one picked earlier today, else the first unsolved, else the one after the last day's. */
 export function puzzleOfTheDay<P extends GameProgress>(p: P, ids: readonly string[], today: string): P {
   if (p.daily?.date === today && ids.includes(p.daily.id)) return p

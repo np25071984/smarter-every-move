@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changeGame, completeLesson, dailyCardTarget, gameProgress, emptyProgress, firstNotDone, morePuzzle, nextLevel, nextStep, parseProgress, puzzleOfTheDay, recordWin, serializeProgress, solvePuzzle, suggestedLevel, type Progress } from './progress'
+import { changeGame, completeLesson, dailyCardTarget, gameProgress, emptyProgress, firstNotDone, morePuzzle, nextNotDone, nextLevel, nextStep, parseProgress, puzzleOfTheDay, recordWin, serializeProgress, solvePuzzle, suggestedLevel, type Progress } from './progress'
 
 describe('progress', () => {
   it('records each lesson and puzzle once and counts wins', () => {
@@ -22,6 +22,11 @@ describe('progress', () => {
   it('suggests what comes next', () => {
     expect(firstNotDone(['a', 'b', 'c'], ['a', 'c'])).toBe('b')
     expect(firstNotDone(['a'], ['a'])).toBeNull()
+    expect(nextNotDone(['a', 'b', 'c', 'd'], ['b'], 'b')).toBe('c')
+    expect(nextNotDone(['a', 'b', 'c', 'd'], ['b', 'd'], 'c')).toBe('a')
+    expect(nextNotDone(['a', 'b', 'c'], ['a', 'c'], 'b')).toBeNull()
+    expect(nextNotDone(['a', 'b'], [], 'b')).toBe('a')
+    expect(nextNotDone(['a'], [], 'a')).toBeNull()
     expect(nextLevel('sloth')).toBe('fox')
     expect(nextLevel('owl')).toBeNull()
   })

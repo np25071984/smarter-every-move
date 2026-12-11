@@ -6,7 +6,7 @@ import { CHESS_LESSONS, chessLessonById } from '../chess/lessonCatalog'
 import { chessBoardAt, chessGoalReached, showsCoordinates, type ChessLesson } from '../chess/lessons'
 import { applyMove, type Move } from '../chess/moves'
 import { t } from '../i18n/text'
-import { changeGame, completeLesson, firstNotDone } from '../progress/progress'
+import { changeGame, completeLesson, nextNotDone } from '../progress/progress'
 import { ChessBoardView } from './chessBoard'
 import { promotionChoices } from './chessPromotion'
 import type { ChessOops } from './chessSelection'
@@ -135,9 +135,10 @@ class ChessLessonPlayer {
 
   private finish(): void {
     const progress = updateProgress((p) => changeGame(p, 'chess', (g) => completeLesson(g, this.lesson.id)))
-    const next = firstNotDone(
+    const next = nextNotDone(
       CHESS_LESSONS.map((l) => l.id),
       progress.chess.lessons,
+      this.lesson.id,
     )
     const buttons = [next ? link('lesson.nextLesson', `#/chess/lesson/${next}`, 'primary') : link('home.practice', '#/chess/play', 'primary'), link('lesson.toList', '#/chess/lessons')]
     playSound('win')

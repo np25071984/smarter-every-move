@@ -70,10 +70,12 @@ export const CHESS_LESSONS: readonly ChessLesson[] = [
     title: 'chess.lesson.pawn.title',
     about: 'chess.lesson.pawn.about',
     steps: [
-      { text: 'chess.lesson.pawn.1', board: 'k7/8/8/8/8/8/4P3/7K w - - 0', highlight: ['e3', 'e4'] },
+      { text: 'chess.lesson.pawn.1', board: 'k7/8/8/8/8/4P3/8/7K w - - 0', highlight: ['e4'] },
       { text: 'chess.lesson.pawn.2', highlight: ['e4'], task: { goal: { kind: 'reach', square: 'e4' }, hint: 'chess.lesson.pawn.2.hint' } },
-      { text: 'chess.lesson.pawn.3', board: 'k7/8/8/3p4/4P3/8/8/7K w - - 0', highlight: ['d5'] },
-      { text: 'chess.lesson.pawn.4', task: { goal: { kind: 'capture' }, hint: 'chess.lesson.pawn.4.hint' } },
+      { text: 'chess.lesson.pawn.3', board: 'k7/8/8/8/8/8/4P3/7K w - - 0', highlight: ['e4'], task: { goal: { kind: 'reach', square: 'e4' }, hint: 'chess.lesson.pawn.3.hint' } },
+      { text: 'chess.lesson.pawn.4', board: 'k7/8/8/8/2n5/2P2P2/8/7K w - - 0', highlight: ['c4'] },
+      { text: 'chess.lesson.pawn.5', glow: ['c3', 'f3'], task: { goal: { kind: 'reach', square: 'f4' }, hint: 'chess.lesson.pawn.5.hint' } },
+      { text: 'chess.lesson.pawn.6', board: 'k7/8/8/3np3/4P3/8/8/7K w - - 0', highlight: ['d5'], task: { goal: { kind: 'capture' }, hint: 'chess.lesson.pawn.6.hint' } },
     ],
   },
   {
